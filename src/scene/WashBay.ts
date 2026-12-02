@@ -1,0 +1,329 @@
+import * as THREE from 'three';
+import { Reflector } from 'three/examples/jsm/objects/Reflector.js';
+
+/**
+ * The 3D car-wash tunnel: wet reflective floor, tiled walls, neon arches, neon signs,
+ * spinning brushes, ceiling light bars. Everything is primitives + canvas-drawn textures,
+ * no image files. Ported from the earlier Robo Wash experiment and widened so the
+ * orbit camera (radius up to 7) can circle the car without passing through walls.
+ *
+ * Bright parts use colours above 1.0 with toneMapped:false, so only they feed the bloom pass.
+ */
+
+const W = 16;            // tunnel width (x)
+const H = 7.2;           // ceiling height
+const Z_FRONT = 14;      // tunnel ends (z); the car stands at the origin
+const Z_BACK = -36;
+const LEN = Z_FRONT - Z_BACK;
+const Z_MID = (Z_FRONT + Z_BACK) / 2;
+
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+
+function canvasTex(w: number, h: number, draw: (g: CanvasRenderingContext2D, w: number, h: number) => void, srgb = true) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  draw(c.getContext('2d')!, w, h);
+  const t = new THREE.CanvasTexture(c);
+  if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  return t;
+}
+
+/** 4×4 glossy tiles with a little noise and speckle */
+function tiles(rgb: [number, number, number], grout: string, sheen: number) {
+  return canvasTex(512, 512, (g, w, h) => {
+    g.fillStyle = grout; g.fillRect(0, 0, w, h);
+    const n = 4, s = w / n;
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+      const k = Math.random() * 14 - 7;
+      g.fillStyle = `rgb(${rgb[0] + k},${rgb[1] + k},${rgb[2] + k})`;
+      g.fillRect(i * s + 3, j * s + 3, s - 6, s - 6);
+      const gr = g.createLinearGradient(i * s, j * s, i * s + s, j * s + s);
+      gr.addColorStop(0, `rgba(255,255,255,${sheen})`); gr.addColorStop(0.5, 'rgba(255,255,255,0)');
+      g.fillStyle = gr; g.fillRect(i * s + 3, j * s + 3, s - 6, s - 6);
+    }
+    for (let i = 0; i < 220; i++) {
+      g.fillStyle = `rgba(255,255,255,${Math.random() * 0.12})`;
+      g.beginPath(); g.arc(Math.random() * w, Math.random() * h, Math.random() * 2.2, 0, 7); g.fill();
+    }
+  });
+}
+
+/** Rounded-rectangle arch outline (open at the bottom) as a curve for TubeGeometry */
+function archCurve(width: number, height: number, r: number) {
+  const p: THREE.Vector3[] = [];
+  const add = (x: number, y: number) => p.push(new THREE.Vector3(x, y, 0));
+  const a = -width / 2, b = width / 2;
+  for (let i = 0; i <= 10; i++) add(a, lerp(0, height - r, i / 10));
+  for (let i = 1; i <= 16; i++) { const t = Math.PI - (i / 16) * (Math.PI / 2); add(a + r + Math.cos(t) * r, height - r + Math.sin(t) * r); }
+  for (let i = 1; i < 10; i++) add(lerp(a + r, b - r, i / 10), height);
+  for (let i = 0; i <= 16; i++) { const t = Math.PI / 2 - (i / 16) * (Math.PI / 2); add(b - r + Math.cos(t) * r, height - r + Math.sin(t) * r); }
+  for (let i = 1; i <= 10; i++) add(b, lerp(height - r, 0, i / 10));
+  return new THREE.CatmullRomCurve3(p, false, 'catmullrom', 0.1);
+}
+
+/** Glowing line-art sign drawn on a canvas, additive */
+function neonSign(draw: (g: CanvasRenderingContext2D, w: number, h: number) => void, w: number, h: number, color: THREE.Color) {
+  const tex = canvasTex(512, Math.round((512 * h) / w), (g, cw, ch) => {
+    g.strokeStyle = g.fillStyle = '#fff';
+    g.lineCap = g.lineJoin = 'round';
+    g.shadowColor = '#fff';
+    g.shadowBlur = 18; draw(g, cw, ch);
+    g.shadowBlur = 6; draw(g, cw, ch);
+  }, false);
+  return new THREE.Mesh(
+    new THREE.PlaneGeometry(w, h),
+    new THREE.MeshBasicMaterial({ map: tex, color, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }),
+  );
+}
+
+export class WashBay {
+  readonly group = new THREE.Group();
+  private brushes: { g: THREE.Group; speed: number }[] = [];
+  private reflector: Reflector;
+  /** brushes spin only when switched on (e.g. during washing) */
+  brushesOn = false;
+
+  constructor(scene: THREE.Scene, width: number, height: number, pixelRatio: number) {
+    scene.add(this.group);
+    scene.background = new THREE.Color(0x070204);
+    scene.fog = new THREE.FogExp2(0x12020a, 0.03);
+
+    // --- floor: true mirror under a semi-transparent wet tile layer
+    this.reflector = new Reflector(new THREE.PlaneGeometry(W, LEN), {
+      textureWidth: width * pixelRatio * 0.5,
+      textureHeight: height * pixelRatio * 0.5,
+      color: 0x8a8a8a,
+      clipBias: 0.003,
+    });
+    this.reflector.rotation.x = -Math.PI / 2;
+    this.reflector.position.set(0, 0, Z_MID);
+    this.group.add(this.reflector);
+
+    const floorTex = tiles([38, 36, 40], '#0b0a0c', 0.06);
+    floorTex.wrapS = floorTex.wrapT = THREE.RepeatWrapping;
+    floorTex.repeat.set(W / 2.2, LEN / 2.2);
+    const floor = new THREE.Mesh(
+      new THREE.PlaneGeometry(W, LEN),
+      new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.32, metalness: 0.4, transparent: true, opacity: 0.74 }),
+    );
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.set(0, 0.004, Z_MID);
+    floor.receiveShadow = true;
+    this.group.add(floor);
+    const hideInMirror: THREE.Object3D[] = [floor];
+
+    // drain grate across the floor in front of the car
+    {
+      const t = canvasTex(256, 32, (g, w, h) => {
+        g.fillStyle = '#111'; g.fillRect(0, 0, w, h); g.fillStyle = '#3a3a3e';
+        for (let x = 0; x < w; x += 8) { g.save(); g.translate(x, 0); g.transform(1, 0, -0.5, 1, 0, 0); g.fillRect(0, 2, 3, h - 4); g.restore(); }
+      });
+      t.wrapS = THREE.RepeatWrapping; t.repeat.set(10, 1);
+      const grate = new THREE.Mesh(new THREE.PlaneGeometry(W, 0.35), new THREE.MeshStandardMaterial({ map: t, metalness: 0.8, roughness: 0.4 }));
+      grate.rotation.x = -Math.PI / 2;
+      grate.position.set(0, 0.008, 2.6);
+      this.group.add(grate);
+      hideInMirror.push(grate);
+    }
+    // the mirror must not see the layers lying on top of it
+    const before = this.reflector.onBeforeRender;
+    this.reflector.onBeforeRender = (...args) => {
+      for (const o of hideInMirror) { o.userData.v = o.visible; o.visible = false; }
+      before.apply(this.reflector, args);
+      for (const o of hideInMirror) o.visible = o.userData.v;
+    };
+
+    // --- walls, ceiling, end walls
+    const wallTex = tiles([20, 18, 22], '#050405', 0.1);
+    wallTex.wrapS = wallTex.wrapT = THREE.RepeatWrapping;
+    wallTex.repeat.set(LEN / 1.6, H / 1.6);
+    const wallMat = new THREE.MeshStandardMaterial({ map: wallTex, roughness: 0.25, metalness: 0.5, color: 0xaaaaaa });
+    for (const s of [-1, 1]) {
+      const wall = new THREE.Mesh(new THREE.PlaneGeometry(LEN, H), wallMat);
+      wall.position.set((s * W) / 2, H / 2, Z_MID);
+      wall.rotation.y = (-s * Math.PI) / 2;
+      this.group.add(wall);
+    }
+    const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(W, LEN), new THREE.MeshStandardMaterial({ color: 0x0c0a0c, roughness: 0.6, metalness: 0.6 }));
+    ceiling.rotation.x = Math.PI / 2;
+    ceiling.position.set(0, H, Z_MID);
+    this.group.add(ceiling);
+
+    // ceiling light bars in two rows
+    const barMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 2.2, 2.3), toneMapped: false });
+    const barGeo = new THREE.BoxGeometry(2.6, 0.05, 0.22);
+    for (let z = Z_FRONT - 2; z > Z_BACK; z -= 4.5) for (const x of [-2.6, 2.6]) {
+      const bar = new THREE.Mesh(barGeo, barMat);
+      bar.position.set(x, H - 0.08, z);
+      this.group.add(bar);
+    }
+
+    // chrome pipe across the ceiling with red nozzles
+    const chrome = new THREE.MeshStandardMaterial({ color: 0xd9d9df, metalness: 1, roughness: 0.12 });
+    {
+      const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, W - 1, 20), chrome);
+      pipe.rotation.z = Math.PI / 2;
+      pipe.position.set(0, H - 0.9, 0.3);
+      this.group.add(pipe);
+      for (const x of [-5.2, 5.2]) {
+        const drop = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.9, 16), chrome);
+        drop.position.set(x, H - 1.3, 0.3);
+        const nozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.1, 0.12, 20), new THREE.MeshBasicMaterial({ color: new THREE.Color(3, 0.15, 0.2), toneMapped: false }));
+        nozzle.position.set(x, H - 1.78, 0.3);
+        this.group.add(drop, nozzle);
+      }
+    }
+
+    // garage doors with glowing windows at both ends, so the 360° camera never sees an open tunnel
+    const doorTex = canvasTex(512, 384, (g, w, h) => {
+      g.fillStyle = '#1b1719'; g.fillRect(0, 0, w, h);
+      for (let y = 0; y < h; y += 10) { g.fillStyle = y % 20 ? '#252022' : '#141012'; g.fillRect(0, y, w, 5); }
+      for (let i = 0; i < 6; i++) {
+        const gr = g.createLinearGradient(0, 120, 0, 150);
+        gr.addColorStop(0, '#ffb4a8'); gr.addColorStop(1, '#ff6b5e');
+        g.fillStyle = gr; g.fillRect(40 + i * 75, 118, 62, 30);
+      }
+    });
+    for (const [z, rotY] of [[Z_BACK, 0], [Z_FRONT, Math.PI]] as const) {
+      const end = new THREE.Mesh(new THREE.PlaneGeometry(W, H), wallMat);
+      end.position.set(0, H / 2, z); end.rotation.y = rotY;
+      const door = new THREE.Mesh(new THREE.PlaneGeometry(7, 5.2), new THREE.MeshStandardMaterial({ map: doorTex, emissive: 0xffffff, emissiveMap: doorTex, emissiveIntensity: 0.35, roughness: 0.6 }));
+      door.position.set(0, 2.6, z + (rotY ? -0.05 : 0.05)); door.rotation.y = rotY;
+      this.group.add(end, door);
+    }
+
+    // --- neon arches
+    const neonRed = new THREE.MeshBasicMaterial({ color: new THREE.Color(4, 0.12, 0.2), toneMapped: false });
+    const neonWhite = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.6, 2.4, 2.5), toneMapped: false });
+    const hazard = canvasTex(64, 256, (g, w, h) => {
+      g.fillStyle = '#111'; g.fillRect(0, 0, w, h); g.fillStyle = '#d0121e';
+      for (let y = -w; y < h; y += 40) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y + w); g.lineTo(w, y + w + 20); g.lineTo(0, y + 20); g.fill(); }
+    });
+    const arch = (z: number, lights: boolean) => {
+      const g = new THREE.Group();
+      const aw = 11.8, ah = 6.3, ar = 1.3;
+      g.add(new THREE.Mesh(new THREE.TubeGeometry(archCurve(aw, ah, ar), 200, 0.22, 12), chrome));
+      const inner = new THREE.Mesh(new THREE.TubeGeometry(archCurve(aw - 0.62, ah - 0.31, ar - 0.3), 200, 0.06, 8), neonRed);
+      inner.position.z = 0.12;
+      const outer = new THREE.Mesh(new THREE.TubeGeometry(archCurve(aw + 0.6, ah + 0.3, ar + 0.3), 200, 0.05, 8), neonRed);
+      outer.position.z = 0.05;
+      const white = new THREE.Mesh(new THREE.TubeGeometry(archCurve(aw - 1.1, ah - 0.55, ar - 0.5), 200, 0.035, 8), neonWhite);
+      white.position.z = 0.1;
+      g.add(inner, outer, white);
+      for (const s of [-1, 1]) {
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.55, 1, 0.55), new THREE.MeshStandardMaterial({ map: hazard, roughness: 0.4 }));
+        post.position.set((s * aw) / 2, 0.5, 0);
+        g.add(post);
+        if (lights) {
+          const l = new THREE.PointLight(0xff1430, 5, 9, 1.8);
+          l.position.set(s * (aw / 2 - 0.6), 3.2, 0.6);
+          g.add(l);
+        }
+      }
+      g.position.z = z;
+      this.group.add(g);
+    };
+    // the two arches nearest the car carry lights; the far ones are glow only (cheaper)
+    arch(8.5, true);
+    arch(-8, true);
+    arch(-18, false);
+    arch(-28, false);
+
+    // --- neon signs
+    const lips = neonSign((g, w, h) => {
+      g.lineWidth = 14;
+      const x = w / 2, y = h / 2;
+      g.beginPath(); g.moveTo(x - 200, y);
+      g.bezierCurveTo(x - 120, y - 90, x - 50, y - 110, x, y - 60);
+      g.bezierCurveTo(x + 50, y - 110, x + 120, y - 90, x + 200, y);
+      g.bezierCurveTo(x + 120, y + 120, x - 120, y + 120, x - 200, y); g.stroke();
+      g.beginPath(); g.moveTo(x - 180, y); g.bezierCurveTo(x - 60, y + 20, x + 60, y + 20, x + 180, y); g.stroke();
+    }, 1.9, 1, new THREE.Color(4, 0.15, 0.25));
+    lips.position.set(-W / 2 + 0.05, 3.4, -1.8); lips.rotation.y = Math.PI / 2;
+
+    const washSign = neonSign((g) => {
+      g.lineWidth = 10;
+      g.strokeRect(150, 250, 210, 70);
+      g.beginPath(); g.moveTo(180, 250); g.lineTo(215, 195); g.lineTo(300, 195); g.lineTo(335, 250); g.stroke();
+      g.beginPath(); g.arc(195, 330, 22, 0, 7); g.stroke();
+      g.beginPath(); g.arc(315, 330, 22, 0, 7); g.stroke();
+      g.beginPath(); g.moveTo(255, 40); g.lineTo(255, 80); g.stroke();
+      g.beginPath(); g.arc(255, 105, 40, Math.PI, 0); g.closePath(); g.stroke();
+      for (let i = 0; i < 9; i++) { const x = 205 + i * 12.5; g.fillRect(x, 140 + (i % 3) * 12, 5, 5); g.fillRect(x - 6, 168 + (i % 2) * 10, 5, 5); }
+      g.font = 'bold italic 92px Arial Black, Arial'; g.textAlign = 'center'; g.fillText('WASH', 255, 470);
+    }, 1.6, 1.6, new THREE.Color(3, 2.9, 3));
+    washSign.position.set(W / 2 - 0.05, 3.6, -1.8); washSign.rotation.y = -Math.PI / 2;
+
+    const title = neonSign((g, w, h) => {
+      g.font = 'italic 900 150px Arial Black, Arial'; g.textAlign = 'center'; g.lineWidth = 9;
+      g.strokeText('ROBO WASH', w / 2, h / 2 + 50);
+    }, 6.5, 1.3, new THREE.Color(4, 0.2, 0.35));
+    title.position.set(0, 5.85, Z_BACK + 0.1);
+
+    // the same sign over the front doors, mirrored to face inward
+    const titleFront = title.clone();
+    titleFront.position.set(0, 5.85, Z_FRONT - 0.1); titleFront.rotation.y = Math.PI;
+    this.group.add(lips, washSign, title, titleFront);
+
+    // --- spinning brushes (instanced red/black bristles around a chrome pole)
+    const brush = (len = 5.4, reach = 0.85) => {
+      const g = new THREE.Group();
+      g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, len + 0.9, 12), chrome));
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.25, 20), chrome);
+      cap.position.y = len / 2 + 0.3; g.add(cap);
+      const rings = 40, per = 26;
+      const geo = new THREE.BoxGeometry(0.05, 0.11, reach); geo.translate(0, 0, reach / 2);
+      const red = new THREE.MeshStandardMaterial({ color: 0xff1424, emissive: 0x6a0008, roughness: 0.5 });
+      const black = new THREE.MeshStandardMaterial({ color: 0x151515, roughness: 0.55, metalness: 0.2 });
+      const cap2 = (rings / 2) * per;
+      const meshes = [new THREE.InstancedMesh(geo, red, cap2), new THREE.InstancedMesh(geo, black, cap2)];
+      const count = [0, 0];
+      const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
+      for (let r = 0; r < rings; r++) {
+        const band = Math.floor(r / 4) % 2, y = -len / 2 + (r / (rings - 1)) * len;
+        for (let k = 0; k < per; k++) {
+          e.set((Math.random() - 0.5) * 0.35, (k / per) * Math.PI * 2 + r * 0.37, (Math.random() - 0.5) * 0.4);
+          q.setFromEuler(e);
+          m.compose(new THREE.Vector3(0, y, 0), q, new THREE.Vector3(1, 1, 0.8 + Math.random() * 0.3));
+          if (count[band] < cap2) meshes[band].setMatrixAt(count[band]++, m);
+        }
+      }
+      meshes.forEach((im, i) => { im.count = count[i]; g.add(im); });
+      return g;
+    };
+    // kept out of the camera's orbit (radius ≤ 7 around the car)
+    for (const [x, z] of [[-6.4, -5], [6.4, -5], [-6.4, -13], [6.4, -13]]) {
+      const b = brush();
+      b.position.set(x, 3, z);
+      this.group.add(b);
+      this.brushes.push({ g: b, speed: 1.2 * Math.sign(x) });
+    }
+
+    // --- bay lighting (world-fixed); the car also gets a camera-attached key light from Stage
+    scene.add(new THREE.AmbientLight(0x2a0d14, 0.9));
+    scene.add(new THREE.HemisphereLight(0xffe8ec, 0x200006, 0.55));
+    const spot = new THREE.SpotLight(0xfff2f4, 22, 20, 0.5, 0.6, 1.6);
+    spot.position.set(0.5, H - 0.3, 2.6);
+    spot.target.position.set(0, 0.6, 0);
+    spot.castShadow = true;
+    spot.shadow.mapSize.set(1024, 1024);
+    spot.shadow.bias = -0.0005;
+    spot.shadow.normalBias = 0.02;
+    scene.add(spot, spot.target);
+    const back = new THREE.PointLight(0xff2340, 14, 8, 1.6);
+    back.position.set(0, 2.6, -2.8);
+    const warm = new THREE.PointLight(0xffd4dc, 8, 10, 1.8);
+    warm.position.set(-2.5, 2.2, 4.5);
+    scene.add(back, warm);
+  }
+
+  resize(width: number, height: number, pixelRatio: number) {
+    this.reflector.getRenderTarget().setSize(width * pixelRatio * 0.5, height * pixelRatio * 0.5);
+  }
+
+  update(dt: number) {
+    if (!this.brushesOn) return;
+    for (const b of this.brushes) b.g.rotation.y += b.speed * dt * 4;
+  }
+}

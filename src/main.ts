@@ -10,7 +10,7 @@ const stageEl = document.getElementById('stage')!;
 const msg = document.getElementById('msg')!;
 const stats = document.getElementById('stats')!;
 
-const stage = new Stage(canvas, 'assets/room/bg.jpg');
+const stage = new Stage(canvas);
 const orbit = new OrbitCamera(stage.camera);
 bindOrbitInput(canvas, orbit);
 
@@ -24,7 +24,7 @@ async function showCar(index: number) {
   const t0 = performance.now();
   const model = await loadModel(def.car, def.length);
   stage.scene.add(model.root);
-  orbit.target.set(0, model.height * 0.9, 0);
+  orbit.target.set(0, model.height * 0.47, 0);
   orbit.reset(def.orbit);
   orbit.auto = 0.15; // gentle turntable until the wash mechanics land (stage 2)
   const g = model.mesh.geometry;
@@ -40,7 +40,7 @@ const clock = new THREE.Clock();
 function frame() {
   const dt = Math.min(0.05, clock.getDelta());
   orbit.update(dt);
-  stage.render();
+  stage.render(dt);
   frames++; acc += dt;
   if (acc > 0.5) {
     const r = stage.renderer.info.render;

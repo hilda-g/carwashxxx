@@ -18,7 +18,8 @@ The top-left overlay shows FPS, triangles and draw calls.
 | Path | What |
 | --- | --- |
 | `src/main.ts` | entry: stage, camera, loads the first car |
-| `src/scene/Stage.ts` | renderer, painted backdrop, lights (ride with the camera, as in the prototype), shadow floor |
+| `src/scene/Stage.ts` | renderer, environment, camera key light, bloom (only HDR neon glows) |
+| `src/scene/WashBay.ts` | 3D wash tunnel: mirror wet floor, tiled walls, neon arches, signs, spinning brushes, doors at both ends |
 | `src/scene/OrbitCamera.ts` | orbit with inertia and the prototype's limits; mouse / touch / wheel input |
 | `src/assets/loadModel.ts` | GLB loader (meshopt), normalises size and puts the model on the floor |
 | `src/data/cars.ts` | all cars as data: GLB paths, camera start, lines, demo flag |
