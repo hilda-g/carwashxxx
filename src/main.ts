@@ -10,6 +10,7 @@ const canvas = document.getElementById('gl') as HTMLCanvasElement;
 const stageEl = document.getElementById('stage')!;
 const msg = document.getElementById('msg')!;
 const stats = document.getElementById('stats')!;
+let info = '';
 
 const stage = new Stage(canvas);
 const orbit = new OrbitCamera(stage.camera);
@@ -20,23 +21,49 @@ const resize = () => stage.resize(stageEl.clientWidth, stageEl.clientHeight);
 new ResizeObserver(resize).observe(stageEl);
 resize();
 
+let current: THREE.Object3D | null = null;
+let currentIndex = 0;
+
 async function showCar(index: number) {
   const def = CARS[index];
   msg.textContent = 'Загрузка машины…';
   const t0 = performance.now();
   const model = await loadModel(def.car, def.length, def.rotY);
+  if (current) {
+    stage.scene.remove(current);
+    current.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (!m.isMesh) return;
+      m.geometry.dispose();
+      for (const mat of ([] as THREE.Material[]).concat(m.material)) {
+        for (const v of Object.values(mat)) if (v instanceof THREE.Texture) v.dispose();
+        mat.dispose();
+      }
+    });
+  }
+  current = model.root;
+  currentIndex = index;
   stage.scene.add(model.root);
   orbit.target.set(0, model.height * 0.47, 0);
   orbit.reset(def.orbit);
   const g = model.mesh.geometry;
   const tris = (g.index ? g.index.count : g.attributes.position.count) / 3;
   msg.textContent = `Приехала машина: ${def.name}`;
-  if (def.lines.start) msg.textContent += ` — «${def.lines.start}»`;
-  return { tris, ms: performance.now() - t0 };
+  const line = def.lines.start ?? def.lines.rinse;
+  if (line) msg.textContent += ` — «${line}»`;
+  info = `model ${tris.toLocaleString()} tris · loaded ${Math.round(performance.now() - t0)} ms · ${platform.kind}${platform.demo ? ' demo' : ''}`;
+}
+
+// dev cheat: N (or Russian Т on the same key) — next car
+if (import.meta.env.DEV || new URLSearchParams(location.search).has('dev')) {
+  addEventListener('keydown', (e) => {
+    if (e.repeat || !['n', 'N', 'т', 'Т'].includes(e.key)) return;
+    showCar((currentIndex + 1) % CARS.length).catch(console.error);
+  });
 }
 
 // dev stats: FPS, triangles, draw calls
-let frames = 0, acc = 0, info = '';
+let frames = 0, acc = 0;
 const clock = new THREE.Clock();
 function frame() {
   const dt = Math.min(0.05, clock.getDelta());
@@ -52,6 +79,4 @@ function frame() {
 }
 requestAnimationFrame(frame);
 
-showCar(0)
-  .then(({ tris, ms }) => { info = `model ${tris.toLocaleString()} tris · loaded ${Math.round(ms)} ms · ${platform.kind}${platform.demo ? ' demo' : ''}`; })
-  .catch((e) => { msg.textContent = 'Не удалось загрузить машину'; console.error(e); });
+showCar(0).catch((e) => { msg.textContent = 'Не удалось загрузить машину'; console.error(e); });

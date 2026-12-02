@@ -29,5 +29,5 @@ The top-left overlay shows FPS, triangles and draw calls.
 
 ## Status
 
-Stage 0 (scaffold) of the build plan: the Impala car (60k tris, 1.45 MB GLB) on a turntable in the wash bay.
-Next: Wendora through the pipeline, then stage 2 — foam / rinse / polish painted on the model's UV.
+Stage 0–1 of the build plan: both demo cars (Impala, Wendora: 60k tris, ~1.5 MB GLB each) in the 3D wash bay. Dev: run with `?dev` (always on in `npm run dev`) and press N to switch cars.
+Next: stage 2 — foam / rinse / polish painted on the model's UV.
