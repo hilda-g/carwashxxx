@@ -2,7 +2,8 @@ import * as THREE from 'three';
 
 /**
  * Orbit around the car with inertia — same feel and limits as the prototype's 3D mode:
- * pitch 0.04..0.42 rad, distance 3.4..7, velocity damping 0.88 per frame.
+ * pitch 0.04..0.42 rad, velocity damping 0.88 per frame. Distance 2.8..6, and the camera is
+ * pulled in when it would leave the bay through a side wall.
  */
 export class OrbitCamera {
   yaw = 0.6;
@@ -11,6 +12,8 @@ export class OrbitCamera {
   /** auto-rotation speed, rad/s (used on the final screen) */
   auto = 0;
   readonly target = new THREE.Vector3(0, 0.6, 0);
+  /** the camera stays this far (x) from the room centre line */
+  maxX = Infinity;
   private vy = 0;
   private vp = 0;
 
@@ -28,7 +31,7 @@ export class OrbitCamera {
   }
 
   zoom(factor: number) {
-    this.dist = THREE.MathUtils.clamp(this.dist * factor, 3.4, 7);
+    this.dist = THREE.MathUtils.clamp(this.dist * factor, 2.8, 6);
   }
 
   update(dt: number) {
@@ -39,10 +42,12 @@ export class OrbitCamera {
     this.vy *= k;
     this.vp *= k;
     const c = Math.cos(this.pitch), t = this.target;
+    const side = Math.abs(Math.sin(this.yaw)) * c;
+    const d = Math.min(this.dist, side > 1e-3 ? (this.maxX - Math.abs(t.x)) / side : Infinity);
     this.cam.position.set(
-      t.x + Math.sin(this.yaw) * c * this.dist,
-      t.y + Math.sin(this.pitch) * this.dist,
-      t.z + Math.cos(this.yaw) * c * this.dist,
+      t.x + Math.sin(this.yaw) * c * d,
+      t.y + Math.sin(this.pitch) * d,
+      t.z + Math.cos(this.yaw) * c * d,
     );
     this.cam.lookAt(t);
   }

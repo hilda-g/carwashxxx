@@ -25,7 +25,7 @@ export const CARS: CarDef[] = [
     car: 'assets/cars/impala/car.glb',
     rotY: -Math.PI / 2,
     length: 2.7,
-    orbit: { yaw: 0.6, pitch: 0.16, dist: 5.2 },
+    orbit: { yaw: 0.6, pitch: 0.16, dist: 4.2 },
     demo: true,
     lines: {
       start: 'Эй, начинай мыть быстрее! Я тороплюсь.',
@@ -39,7 +39,7 @@ export const CARS: CarDef[] = [
     car: 'assets/cars/wendora/car.glb', // not produced yet
     rotY: -Math.PI / 2,
     length: 2.9,
-    orbit: { yaw: 0.6, pitch: 0.16, dist: 5.4 },
+    orbit: { yaw: 0.6, pitch: 0.16, dist: 4.4 },
     demo: true,
     lines: {
       rinse: 'Эй, красавчик! Бери скорее в руки свой длинный шланг!',

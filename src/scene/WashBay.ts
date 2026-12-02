@@ -12,7 +12,12 @@ import { washStation, hoseReel, windowBand, wallPipe, columnGuard } from './prop
  * Bright parts use colours above 1.0 with toneMapped:false, so only they feed the bloom pass.
  */
 
-const W = 16;            // tunnel width (x)
+/**
+ * Cars are normalised to ~2.7 m (the prototype's scale), so the bay is modelled at real-world
+ * size and then shrunk by SCALE to keep the same proportion to the car as a real wash bay.
+ */
+export const SCALE = 0.6;
+const W = 16;            // tunnel width (x), before SCALE
 const H = 7.2;           // ceiling height
 const Z_FRONT = 14;      // tunnel ends (z); the car stands at the origin
 const Z_BACK = -36;
@@ -68,6 +73,7 @@ export class WashBay {
 
   constructor(scene: THREE.Scene, width: number, height: number, pixelRatio: number) {
     scene.add(this.group);
+    this.group.scale.setScalar(SCALE); // everything below is authored in real-world metres
     scene.background = new THREE.Color(0x070204);
     scene.fog = new THREE.FogExp2(0x1c1618, 0.016);
 
@@ -225,7 +231,7 @@ export class WashBay {
         post.position.set((s * aw) / 2, 0.5, 0);
         g.add(post);
         if (lights) {
-          const l = new THREE.PointLight(0xff1430, 5, 9, 1.8);
+          const l = new THREE.PointLight(0xff1430, 2.5, 6, 1.8);
           l.position.set(s * (aw / 2 - 0.6), 3.2, 0.6);
           g.add(l);
         }
@@ -234,10 +240,11 @@ export class WashBay {
       this.group.add(g);
     };
     // the two arches nearest the car carry lights; the far ones are glow only (cheaper)
-    arch(8.5, true);
-    arch(-8, true);
-    arch(-18, false);
-    arch(-28, false);
+    // all arches sit outside the camera's orbit radius
+    arch(13, true);
+    arch(-13, true);
+    arch(-22, false);
+    arch(-30, false);
 
     // --- neon signs
     const lips = neonSign((g, w, h) => {
@@ -302,7 +309,7 @@ export class WashBay {
       return g;
     };
     // kept out of the camera's orbit (radius ≤ 7 around the car)
-    for (const [x, z] of [[-6.4, -5], [6.4, -5], [-6.4, -13], [6.4, -13]]) {
+    for (const [x, z] of [[-6.4, -17], [6.4, -17], [-6.4, -26], [6.4, -26]]) {
       const b = brush();
       b.position.set(x, 3, z);
       this.group.add(b);
@@ -310,28 +317,31 @@ export class WashBay {
     }
 
     // --- bay lighting (world-fixed); the car also gets a camera-attached key light from Stage
-    scene.add(new THREE.AmbientLight(0x3a3438, 0.8));
-    scene.add(new THREE.HemisphereLight(0xeef4ff, 0x2a1418, 0.9));
+    this.group.add(new THREE.AmbientLight(0x3a3438, 0.8));
+    this.group.add(new THREE.HemisphereLight(0xeef4ff, 0x2a1418, 0.9));
     // daylight from the window bands washing down the walls
     for (const x of [-W / 2 + 1.5, W / 2 - 1.5]) for (const z of [4, -8]) {
-      const l = new THREE.PointLight(0xe6f0ff, 7, 12, 1.6);
+      const l = new THREE.PointLight(0xe6f0ff, 2.5, 8, 1.6);
       l.position.set(x, H - 1.2, z);
-      scene.add(l);
+      this.group.add(l);
     }
-    const spot = new THREE.SpotLight(0xfff2f4, 22, 20, 0.5, 0.6, 1.6);
+    const spot = new THREE.SpotLight(0xfff2f4, 8, 12, 0.5, 0.6, 1.6);
     spot.position.set(0.5, H - 0.3, 2.6);
     spot.target.position.set(0, 0.6, 0);
     spot.castShadow = true;
     spot.shadow.mapSize.set(1024, 1024);
     spot.shadow.bias = -0.0005;
     spot.shadow.normalBias = 0.02;
-    scene.add(spot, spot.target);
-    const back = new THREE.PointLight(0xff2340, 14, 8, 1.6);
+    this.group.add(spot, spot.target);
+    const back = new THREE.PointLight(0xff2340, 5, 5, 1.6);
     back.position.set(0, 2.6, -2.8);
-    const warm = new THREE.PointLight(0xffd4dc, 8, 10, 1.8);
+    const warm = new THREE.PointLight(0xffd4dc, 3, 6, 1.8);
     warm.position.set(-2.5, 2.2, 4.5);
-    scene.add(back, warm);
+    this.group.add(back, warm);
   }
+
+  /** half the inner width of the bay in scene units, for keeping the camera inside */
+  static readonly halfWidth = (W / 2) * SCALE;
 
   resize(width: number, height: number, pixelRatio: number) {
     this.reflector.getRenderTarget().setSize(width * pixelRatio * 0.5, height * pixelRatio * 0.5);

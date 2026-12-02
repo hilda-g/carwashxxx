@@ -4,6 +4,7 @@ import { OrbitCamera, bindOrbitInput } from './scene/OrbitCamera';
 import { loadModel } from './assets/loadModel';
 import { CARS } from './data/cars';
 import { platform } from './platform/Platform';
+import { WashBay } from './scene/WashBay';
 
 const canvas = document.getElementById('gl') as HTMLCanvasElement;
 const stageEl = document.getElementById('stage')!;
@@ -13,6 +14,7 @@ const stats = document.getElementById('stats')!;
 const stage = new Stage(canvas);
 const orbit = new OrbitCamera(stage.camera);
 bindOrbitInput(canvas, orbit);
+orbit.maxX = WashBay.halfWidth - 0.6; // keep clear of wall posts and pilasters
 
 const resize = () => stage.resize(stageEl.clientWidth, stageEl.clientHeight);
 new ResizeObserver(resize).observe(stageEl);
