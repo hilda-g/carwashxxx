@@ -17,6 +17,9 @@ export interface WashUniforms {
   uHintMode: { value: number };
   uSweep: { value: number };
   uSweepOn: { value: number };
+  /** soft glow on fresh polish around the cloth */
+  uBuffPos: { value: THREE.Vector3 };
+  uBuffOn: { value: number };
 }
 
 const NOISE = /* glsl */ `
@@ -64,7 +67,7 @@ export function applyWashShader(material: THREE.MeshStandardMaterial, u: WashUni
 
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>
-        uniform sampler2D uMask, uReach; uniform float uCarH, uTime, uHint, uSweep, uSweepOn; uniform int uHintMode;
+        uniform sampler2D uMask, uReach; uniform float uCarH, uTime, uHint, uSweep, uSweepOn, uBuffOn; uniform int uHintMode; uniform vec3 uBuffPos;
         varying vec2 vWashUv; varying vec3 vWashPos;
         ${NOISE}
         vec4 wM; float wDirt; float wBubbles; float wFoamA;`)
@@ -110,9 +113,12 @@ export function applyWashShader(material: THREE.MeshStandardMaterial, u: WashUni
         totalEmissiveRadiance += vec3(1.0, 0.15, 0.25) * uHint * todo * reach * (0.18 + 0.12 * sin(uTime * 6.0));
         // final light sweep across the polished body
         float band = 1.0 - smoothstep(0.0, 0.12, abs(vWashPos.x + vWashPos.y * 0.6 - uSweep));
-        totalEmissiveRadiance += vec3(1.4) * band * uSweepOn * wM.b;`);
+        totalEmissiveRadiance += vec3(1.4) * band * uSweepOn * wM.b;
+        // fresh polish glows softly around the cloth while rubbing
+        float buff = 1.0 - smoothstep(0.05, 0.35, distance(vWashPos, uBuffPos));
+        totalEmissiveRadiance += vec3(1.0, 0.97, 0.92) * buff * wM.b * uBuffOn * 0.22;`);
   };
-  material.customProgramCacheKey = () => 'wash-v7';
+  material.customProgramCacheKey = () => 'wash-v8';
   material.needsUpdate = true;
 }
 
@@ -120,5 +126,6 @@ export function makeWashUniforms(): WashUniforms {
   return {
     uMask: { value: null }, uReach: { value: null }, uFoamH: { value: 0.03 }, uCarH: { value: 1 },
     uTime: { value: 0 }, uHint: { value: 0 }, uHintMode: { value: 0 }, uSweep: { value: -9 }, uSweepOn: { value: 0 },
+    uBuffPos: { value: new THREE.Vector3() }, uBuffOn: { value: 0 },
   };
 }

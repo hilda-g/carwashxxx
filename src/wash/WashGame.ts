@@ -8,6 +8,7 @@ import { PaintMask, type BrushMode } from './PaintMask';
 import { applyWashShader, makeWashUniforms } from './surfaceShader';
 import { markExterior } from './exterior';
 import { HoseFX } from './HoseFX';
+import { ClothFX } from './ClothFX';
 
 THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
 THREE.Mesh.prototype.raycast = acceleratedRaycast;
@@ -57,6 +58,8 @@ export class WashGame implements PointerClaim {
   private stepT = 0;
   private auto: { t0: number } | null = null;
   private hose: HoseFX;
+  private cloth: ClothFX;
+  private sparkleT = 0;
   /** last point/normal under the pointer on the car, for aiming the hose */
   private aimPoint: THREE.Vector3 | null = null;
   private aimNormal = new THREE.Vector3(0, 1, 0);
@@ -78,6 +81,7 @@ export class WashGame implements PointerClaim {
     this.cursor.renderOrder = 10;
     stage.scene.add(this.cursor);
     this.hose = new HoseFX(stage.camera, stage.scene);
+    this.cloth = new ClothFX(stage.scene);
 
     for (const [k, b] of Object.entries(ui.tools) as [Tool, HTMLButtonElement][]) {
       b.addEventListener('click', () => { if (!b.disabled) { this.tool = this.tool === k ? null : k; this.updateTools(); } });
@@ -238,8 +242,8 @@ export class WashGame implements PointerClaim {
       this.aimPoint = hit.point.clone();
       this.aimNormal.copy(hit.face.normal).transformDirection(this.model!.mesh.matrixWorld);
     } else if (!this.painting) this.aimPoint = null;
-    // the hose shows its own nozzle and jet instead of a ring
-    if (!hit || !t || !hit.face || t === 'hose') { this.cursor.visible = false; return; }
+    // the hose and the cloth show themselves instead of a ring
+    if (!hit || !t || !hit.face || t === 'hose' || t === 'cloth') { this.cursor.visible = false; return; }
     const n = this.aimNormal.clone();
     this.cursor.position.copy(hit.point).addScaledVector(n, 0.01);
     this.cursor.lookAt(hit.point.clone().add(n));
@@ -269,8 +273,19 @@ export class WashGame implements PointerClaim {
         this.mask.brush(this.pending, r, this.tool, amount, viewDir);
       }
     }
+    const movedNow = this.moved;
     this.pending.length = 0;
     this.moved = 0;
+    const clothInHand = this.tool === 'cloth' && this.step === 'polish' && !this.auto;
+    const rubbing = clothInHand && this.painting && !!this.lastHit;
+    this.cloth.update(dt, t, this.model.mesh, clothInHand && !!this.aimPoint, this.aimPoint, this.aimNormal, rubbing, movedNow);
+    u.uBuffOn.value += ((rubbing ? 1 : 0) - u.uBuffOn.value) * Math.min(1, dt * 8);
+    u.uBuffPos.value.copy(this.cloth.position);
+    // sparkles on the polished body during the finale (prototype: sparklePoint)
+    if (this.step === 'final' || this.step === 'done') {
+      this.sparkleT += dt * (this.step === 'final' ? 22 : 6);
+      while (this.sparkleT > 1) { this.sparkleT -= 1; const q = this.randomVisiblePoint(); if (q) this.cloth.sparkle(q, 0.08 + Math.random() * 0.12); }
+    }
     const hoseInHand = this.tool === 'hose' && this.step === 'rinse';
     this.hose.update(dt, t, hoseInHand, this.aimPoint, hoseInHand && this.painting && !!this.lastHit && !this.auto, this.aimNormal);
 
@@ -321,6 +336,21 @@ export class WashGame implements PointerClaim {
       this.auto = { t0: t };
       this.ui.msg.textContent = this.step === 'foam' ? 'Отлично! Пена расходится по кузову…' : this.step === 'polish' ? 'Отлично! Доводим до блеска…' : 'Почти! Остатки пены стекают…';
     }
+  }
+
+  /** a random point on the washable body that the camera can see (for finale sparkles) */
+  private randomVisiblePoint() {
+    const mesh = this.model!.mesh, g = mesh.geometry, pos = g.attributes.position, ext = g.attributes.exterior;
+    const cam = this.stage.camera.position, p = new THREE.Vector3();
+    for (let k = 0; k < 6; k++) {
+      const i = (Math.random() * pos.count) | 0;
+      if (ext && ext.getX(i) < 0.5) continue;
+      p.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld);
+      this.ray.set(cam, p.clone().sub(cam).normalize());
+      const hit = this.ray.intersectObject(mesh, false)[0];
+      if (hit && hit.distance > cam.distanceTo(p) - 0.03) return p.addScaledVector(hit.face ? hit.face.normal.clone().transformDirection(mesh.matrixWorld) : new THREE.Vector3(), 0.02);
+    }
+    return null;
   }
 
   dispose() { this.mask.dispose(); }
