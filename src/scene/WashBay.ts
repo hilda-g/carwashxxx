@@ -68,6 +68,8 @@ export class WashBay {
   readonly group = new THREE.Group();
   private brushes: { g: THREE.Group; speed: number }[] = [];
   private reflector: Reflector;
+  private frontDoor!: THREE.Mesh;
+  private frontDoorH = 5.2;
   /** brushes spin only when switched on (e.g. during washing) */
   brushesOn = false;
 
@@ -200,12 +202,51 @@ export class WashBay {
         g.fillStyle = gr; g.fillRect(40 + i * 75, 118, 62, 30);
       }
     });
-    for (const [z, rotY] of [[Z_BACK, 0], [Z_FRONT, Math.PI]] as const) {
+    const doorMat = new THREE.MeshStandardMaterial({ map: doorTex, emissive: 0xffffff, emissiveMap: doorTex, emissiveIntensity: 0.35, roughness: 0.6 });
+    const DW = 7, DH = 5.2;
+    // back wall: solid, with a closed door
+    {
       const end = wallSection(W);
-      end.position.set(0, 0, z + (rotY ? -0.01 : 0.01)); end.rotation.y = rotY;
-      const door = new THREE.Mesh(new THREE.PlaneGeometry(7, 5.2), new THREE.MeshStandardMaterial({ map: doorTex, emissive: 0xffffff, emissiveMap: doorTex, emissiveIntensity: 0.35, roughness: 0.6 }));
-      door.position.set(0, 2.6, z + (rotY ? -0.04 : 0.04)); door.rotation.y = rotY;
+      end.position.set(0, 0, Z_BACK + 0.01);
+      const door = new THREE.Mesh(new THREE.PlaneGeometry(DW, DH), doorMat);
+      door.position.set(0, DH / 2, Z_BACK + 0.04);
       this.group.add(end, door);
+    }
+    // front wall: an opening with a roll-up door; cars drive in through it
+    {
+      const side = (W - DW) / 2;
+      for (const sx of [-1, 1]) {
+        const piece = wallSection(side);
+        piece.position.set(sx * (DW / 2 + side / 2), 0, Z_FRONT - 0.01);
+        piece.rotation.y = Math.PI;
+        this.group.add(piece);
+      }
+      const lintel = new THREE.Mesh(new THREE.PlaneGeometry(DW, H - DH), ceramicTiles({ color: '#121214', grout: '#34353a', perTex: 4, repeat: [DW / 1.2, (H - DH) / 1.2], roughness: 0.1, streak: '170,170,180' }));
+      lintel.position.set(0, DH + (H - DH) / 2, Z_FRONT - 0.01); lintel.rotation.y = Math.PI;
+      this.group.add(lintel);
+      this.frontDoor = new THREE.Mesh(new THREE.PlaneGeometry(DW, DH), doorMat);
+      this.frontDoor.position.set(0, DH / 2, Z_FRONT - 0.04); this.frontDoor.rotation.y = Math.PI;
+      this.frontDoorH = DH;
+      this.group.add(this.frontDoor);
+      // outside: wet night street seen through the open door
+      const street = new THREE.Mesh(new THREE.PlaneGeometry(DW + 6, 10), new THREE.MeshStandardMaterial({ color: 0x0c0d10, roughness: 0.25, metalness: 0.3 }));
+      street.rotation.x = -Math.PI / 2; street.position.set(0, -0.005, Z_FRONT + 5);
+      const night = canvasTex(512, 256, (g, w, h) => {
+        const sky = g.createLinearGradient(0, 0, 0, h);
+        sky.addColorStop(0, '#05060c'); sky.addColorStop(0.55, '#1a1430'); sky.addColorStop(0.7, '#3a1a2a'); sky.addColorStop(1, '#0a0a10');
+        g.fillStyle = sky; g.fillRect(0, 0, w, h);
+        for (let i = 0; i < 9; i++) {           // street lamps
+          const x = 30 + i * 58, y = h * 0.52;
+          const gr = g.createRadialGradient(x, y, 0, x, y, 40);
+          gr.addColorStop(0, 'rgba(255,190,120,0.9)'); gr.addColorStop(1, 'rgba(255,150,80,0)');
+          g.fillStyle = gr; g.fillRect(x - 40, y - 40, 80, 80);
+        }
+        g.fillStyle = '#050508';
+        for (let x = 0; x < w; x += 40) g.fillRect(x, h * 0.6 - (x * 7919 % 50), 34, h);  // building silhouettes
+      });
+      const backdrop = new THREE.Mesh(new THREE.PlaneGeometry(DW + 10, H + 2), new THREE.MeshBasicMaterial({ map: night, fog: false }));
+      backdrop.position.set(0, (H + 2) / 2 - 0.5, Z_FRONT + 9.5); backdrop.rotation.y = Math.PI;
+      this.group.add(street, backdrop);
     }
 
     // --- neon arches
@@ -339,6 +380,13 @@ export class WashBay {
     warm.position.set(-2.5, 2.2, 4.5);
     this.group.add(back, warm);
   }
+
+  /** roll-up door at the entrance: 0 closed .. 1 fully open (rolled into the ceiling) */
+  setFrontDoor(open: number) {
+    this.frontDoor.position.y = this.frontDoorH / 2 + open * this.frontDoorH;
+  }
+  /** entrance position (z, scene units) a car starts its drive-in from */
+  static readonly entranceZ = (Z_FRONT + 3) * SCALE;
 
   /** half the inner width of the bay in scene units, for keeping the camera inside */
   static readonly halfWidth = (W / 2) * SCALE;

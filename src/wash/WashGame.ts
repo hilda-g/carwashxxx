@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { computeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
 import type { Stage } from '../scene/Stage';
+import { WashBay } from '../scene/WashBay';
 import type { OrbitCamera, PointerClaim } from '../scene/OrbitCamera';
 import type { LoadedModel } from '../assets/loadModel';
 import type { CarDef } from '../data/cars';
@@ -14,10 +15,11 @@ import { SpongeFX } from './SpongeFX';
 THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
 THREE.Mesh.prototype.raycast = acceleratedRaycast;
 
-type Step = 'foam' | 'trans' | 'comic' | 'rinse' | 'polish' | 'final' | 'done';
+type Step = 'arrive' | 'foam' | 'trans' | 'comic' | 'rinse' | 'polish' | 'final' | 'done';
 type Tool = BrushMode;
 
 const STEPS: Record<Step, { tool: Tool | null; msg: string }> = {
+  arrive: { tool: null, msg: 'Приехала машина!' },
   foam: { tool: 'sponge', msg: 'Возьмите губку и покройте всю машину пеной' },
   trans: { tool: null, msg: 'Ого! Машина что-то задумала…' },
   comic: { tool: null, msg: 'Ого! Машина что-то задумала…' },
@@ -158,7 +160,7 @@ export class WashGame implements PointerClaim {
       this.robot.head = headPoint(this.robot.model);
     }
     bake(this.car, robotModel);
-    this.restart();
+    this.restart(true);
   }
 
   /** camera positions the player can reach, for the visibility bake */
@@ -181,6 +183,7 @@ export class WashGame implements PointerClaim {
     switch (this.step) {
       case 'foam': this.mask.spreadFoam(1); this.setStep('trans'); break;
       case 'comic': break;
+      case 'arrive': this.time = this.stepT + 99; break;
       case 'trans':
         if (this.active === 'car') this.swapToRobot();
         if (this.robot) this.robot.model.root.scale.setScalar(this.robotScale);
@@ -193,7 +196,8 @@ export class WashGame implements PointerClaim {
     }
   }
 
-  restart() {
+  /** @param arrive the car drives in through the entrance first (new car); false = wash it again in place */
+  restart(arrive = false) {
     this.active = 'car';
     this.car?.mask.reset();
     this.robot?.mask.reset();
@@ -203,7 +207,8 @@ export class WashGame implements PointerClaim {
     this.tool = null;
     this.ui.done.classList.remove('show');
     this.washStart = performance.now();
-    this.setStep('foam');
+    this.stage.bay.setFrontDoor(0);
+    this.setStep(arrive ? 'arrive' : 'foam');
   }
 
   private setStep(s: Step) {
@@ -386,6 +391,35 @@ export class WashGame implements PointerClaim {
         else if (this.step === 'rinse') this.setStep('polish');
         else this.setStep('final');
       }
+    }
+
+    // drive-in (as in the 3D experiment): the door rolls up, the car rolls in from the street with a
+    // little bounce and dips its nose as it stops, the camera follows; then the door closes
+    if (this.step === 'arrive' && this.car) {
+      const k = t - this.stepT, car = this.car.model.root;
+      const DOOR = 0.8, DRIVE = 3.2, START = 0.4;
+      const ease = (x: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
+      this.stage.bay.setFrontDoor(k < DOOR ? ease(k / DOOR) : k < START + DRIVE + 0.2 ? 1 : 1 - ease((k - START - DRIVE - 0.2) / 0.8));
+      const n = Math.min(1, Math.max(0, (k - START) / DRIVE));
+      const z0 = WashBay.entranceZ;
+      car.position.copy(this.carRest);
+      car.position.z += z0 * (1 - ease(n));
+      car.position.y += Math.abs(Math.sin(n * 40)) * 0.006 * (1 - n);
+      car.rotation.x = n > 0.85 && n < 1 ? Math.sin((n - 0.85) / 0.15 * Math.PI) * 0.025 : 0; // nose dip on braking
+      // camera: inside the bay facing the entrance, following the car; once it stops, swing round
+      // to the usual washing angle
+      const yawIn = Math.PI + 0.55, yawOut = this.def?.orbit.yaw ?? 0.6;
+      const settle = Math.min(1, Math.max(0, (k - START - DRIVE) / 1.2));
+      this.orbit.yaw = yawIn + (yawOut - yawIn) * (settle * settle * (3 - 2 * settle));
+      this.orbit.target.copy(this.car.target);
+      this.orbit.target.z = Math.min(car.position.z, 1.6);
+      if (k > START + DRIVE + 1.3) {
+        car.position.copy(this.carRest); car.rotation.x = 0;
+        this.orbit.target.copy(this.car.target);
+        this.stage.bay.setFrontDoor(0);
+        this.setStep('foam');
+      }
+      return;
     }
 
     // transformation: the car shakes harder and harder under the foam, a foam burst and a white flash,
