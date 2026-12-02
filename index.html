@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>АвтоМойка XXX+</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Lobster&family=Rubik:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/src/ui/style.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>Робо<b>мойка</b></h1>
+    <div class="step"><div id="msg">Загрузка…</div><div class="bar"><div id="fill"></div></div></div>
+    <div id="pct">0%</div>
+  </header>
+  <div id="stage">
+    <canvas id="gl"></canvas>
+    <div id="hint">Тяните по фону — повернуть · колесо/щипок — зум</div>
+    <div id="stats"></div>
+  </div>
+  <nav id="tools">
+    <button class="tool" data-tool="sponge" disabled>Губка с пеной</button>
+    <button class="tool" data-tool="hose" disabled>Шланг</button>
+    <button class="tool" data-tool="cloth" disabled>Тряпочка</button>
+  </nav>
+</div>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

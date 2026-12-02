@@ -1,0 +1,22 @@
+/* Palette and type carried over from the 2D prototype */
+:root{color-scheme:dark;--bg:#121314;--panel:#1c1e20;--ink:#f2f2f0;--mute:#9a9c9e;--red:#e3262d;--line:#2c2f32}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.4 Rubik,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#app{display:flex;flex-direction:column;height:100vh;height:100dvh}
+header{display:flex;align-items:center;gap:12px;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line)}
+h1{font:20px/1 "Russo One",sans-serif;margin:0;letter-spacing:.5px;white-space:nowrap}
+h1 b{color:var(--red);font-weight:400}
+.step{flex:1;display:flex;flex-direction:column;gap:5px}
+#msg{font-size:15px;line-height:1.2}
+.bar{height:8px;background:#2a2d30;border-radius:6px;overflow:hidden}
+#fill{height:100%;width:0;background:linear-gradient(90deg,#e3262d,#ff7b5c);border-radius:6px;transition:width .15s}
+#pct{font:15px "Russo One",sans-serif;width:48px;text-align:right;color:var(--mute)}
+#stage{flex:1;position:relative;overflow:hidden;background:#0b0c0d}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#hint{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);font-size:13px;color:#cfd2d6;background:#000a;padding:5px 12px;border-radius:10px;pointer-events:none;white-space:nowrap}
+#stats{position:absolute;left:8px;top:8px;font:12px/1.3 ui-monospace,monospace;color:#9a9c9e;background:#0008;padding:4px 8px;border-radius:6px;pointer-events:none;white-space:pre}
+#tools{display:flex;justify-content:center;gap:10px;padding:10px 10px calc(10px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line)}
+.tool{flex:0 1 150px;min-height:56px;padding:8px 6px;border-radius:14px;border:2px solid var(--line);background:#24272a;color:var(--ink);font:600 14px Rubik,sans-serif;cursor:pointer}
+.tool[disabled]{opacity:.35;cursor:not-allowed}
+.tool:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media(max-width:600px){header h1{display:none}}
