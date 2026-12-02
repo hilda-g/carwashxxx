@@ -47,7 +47,7 @@ function heightToNormal(src: HTMLCanvasElement, strength: number) {
 }
 
 /** Square ceramic tiles; `perTex` tiles across one texture, grout recessed via the normal map */
-export function ceramicTiles(opts: { color: string; grout: string; perTex: number; repeat: [number, number]; roughness?: number }) {
+export function ceramicTiles(opts: { color: string; grout: string; perTex: number; repeat: [number, number]; roughness?: number; streak?: string }) {
   const S = 512, n = opts.perTex, s = S / n, gw = 4;
   const jitter: number[] = [];
   const color = canvas(S, S, (g) => {
@@ -63,7 +63,8 @@ export function ceramicTiles(opts: { color: string; grout: string; perTex: numbe
     for (let i = 0; i < 90; i++) {
       const x = Math.random() * S, y = Math.random() * S, l = 20 + Math.random() * 90;
       const gr = g.createLinearGradient(x, y, x, y + l);
-      gr.addColorStop(0, 'rgba(120,110,100,0.10)'); gr.addColorStop(1, 'rgba(120,110,100,0)');
+      const st = opts.streak ?? '120,110,100';
+      gr.addColorStop(0, `rgba(${st},0.10)`); gr.addColorStop(1, `rgba(${st},0)`);
       g.fillStyle = gr; g.fillRect(x, y, 1 + Math.random() * 2, l);
     }
   });

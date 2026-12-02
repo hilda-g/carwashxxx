@@ -110,9 +110,9 @@ export class WashBay {
       for (const o of hideInMirror) o.visible = o.userData.v;
     };
 
-    // --- walls: light ceramic tiles above a brushed-steel splash band, steel pilasters, windows, pipes
+    // --- walls: glossy black ceramic tiles above a brushed-steel splash band, steel pilasters, windows, pipes
     const WAINSCOT = 1.2;
-    const tileMat = (len: number, h: number) => ceramicTiles({ color: '#d6d9db', grout: '#8a8d90', perTex: 4, repeat: [len / 1.2, h / 1.2] });
+    const tileMat = (len: number, h: number) => ceramicTiles({ color: '#121214', grout: '#34353a', perTex: 4, repeat: [len / 1.2, h / 1.2], roughness: 0.1, streak: '170,170,180' });
     const steelBand = (len: number) => brushedSteel([len / 2.4, 1], 2);
     const wallSection = (len: number) => {
       const g = new THREE.Group();
@@ -154,7 +154,7 @@ export class WashBay {
         const reel = hoseReel(); mount(reel, z - 1.8, 2.0); reel.translateZ(0.04);
       }
     }
-    const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(W, LEN), new THREE.MeshStandardMaterial({ color: 0x8c9094, roughness: 0.5, metalness: 0.6 }));
+    const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(W, LEN), new THREE.MeshStandardMaterial({ color: 0x3a3c40, roughness: 0.45, metalness: 0.7 }));
     ceiling.rotation.x = Math.PI / 2;
     ceiling.position.set(0, H, Z_MID);
     this.group.add(ceiling);
