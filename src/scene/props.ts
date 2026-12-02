@@ -89,7 +89,7 @@ export function windowBand(length: number, height = 0.7) {
   const frame = new THREE.Mesh(new THREE.BoxGeometry(length, height + 0.12, 0.06), steel);
   g.add(frame);
   const panes = Math.round(length / 1.5);
-  const glass = new THREE.MeshStandardMaterial({ color: 0xcfe3ef, emissive: 0xbcd8ea, emissiveIntensity: 0.55, roughness: 0.15, metalness: 0 });
+  const glass = new THREE.MeshStandardMaterial({ color: 0xcfe3ef, emissive: 0xbcd8ea, emissiveIntensity: 0.22, roughness: 0.15, metalness: 0 });
   for (let i = 0; i < panes; i++) {
     const p = new THREE.Mesh(new THREE.PlaneGeometry(length / panes - 0.08, height), glass);
     p.position.set(-length / 2 + (i + 0.5) * (length / panes), 0, 0.035);

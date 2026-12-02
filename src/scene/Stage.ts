@@ -3,6 +3,8 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
+import { VignetteShader } from 'three/examples/jsm/shaders/VignetteShader.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { WashBay } from './WashBay';
 
@@ -52,8 +54,12 @@ export class Stage {
     this.composer = new EffectComposer(this.renderer);
     this.composer.addPass(new RenderPass(this.scene, this.camera));
     // threshold 1.6: only the HDR neon (colours > 1, toneMapped:false) blooms, not the car paint
-    this.bloom = new UnrealBloomPass(new THREE.Vector2(1280, 720), 0.6, 0.45, 1.6);
+    this.bloom = new UnrealBloomPass(new THREE.Vector2(1280, 720), 0.35, 0.3, 1.6);
     this.composer.addPass(this.bloom);
+    // soft vignette pulls the eye to the subject in the centre
+    const vig = new ShaderPass(VignetteShader);
+    vig.uniforms.offset.value = 1.0; vig.uniforms.darkness.value = 1.15;
+    this.composer.addPass(vig);
     this.composer.addPass(new OutputPass());
   }
 

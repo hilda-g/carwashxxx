@@ -72,6 +72,9 @@ export class WashBay {
   private frontDoorH = 5.2;
   /** brushes spin only when switched on (e.g. during washing) */
   brushesOn = false;
+  private rain?: THREE.LineSegments;
+  private rainSeed?: Float32Array;
+  private rainT = 0;
 
   constructor(scene: THREE.Scene, width: number, height: number, pixelRatio: number) {
     scene.add(this.group);
@@ -81,9 +84,9 @@ export class WashBay {
 
     // --- floor: true mirror under a semi-transparent wet tile layer
     this.reflector = new Reflector(new THREE.PlaneGeometry(W, LEN), {
-      textureWidth: width * pixelRatio * 0.5,
-      textureHeight: height * pixelRatio * 0.5,
-      color: 0x8a8a8a,
+      textureWidth: width * pixelRatio * 0.35,
+      textureHeight: height * pixelRatio * 0.35,
+      color: 0x5c5c5c, // dimmer, softer mirror: wet sheen, not a second scene
       clipBias: 0.003,
     });
     this.reflector.rotation.x = -Math.PI / 2;
@@ -168,7 +171,7 @@ export class WashBay {
     this.group.add(ceiling);
 
     // ceiling light bars in two rows
-    const barMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 2.2, 2.3), toneMapped: false });
+    const barMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.35, 1.35, 1.4), toneMapped: false });
     const barGeo = new THREE.BoxGeometry(2.6, 0.05, 0.22);
     for (let z = Z_FRONT - 2; z > Z_BACK; z -= 4.5) for (const x of [-2.6, 2.6]) {
       const bar = new THREE.Mesh(barGeo, barMat);
@@ -186,7 +189,7 @@ export class WashBay {
       for (const x of [-5.2, 5.2]) {
         const drop = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.9, 16), chrome);
         drop.position.set(x, H - 1.3, 0.3);
-        const nozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.1, 0.12, 20), new THREE.MeshBasicMaterial({ color: new THREE.Color(3, 0.15, 0.2), toneMapped: false }));
+        const nozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.1, 0.12, 20), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.7, 0.1, 0.12), toneMapped: false }));
         nozzle.position.set(x, H - 1.78, 0.3);
         this.group.add(drop, nozzle);
       }
@@ -202,7 +205,7 @@ export class WashBay {
         g.fillStyle = gr; g.fillRect(40 + i * 75, 118, 62, 30);
       }
     });
-    const doorMat = new THREE.MeshStandardMaterial({ map: doorTex, emissive: 0xffffff, emissiveMap: doorTex, emissiveIntensity: 0.35, roughness: 0.6 });
+    const doorMat = new THREE.MeshStandardMaterial({ map: doorTex, emissive: 0xffffff, emissiveMap: doorTex, emissiveIntensity: 0.18, roughness: 0.6 });
     const DW = 7, DH = 5.2;
     // back wall: solid, with a closed door
     {
@@ -228,43 +231,71 @@ export class WashBay {
       this.frontDoor.position.set(0, DH / 2, Z_FRONT - 0.04); this.frontDoor.rotation.y = Math.PI;
       this.frontDoorH = DH;
       this.group.add(this.frontDoor);
-      // outside: wet night street seen through the open door
-      const street = new THREE.Mesh(new THREE.PlaneGeometry(DW + 6, 10), new THREE.MeshStandardMaterial({ color: 0x0c0d10, roughness: 0.25, metalness: 0.3 }));
+      // outside: foggy rainy night — no literal city, just haze, bokeh and rain in the door frame
+      const street = new THREE.Mesh(new THREE.PlaneGeometry(DW + 6, 10), new THREE.MeshStandardMaterial({ color: 0x08090c, roughness: 0.15, metalness: 0.5 }));
       street.rotation.x = -Math.PI / 2; street.position.set(0, -0.005, Z_FRONT + 5);
-      const night = canvasTex(512, 256, (g, w, h) => {
+      const haze = canvasTex(64, 256, (g, w, h) => {
         const sky = g.createLinearGradient(0, 0, 0, h);
-        sky.addColorStop(0, '#05060c'); sky.addColorStop(0.55, '#1a1430'); sky.addColorStop(0.7, '#3a1a2a'); sky.addColorStop(1, '#0a0a10');
+        sky.addColorStop(0, '#04050a'); sky.addColorStop(0.45, '#0e1220'); sky.addColorStop(0.68, '#2a2836');
+        sky.addColorStop(0.78, '#161822'); sky.addColorStop(1, '#07080c');
         g.fillStyle = sky; g.fillRect(0, 0, w, h);
-        for (let i = 0; i < 9; i++) {           // street lamps
-          const x = 30 + i * 58, y = h * 0.52;
-          const gr = g.createRadialGradient(x, y, 0, x, y, 40);
-          gr.addColorStop(0, 'rgba(255,190,120,0.9)'); gr.addColorStop(1, 'rgba(255,150,80,0)');
-          g.fillStyle = gr; g.fillRect(x - 40, y - 40, 80, 80);
-        }
-        g.fillStyle = '#050508';
-        for (let x = 0; x < w; x += 40) g.fillRect(x, h * 0.6 - (x * 7919 % 50), 34, h);  // building silhouettes
       });
-      const backdrop = new THREE.Mesh(new THREE.PlaneGeometry(DW + 10, H + 2), new THREE.MeshBasicMaterial({ map: night, fog: false }));
-      backdrop.position.set(0, (H + 2) / 2 - 0.5, Z_FRONT + 9.5); backdrop.rotation.y = Math.PI;
+      const backdrop = new THREE.Mesh(new THREE.PlaneGeometry(DW + 14, H + 4), new THREE.MeshBasicMaterial({ map: haze, fog: false }));
+      backdrop.position.set(0, (H + 4) / 2 - 1, Z_FRONT + 10); backdrop.rotation.y = Math.PI;
       this.group.add(street, backdrop);
+      // out-of-focus lights in the fog
+      const dot = canvasTex(64, 64, (g, w) => {
+        const gr = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2);
+        gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.4, 'rgba(255,255,255,0.6)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+        g.fillStyle = gr; g.fillRect(0, 0, w, w);
+      });
+      const tints = [0xffb060, 0xffb060, 0x5fd8d0, 0xff3048, 0xffd8a0];
+      let seed = 7;
+      const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      for (let i = 0; i < 14; i++) {
+        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: dot, color: tints[i % tints.length], transparent: true,
+          opacity: 0.08 + rnd() * 0.12, depthWrite: false, fog: false, blending: THREE.AdditiveBlending }));
+        const sz = 1.1 + rnd() * 1.4;
+        sp.scale.set(sz, sz, 1);
+        sp.position.set((rnd() - 0.5) * (DW + 4), 0.6 + rnd() * 2.6, Z_FRONT + 6 + rnd() * 3);
+        this.group.add(sp);
+      }
+      // slanted rain streaks in and beyond the doorway
+      const N = 300, pos = new Float32Array(N * 6);
+      this.rainSeed = new Float32Array(N * 3);
+      for (let i = 0; i < N; i++) {
+        this.rainSeed[i * 3] = (rnd() - 0.5) * 7;
+        this.rainSeed[i * 3 + 1] = rnd() * 5;
+        this.rainSeed[i * 3 + 2] = Z_FRONT + 0.3 + rnd() * 5.7;
+      }
+      const rg = new THREE.BufferGeometry();
+      rg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      this.rain = new THREE.LineSegments(rg, new THREE.LineBasicMaterial({ color: 0x9fb0c8, transparent: true, opacity: 0.35, fog: false }));
+      this.rain.frustumCulled = false;
+      this.group.add(this.rain);
+      this.stepRain(0);
     }
 
     // --- neon arches
-    const neonRed = new THREE.MeshBasicMaterial({ color: new THREE.Color(4, 0.12, 0.2), toneMapped: false });
-    const neonWhite = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.6, 2.4, 2.5), toneMapped: false });
+    const neonRed = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 0.07, 0.12), toneMapped: false });
+    const neonWhite = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.7, 1.6, 1.65), toneMapped: false });
+    // the arch right behind the camera is often in frame: same shape, much quieter
+    const dimRed = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.9, 0.03, 0.05), toneMapped: false });
+    const dimWhite = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.6, 0.58, 0.6), toneMapped: false });
     const hazard = canvasTex(64, 256, (g, w, h) => {
       g.fillStyle = '#111'; g.fillRect(0, 0, w, h); g.fillStyle = '#d0121e';
       for (let y = -w; y < h; y += 40) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y + w); g.lineTo(w, y + w + 20); g.lineTo(0, y + 20); g.fill(); }
     });
-    const arch = (z: number, lights: boolean) => {
+    const arch = (z: number, lights: boolean, dim = false) => {
+      const red = dim ? dimRed : neonRed, whiteM = dim ? dimWhite : neonWhite;
       const g = new THREE.Group();
       const aw = 11.8, ah = 6.3, ar = 1.3;
       g.add(new THREE.Mesh(new THREE.TubeGeometry(archCurve(aw, ah, ar), 200, 0.22, 12), chrome));
-      const inner = new THREE.Mesh(new THREE.TubeGeometry(archCurve(aw - 0.62, ah - 0.31, ar - 0.3), 200, 0.06, 8), neonRed);
+      const inner = new THREE.Mesh(new THREE.TubeGeometry(archCurve(aw - 0.62, ah - 0.31, ar - 0.3), 200, 0.05, 8), red);
       inner.position.z = 0.12;
-      const outer = new THREE.Mesh(new THREE.TubeGeometry(archCurve(aw + 0.6, ah + 0.3, ar + 0.3), 200, 0.05, 8), neonRed);
+      const outer = new THREE.Mesh(new THREE.TubeGeometry(archCurve(aw + 0.6, ah + 0.3, ar + 0.3), 200, 0.04, 8), red);
       outer.position.z = 0.05;
-      const white = new THREE.Mesh(new THREE.TubeGeometry(archCurve(aw - 1.1, ah - 0.55, ar - 0.5), 200, 0.035, 8), neonWhite);
+      const white = new THREE.Mesh(new THREE.TubeGeometry(archCurve(aw - 1.1, ah - 0.55, ar - 0.5), 200, 0.03, 8), whiteM);
       white.position.z = 0.1;
       g.add(inner, outer, white);
       for (const s of [-1, 1]) {
@@ -272,7 +303,7 @@ export class WashBay {
         post.position.set((s * aw) / 2, 0.5, 0);
         g.add(post);
         if (lights) {
-          const l = new THREE.PointLight(0xff1430, 2.5, 6, 1.8);
+          const l = new THREE.PointLight(0xff1430, 1.4, 6, 1.8);
           l.position.set(s * (aw / 2 - 0.6), 3.2, 0.6);
           g.add(l);
         }
@@ -282,7 +313,7 @@ export class WashBay {
     };
     // the two arches nearest the car carry lights; the far ones are glow only (cheaper)
     // all arches sit outside the camera's orbit radius
-    arch(13, true);
+    arch(13, false, true);
     arch(-13, true);
     arch(-22, false);
     arch(-30, false);
@@ -296,7 +327,7 @@ export class WashBay {
       g.bezierCurveTo(x + 50, y - 110, x + 120, y - 90, x + 200, y);
       g.bezierCurveTo(x + 120, y + 120, x - 120, y + 120, x - 200, y); g.stroke();
       g.beginPath(); g.moveTo(x - 180, y); g.bezierCurveTo(x - 60, y + 20, x + 60, y + 20, x + 180, y); g.stroke();
-    }, 1.9, 1, new THREE.Color(4, 0.15, 0.25));
+    }, 1.9, 1, new THREE.Color(2.0, 0.08, 0.14));
     lips.position.set(-W / 2 + 0.05, 3.6, 2); lips.rotation.y = Math.PI / 2;
 
     const washSign = neonSign((g) => {
@@ -309,13 +340,13 @@ export class WashBay {
       g.beginPath(); g.arc(255, 105, 40, Math.PI, 0); g.closePath(); g.stroke();
       for (let i = 0; i < 9; i++) { const x = 205 + i * 12.5; g.fillRect(x, 140 + (i % 3) * 12, 5, 5); g.fillRect(x - 6, 168 + (i % 2) * 10, 5, 5); }
       g.font = 'bold italic 92px Arial Black, Arial'; g.textAlign = 'center'; g.fillText('WASH', 255, 470);
-    }, 1.6, 1.6, new THREE.Color(3, 2.9, 3));
+    }, 1.6, 1.6, new THREE.Color(1.5, 1.45, 1.5));
     washSign.position.set(W / 2 - 0.05, 3.7, 2); washSign.rotation.y = -Math.PI / 2;
 
     const title = neonSign((g, w, h) => {
       g.font = 'italic 900 150px Arial Black, Arial'; g.textAlign = 'center'; g.lineWidth = 9;
       g.strokeText('ROBO WASH', w / 2, h / 2 + 50);
-    }, 6.5, 1.3, new THREE.Color(4, 0.2, 0.35));
+    }, 6.5, 1.3, new THREE.Color(2.2, 0.1, 0.18));
     title.position.set(0, 5.85, Z_BACK + 0.1);
 
     // the same sign over the front doors, mirrored to face inward
@@ -358,15 +389,16 @@ export class WashBay {
     }
 
     // --- bay lighting (world-fixed); the car also gets a camera-attached key light from Stage
-    this.group.add(new THREE.AmbientLight(0x3a3438, 0.8));
-    this.group.add(new THREE.HemisphereLight(0xeef4ff, 0x2a1418, 0.9));
+    this.group.add(new THREE.AmbientLight(0x3a3438, 0.55));
+    this.group.add(new THREE.HemisphereLight(0xeef4ff, 0x2a1418, 0.6));
     // daylight from the window bands washing down the walls
     for (const x of [-W / 2 + 1.5, W / 2 - 1.5]) for (const z of [4, -8]) {
-      const l = new THREE.PointLight(0xe6f0ff, 2.5, 8, 1.6);
+      const l = new THREE.PointLight(0xe6f0ff, 1.4, 8, 1.6);
       l.position.set(x, H - 1.2, z);
       this.group.add(l);
     }
-    const spot = new THREE.SpotLight(0xfff2f4, 8, 12, 0.5, 0.6, 1.6);
+    // the subject is the brightest thing in the room: a focused key light on the car / robot
+    const spot = new THREE.SpotLight(0xfff2f4, 13, 12, 0.42, 0.55, 1.6);
     spot.position.set(0.5, H - 0.3, 2.6);
     spot.target.position.set(0, 0.6, 0);
     spot.castShadow = true;
@@ -392,10 +424,26 @@ export class WashBay {
   static readonly halfWidth = (W / 2) * SCALE;
 
   resize(width: number, height: number, pixelRatio: number) {
-    this.reflector.getRenderTarget().setSize(width * pixelRatio * 0.5, height * pixelRatio * 0.5);
+    this.reflector.getRenderTarget().setSize(width * pixelRatio * 0.35, height * pixelRatio * 0.35);
+  }
+
+  private stepRain(dt: number) {
+    if (!this.rain || !this.rainSeed) return;
+    this.rainT += dt;
+    const a = this.rain.geometry.getAttribute('position') as THREE.BufferAttribute;
+    const p = a.array as Float32Array, s = this.rainSeed, n = s.length / 3;
+    for (let i = 0; i < n; i++) {
+      const y = 5 - ((s[i * 3 + 1] + this.rainT * 9) % 5);
+      const x = s[i * 3] + (5 - y) * 0.18;           // slight slant
+      const o = i * 6;
+      p[o] = x; p[o + 1] = y; p[o + 2] = s[i * 3 + 2];
+      p[o + 3] = x + 0.05; p[o + 4] = y - 0.28; p[o + 5] = s[i * 3 + 2];
+    }
+    a.needsUpdate = true;
   }
 
   update(dt: number) {
+    this.stepRain(dt);
     if (!this.brushesOn) return;
     for (const b of this.brushes) b.g.rotation.y += b.speed * dt * 4;
   }

@@ -129,5 +129,5 @@ export function wetConcrete(repeat: [number, number]) {
     g.fillStyle = 'rgba(25,25,27,0.9)';
     g.fillRect(0, 0, S, 4); g.fillRect(0, 0, 4, S);
   });
-  return new THREE.MeshStandardMaterial({ map: tex(c, true, repeat), roughness: 0.35, metalness: 0.1, transparent: true, opacity: 0.8 });
+  return new THREE.MeshStandardMaterial({ map: tex(c, true, repeat), roughness: 0.4, metalness: 0.1, transparent: true, opacity: 0.88 });
 }
