@@ -7,6 +7,8 @@ export interface CarDef {
   car: string;
   /** GLB of the robot form; empty until the asset exists */
   robot?: string;
+  /** Yaw applied after import so the car's nose points down the tunnel (-z) */
+  rotY: number;
   /** Length of the car in scene units (metres) after normalisation */
   length: number;
   /** Starting orbit camera */
@@ -21,6 +23,7 @@ export const CARS: CarDef[] = [
     id: 'impala',
     name: 'Импи', // placeholder name
     car: 'assets/cars/impala/car.glb',
+    rotY: -Math.PI / 2,
     length: 2.7,
     orbit: { yaw: 0.6, pitch: 0.16, dist: 5.2 },
     demo: true,
@@ -34,6 +37,7 @@ export const CARS: CarDef[] = [
     id: 'wendora',
     name: 'Ванда', // placeholder name
     car: 'assets/cars/wendora/car.glb', // not produced yet
+    rotY: -Math.PI / 2,
     length: 2.9,
     orbit: { yaw: 0.6, pitch: 0.16, dist: 5.4 },
     demo: true,

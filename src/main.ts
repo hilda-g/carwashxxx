@@ -22,11 +22,10 @@ async function showCar(index: number) {
   const def = CARS[index];
   msg.textContent = 'Загрузка машины…';
   const t0 = performance.now();
-  const model = await loadModel(def.car, def.length);
+  const model = await loadModel(def.car, def.length, def.rotY);
   stage.scene.add(model.root);
   orbit.target.set(0, model.height * 0.47, 0);
   orbit.reset(def.orbit);
-  orbit.auto = 0.15; // gentle turntable until the wash mechanics land (stage 2)
   const g = model.mesh.geometry;
   const tris = (g.index ? g.index.count : g.attributes.position.count) / 3;
   msg.textContent = `Приехала машина: ${def.name}`;
