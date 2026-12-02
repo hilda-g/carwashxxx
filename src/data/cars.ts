@@ -50,6 +50,8 @@ export const CARS: CarDef[] = [
     id: 'wendora',
     name: 'Ванда', // placeholder name
     car: 'assets/cars/wendora/car.glb',
+    robot: { url: 'assets/cars/wendora/robot.glb', height: 1.9, rotY: 0 },
+    art: 'assets/cars/wendora/art.webp',
     rotY: -Math.PI / 2,
     length: 2.55, // a van: shorter than the Impala but taller
     orbit: { yaw: 0.6, pitch: 0.16, dist: 4.4 },
