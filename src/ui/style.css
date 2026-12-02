@@ -126,3 +126,17 @@ h1 b{color:var(--red);font-weight:400}
   #pack .slash{top:18%;height:70px}
 }
 @media (prefers-reduced-motion:reduce){#pack .rays,#pack .gloss,#pack .girl2d,#pack .hearts b,#pack .sparkles i,.neon{animation:none!important}}
+
+/* scissor lift controls (giant robot steps) */
+#lift{position:absolute;right:14px;top:50%;transform:translateY(-50%);display:none;flex-direction:column;align-items:center;gap:8px;padding:10px 8px;background:#141516d9;border:2px solid #e8ac06;border-radius:14px;box-shadow:0 6px 24px #000a;z-index:5}
+#lift.show{display:flex}
+#lift button{width:52px;height:52px;border-radius:10px;border:2px solid #f2b705;background:#2a2410;color:#ffd24a;font:22px "Russo One",sans-serif;cursor:pointer}
+#lift button:disabled{opacity:.3;cursor:default}
+#lift[data-want=up] button[data-dir="1"],#lift[data-want=down] button[data-dir="-1"]{animation:pulseY .7s infinite;background:#f2b705;color:#111}
+@keyframes pulseY{0%,100%{box-shadow:0 0 0 0 #f2b70599}50%{box-shadow:0 0 0 8px #f2b70500}}
+#lift .dots{display:flex;flex-direction:column-reverse;gap:5px}
+#lift .dot{width:10px;height:10px;border-radius:50%;background:#444;display:block}
+#lift .dot.on{background:#ffd24a;box-shadow:0 0 8px #ffd24a}
+#lift span{font:11px Rubik,sans-serif;color:#cbb26a;writing-mode:vertical-rl;transform:rotate(180deg);letter-spacing:.08em}
+#reach{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);padding:8px 16px;border-radius:12px;background:#1a1408e6;border:1px solid #f2b705;color:#ffd24a;font:15px Rubik,sans-serif;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+#reach.show{opacity:1}

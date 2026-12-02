@@ -18,7 +18,7 @@ import { washStation, hoseReel, windowBand, wallPipe, columnGuard } from './prop
  */
 export const SCALE = 0.6;
 const W = 16;            // tunnel width (x), before SCALE
-const H = 7.2;           // ceiling height
+const H = 10.5;          // ceiling height: room for 6–7 m robots
 const Z_FRONT = 14;      // tunnel ends (z); the car stands at the origin
 const Z_BACK = -36;
 const LEN = Z_FRONT - Z_BACK;
@@ -164,6 +164,41 @@ export class WashBay {
         const st = washStation(); mount(st, z, 0); st.translateZ(0.17);
         const reel = hoseReel(); mount(reel, z - 1.8, 2.0); reel.translateZ(0.04);
       }
+    }
+    // human-sized things by the walls: they show how big the giants are
+    {
+      const alu = new THREE.MeshStandardMaterial({ color: 0xb8bcc2, roughness: 0.35, metalness: 0.9 });
+      const orange = new THREE.MeshStandardMaterial({ color: 0xe0571a, roughness: 0.55 });
+      const blue = new THREE.MeshStandardMaterial({ color: 0x1e5fb8, roughness: 0.5 });
+      // 2 m stepladder leaning on the left wall
+      const ladder = new THREE.Group();
+      for (const x of [-0.24, 0.24]) {
+        const r = new THREE.Mesh(new THREE.BoxGeometry(0.05, 2.1, 0.08), alu); r.position.set(x, 1.05, 0); ladder.add(r);
+      }
+      for (let i = 0; i < 7; i++) {
+        const st = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.03, 0.1), alu); st.position.set(0, 0.25 + i * 0.28, 0); ladder.add(st);
+      }
+      ladder.position.set(-W / 2 + 0.45, 0, 2.6); ladder.rotation.set(0, Math.PI / 2, -0.18);
+      ladder.rotation.order = 'YXZ'; ladder.rotation.x = -0.2;
+      // bucket with a sponge
+      const bucket = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.14, 0.32, 20, 1, true), blue);
+      bucket.position.set(-W / 2 + 1.1, 0.16, 1.2);
+      const bottom = new THREE.Mesh(new THREE.CircleGeometry(0.14, 20), blue); bottom.rotation.x = -Math.PI / 2; bottom.position.set(-W / 2 + 1.1, 0.01, 1.2);
+      const sp = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.07, 0.1), new THREE.MeshStandardMaterial({ color: 0xffd23a, roughness: 0.9 }));
+      sp.position.set(-W / 2 + 1.1, 0.33, 1.2); sp.rotation.y = 0.5;
+      // cleaning trolley on the right
+      const cart = new THREE.Group();
+      for (const y of [0.25, 0.85]) { const sh = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.04, 0.5), orange); sh.position.y = y; cart.add(sh); }
+      for (const x of [-0.42, 0.42]) for (const z of [-0.22, 0.22]) {
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.9), alu); leg.position.set(x, 0.5, z); cart.add(leg);
+        const wh = new THREE.Mesh(new THREE.SphereGeometry(0.04, 10, 8), new THREE.MeshStandardMaterial({ color: 0x111111 })); wh.position.set(x, 0.04, z); cart.add(wh);
+      }
+      for (const [x, c] of [[-0.25, 0xe8e8e8], [0, 0x2a9d4a], [0.22, 0xd81e2a]] as const) {
+        const bt = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.3, 12), new THREE.MeshStandardMaterial({ color: c, roughness: 0.3 }));
+        bt.position.set(x, 1.02, 0); cart.add(bt);
+      }
+      cart.position.set(W / 2 - 0.7, 0, 2.4); cart.rotation.y = -Math.PI / 2 + 0.2;
+      this.group.add(ladder, bucket, bottom, sp, cart);
     }
     const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(W, LEN), new THREE.MeshStandardMaterial({ color: 0x3a3c40, roughness: 0.45, metalness: 0.7 }));
     ceiling.rotation.x = Math.PI / 2;
@@ -347,11 +382,11 @@ export class WashBay {
       g.font = 'italic 900 150px Arial Black, Arial'; g.textAlign = 'center'; g.lineWidth = 9;
       g.strokeText('ROBO WASH', w / 2, h / 2 + 50);
     }, 6.5, 1.3, new THREE.Color(2.2, 0.1, 0.18));
-    title.position.set(0, 5.85, Z_BACK + 0.1);
+    title.position.set(0, H - 2.2, Z_BACK + 0.1);
 
     // the same sign over the front doors, mirrored to face inward
     const titleFront = title.clone();
-    titleFront.position.set(0, 5.85, Z_FRONT - 0.1); titleFront.rotation.y = Math.PI;
+    titleFront.position.set(0, H - 2.2, Z_FRONT - 0.1); titleFront.rotation.y = Math.PI;
     this.group.add(lips, washSign, title, titleFront);
 
     // --- spinning brushes (instanced red/black bristles around a chrome pole)

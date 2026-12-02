@@ -23,6 +23,7 @@ const tool = (t: string) => document.querySelector<HTMLButtonElement>(`.tool[dat
 const game = new WashGame(stage, orbit, canvas, {
   msg, fill: $('fill'), pct: $('pct'), say: $('say'), flash: $('flash'), done: $('done'),
   tools: { sponge: tool('sponge'), hose: tool('hose'), cloth: tool('cloth') },
+  lift: $('lift'), reach: $('reach'),
 });
 bindOrbitInput(canvas, orbit, game);
 // cheat: triple-click (or triple-tap) the step header to finish the current step
@@ -143,6 +144,7 @@ function frame() {
   const dt = Math.min(0.05, clock.getDelta());
   game.update(dt);
   orbit.update(dt);
+  game.lateUpdate();
   stage.render(dt);
   frames++; acc += dt;
   if (acc > 0.5) {

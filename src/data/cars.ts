@@ -33,7 +33,7 @@ export const CARS: CarDef[] = [
     id: 'impala',
     name: 'Импи', // placeholder name
     car: 'assets/cars/impala/car.glb',
-    robot: { url: 'assets/cars/impala/robot.glb', height: 1.35, rotY: 0 },
+    robot: { url: 'assets/cars/impala/robot.glb', height: 3.6, rotY: 0 },
     art: 'assets/cars/impala/art.webp',
     comic: 'assets/comics/comic2.webp',
     rotY: -Math.PI / 2,
@@ -50,7 +50,7 @@ export const CARS: CarDef[] = [
     id: 'wendora',
     name: 'Ванда', // placeholder name
     car: 'assets/cars/wendora/car.glb',
-    robot: { url: 'assets/cars/wendora/robot.glb', height: 1.9, rotY: 0 },
+    robot: { url: 'assets/cars/wendora/robot.glb', height: 4.1, rotY: 0 },
     art: 'assets/cars/wendora/art.webp',
     rotY: -Math.PI / 2,
     length: 2.55, // a van: shorter than the Impala but taller

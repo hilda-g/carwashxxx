@@ -14,8 +14,18 @@ export class OrbitCamera {
   readonly target = new THREE.Vector3(0, 0.6, 0);
   /** the camera stays this far (x) from the room centre line */
   maxX = Infinity;
+  /**
+   * 'orbit' circles the subject from above (the car); 'human' stands on the floor / lift at eye
+   * height `eyeY`, `radius` from the subject's axis, and looks up or down by `look` (rad).
+   */
+  mode: 'orbit' | 'human' = 'orbit';
+  eyeY = 0.92;
+  radius = 2.8;
+  look = 0.3;
   private vy = 0;
   private vp = 0;
+  private shakeA = 0;
+  private shakeT = 0;
 
   constructor(private cam: THREE.PerspectiveCamera) {}
 
@@ -31,22 +41,43 @@ export class OrbitCamera {
   }
 
   zoom(factor: number) {
-    this.dist = THREE.MathUtils.clamp(this.dist * factor, 2.8, 6);
+    if (this.mode === 'human') this.radius = THREE.MathUtils.clamp(this.radius * factor, 1.7, 4.4);
+    else this.dist = THREE.MathUtils.clamp(this.dist * factor, 2.8, 6);
+  }
+
+  /** a short decaying tremor (lift stops, a giant lands) */
+  shake(amount: number) { this.shakeA = Math.max(this.shakeA, amount); }
+
+  /** distance from the axis after keeping clear of the side walls */
+  private clampDist(d: number, pitchCos: number) {
+    const side = Math.abs(Math.sin(this.yaw)) * pitchCos;
+    return Math.min(d, side > 1e-3 ? (this.maxX - Math.abs(this.target.x)) / side : Infinity);
   }
 
   update(dt: number) {
     this.yaw += dt * this.auto + this.vy;
+    this.shakeT += dt;
+    this.shakeA *= Math.pow(0.02, dt);
+    const sh = this.shakeA, sx = sh * Math.sin(this.shakeT * 53), sy = sh * Math.sin(this.shakeT * 71 + 1);
+    if (this.mode === 'human') {
+      this.look = THREE.MathUtils.clamp(this.look + this.vp, -0.6, 1.05);
+      const k = Math.pow(0.88, dt * 60);
+      this.vy *= k; this.vp *= k;
+      const t = this.target, d = this.clampDist(this.radius, 1);
+      this.cam.position.set(t.x + Math.sin(this.yaw) * d + sx, this.eyeY + sy, t.z + Math.cos(this.yaw) * d);
+      this.cam.lookAt(t.x, this.eyeY + Math.tan(this.look) * d, t.z);
+      return;
+    }
     this.pitch = THREE.MathUtils.clamp(this.pitch + this.vp, 0.04, 0.42);
     // frame-rate independent version of *= 0.88 at 60 fps
     const k = Math.pow(0.88, dt * 60);
     this.vy *= k;
     this.vp *= k;
     const c = Math.cos(this.pitch), t = this.target;
-    const side = Math.abs(Math.sin(this.yaw)) * c;
-    const d = Math.min(this.dist, side > 1e-3 ? (this.maxX - Math.abs(t.x)) / side : Infinity);
+    const d = this.clampDist(this.dist, c);
     this.cam.position.set(
-      t.x + Math.sin(this.yaw) * c * d,
-      t.y + Math.sin(this.pitch) * d,
+      t.x + Math.sin(this.yaw) * c * d + sx,
+      t.y + Math.sin(this.pitch) * d + sy,
       t.z + Math.cos(this.yaw) * c * d,
     );
     this.cam.lookAt(t);

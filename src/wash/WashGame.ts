@@ -11,6 +11,7 @@ import { markExterior } from './exterior';
 import { HoseFX } from './HoseFX';
 import { ClothFX } from './ClothFX';
 import { SpongeFX } from './SpongeFX';
+import { Lift, LIFT_EYE } from '../scene/Lift';
 
 THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
 THREE.Mesh.prototype.raycast = acceleratedRaycast;
@@ -42,7 +43,17 @@ export interface WashUI {
   flash: HTMLElement;
   done: HTMLElement;
   tools: Record<Tool, HTMLButtonElement>;
+  /** lift controls (▲/▼ buttons with data-dir, level dots) */
+  lift: HTMLElement;
+  /** "can't reach" hint */
+  reach: HTMLElement;
 }
+
+/**
+ * How far the player reaches on the lift while washing a giant: up/down from the eye and straight-line
+ * distance. Hand tools need the lift at the right level; the hose throws farther.
+ */
+const REACH = { band: { sponge: 1.1, cloth: 1.1, hose: 1.6 }, dist: { sponge: 3.4, cloth: 3.4, hose: 5.2 } };
 
 /** Something the player washes: the car, then (after the transformation) the robot. */
 interface Subject {
@@ -92,6 +103,11 @@ export class WashGame implements PointerClaim {
   /** the wash is complete; return true if a screen was shown instead of the done panel */
   finished: (def: CarDef, result: { seconds: number }) => boolean = () => false;
   private washStart = 0;
+  private lift: Lift;
+  private blob: THREE.Mesh;
+  private blobRef = { c: new THREE.Vector3(), rest: new THREE.Vector3() };
+  private reachT = -9;
+  private landed = false;
 
   constructor(private stage: Stage, private orbit: OrbitCamera, private canvas: HTMLCanvasElement, private ui: WashUI) {
     this.ray.firstHitOnly = true;
@@ -106,6 +122,22 @@ export class WashGame implements PointerClaim {
     this.hose = new HoseFX(stage.camera, stage.scene);
     this.cloth = new ClothFX(stage.scene);
     this.sponge = new SpongeFX(stage.scene);
+    this.lift = new Lift(stage.scene);
+    this.lift.onArrive = () => this.orbit.shake(0.012);
+    // soft contact shadow under the subject (the bay has no real shadow maps)
+    const sc = document.createElement('canvas'); sc.width = sc.height = 128;
+    const sg = sc.getContext('2d')!, gr = sg.createRadialGradient(64, 64, 0, 64, 64, 64);
+    gr.addColorStop(0, 'rgba(0,0,0,0.85)'); gr.addColorStop(0.55, 'rgba(0,0,0,0.45)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    sg.fillStyle = gr; sg.fillRect(0, 0, 128, 128);
+    this.blob = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sc), transparent: true, depthWrite: false, opacity: 0.75 }));
+    this.blob.rotation.x = -Math.PI / 2;
+    this.blob.position.y = 0.006;
+    this.blob.renderOrder = 2;
+    this.blob.visible = false;
+    stage.scene.add(this.blob);
+    for (const b of ui.lift.querySelectorAll<HTMLButtonElement>('[data-dir]')) {
+      b.addEventListener('click', () => this.liftGo(Number(b.dataset.dir)));
+    }
 
     for (const [k, b] of Object.entries(ui.tools) as [Tool, HTMLButtonElement][]) {
       b.addEventListener('click', () => { if (!b.disabled) { this.tool = this.tool === k ? null : k; this.updateTools(); } });
@@ -113,6 +145,8 @@ export class WashGame implements PointerClaim {
     addEventListener('keydown', (e) => {
       const k = ({ '1': 'sponge', '2': 'hose', '3': 'cloth' } as Record<string, Tool>)[e.key];
       if (k && !ui.tools[k].disabled) { this.tool = k; this.updateTools(); }
+      if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); this.liftGo(1); }
+      if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); this.liftGo(-1); }
     });
     ui.done.querySelector<HTMLButtonElement>('[data-act=again]')!.addEventListener('click', () => this.restart());
     ui.done.querySelector<HTMLButtonElement>('[data-act=next]')!.addEventListener('click', () => this.onNext());
@@ -140,23 +174,24 @@ export class WashGame implements PointerClaim {
       uniforms.uMask.value = mask.texture;
       uniforms.uReach.value = mask.reachTexture;
       uniforms.uCarH.value = model.height;
-      uniforms.uFoamH.value = model.height * 0.035;
+      uniforms.uFoamH.value = Math.min(model.height * 0.035, 0.04);
       applyWashShader(mesh.material as THREE.MeshStandardMaterial, uniforms);
       return { model, mask, uniforms, target: new THREE.Vector3(0, model.height * 0.47, 0) };
     };
     // bake each subject alone in the scene, from its own orbit target
-    const bake = (sub: Subject, other?: LoadedModel) => {
+    const bake = (sub: Subject, other?: LoadedModel, human = false) => {
       if (other) other.root.visible = false;
       sub.model.root.visible = true;
       this.orbit.target.copy(sub.target);
-      sub.mask.bake(sub.model.mesh, this.stage.scene, this.bakeViews(), sub.target);
+      sub.mask.bake(sub.model.mesh, this.stage.scene, this.bakeViews(human), sub.target);
     };
     this.carRest.copy(carModel.root.position);
     if (robotModel) { this.robotRest.copy(robotModel.root.position); this.robotScale = robotModel.root.scale.x; }
     this.car = make(carModel, true);
     this.robot = robotModel ? make(robotModel, false) : null;
     if (this.robot) {
-      bake(this.robot, carModel);
+      this.lift.fit(this.robot.model.height);
+      bake(this.robot, carModel, true);
       this.robot.head = headPoint(this.robot.model);
     }
     bake(this.car, robotModel);
@@ -164,8 +199,17 @@ export class WashGame implements PointerClaim {
   }
 
   /** camera positions the player can reach, for the visibility bake */
-  private bakeViews() {
+  private bakeViews(human = false) {
     const out: THREE.Vector3[] = [], t = this.orbit.target;
+    if (human) {
+      // standing on the lift: every level, near and far, all the way round
+      for (let i = 0; i < 24; i++) for (const lv of this.lift.levels) for (const r of [2.2, 3.6]) {
+        const yaw = (i / 24) * Math.PI * 2, side = Math.abs(Math.sin(yaw));
+        const d = Math.min(r, side > 1e-3 ? (this.orbit.maxX - Math.abs(t.x)) / side : r);
+        out.push(new THREE.Vector3(t.x + Math.sin(yaw) * d, lv + LIFT_EYE, t.z + Math.cos(yaw) * d));
+      }
+      return out;
+    }
     for (let i = 0; i < 24; i++) for (const pitch of [0.04, 0.2, 0.42]) for (const dist of [3, 5]) {
       const yaw = (i / 24) * Math.PI * 2, c = Math.cos(pitch);
       const side = Math.abs(Math.sin(yaw)) * c;
@@ -205,6 +249,9 @@ export class WashGame implements PointerClaim {
     if (this.robot) { this.robot.model.root.visible = false; this.robot.model.root.position.copy(this.robotRest); this.robot.model.root.scale.setScalar(this.robotScale); }
     this.auto = null;
     this.tool = null;
+    this.orbit.mode = 'orbit';
+    this.lift.park();
+    if (this.car) this.setBlob(this.car.model);
     this.ui.done.classList.remove('show');
     this.washStart = performance.now();
     this.stage.bay.setFrontDoor(0);
@@ -228,6 +275,67 @@ export class WashGame implements PointerClaim {
     this.ui.done.classList.toggle('show', s === 'done' && !handled);
     this.setProgress(s === 'final' || s === 'done' || s === 'trans' ? 1 : 0);
     this.updateTools();
+    this.updateLiftUI();
+  }
+
+  // ---------- lift ----------
+  private liftGo(dir: number) {
+    if (!this.liftUsable()) return;
+    if (this.lift.go(dir)) this.orbit.shake(0.006);
+    this.updateLiftUI();
+  }
+
+  private liftUsable() { return this.active === 'robot' && (this.step === 'rinse' || this.step === 'polish'); }
+
+  private updateLiftUI() {
+    const el = this.ui.lift;
+    el.classList.toggle('show', this.liftUsable());
+    el.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('on', i === this.lift.level));
+    el.querySelector<HTMLButtonElement>('[data-dir="1"]')!.disabled = this.lift.level >= this.lift.levels.length - 1;
+    el.querySelector<HTMLButtonElement>('[data-dir="-1"]')!.disabled = this.lift.level <= 0;
+  }
+
+  /** 0 = reachable; 1 too high, -1 too low (move the lift), 2 too far (step closer) */
+  private reachOf(p: THREE.Vector3) {
+    const tool = this.tool;
+    if (this.active !== 'robot' || !tool) return 0;
+    const dy = p.y - this.orbit.eyeY, band = REACH.band[tool];
+    if (dy > band) return 1;
+    if (dy < -band) return -1;
+    if (this.stage.camera.position.distanceTo(p) > REACH.dist[tool]) return 2;
+    return 0;
+  }
+
+  private reachHint(r: number) {
+    if (!r) return;
+    const el = this.ui.reach;
+    el.textContent = r === 1 ? 'Не дотянуться — поднимите подъёмник ▲' : r === -1 ? 'Слишком низко — опустите подъёмник ▼' : 'Далеко — подойдите ближе (колесо мыши)';
+    el.classList.add('show');
+    this.ui.lift.dataset.want = r === 1 ? 'up' : r === -1 ? 'down' : '';
+    this.reachT = this.time;
+  }
+
+  /** contact shadow sized to the model's footprint */
+  private setBlob(model: LoadedModel) {
+    const box = new THREE.Box3().setFromObject(model.root), size = box.getSize(new THREE.Vector3());
+    this.blobRef.c.copy(box.getCenter(new THREE.Vector3()));
+    this.blobRef.rest.copy(model.root.position);
+    this.blob.scale.set(size.x * 1.25, size.z * 1.25, 1);
+    this.blob.userData.model = model;
+    this.blob.userData.scale0 = model.root.scale.x;
+    this.blob.visible = true;
+  }
+
+  /** after the camera has moved this frame: the lift follows the player, the shadow follows the subject */
+  lateUpdate() {
+    if (this.orbit.mode === 'human') { const c = this.stage.camera.position; this.lift.place(c.x, c.z); }
+    const m = this.blob.userData.model as LoadedModel | undefined;
+    if (m) {
+      const s = m.root.scale.x / (this.blob.userData.scale0 ?? m.root.scale.x);
+      this.blob.position.x = this.blobRef.c.x + m.root.position.x - this.blobRef.rest.x;
+      this.blob.position.z = this.blobRef.c.z + m.root.position.z - this.blobRef.rest.z;
+      (this.blob.material as THREE.MeshBasicMaterial).opacity = 0.75 * Math.min(1, s);
+    }
   }
 
   private say(text?: string) {
@@ -297,8 +405,10 @@ export class WashGame implements PointerClaim {
     if (!hit) return false;
     if (this.tool !== want) { this.tool = want; this.updateTools(); }
     this.painting = true;
-    this.lastHit = hit.point.clone();
-    this.pending.push(hit.point.clone());
+    const r = this.reachOf(hit.point);
+    this.reachHint(r);
+    this.lastHit = r ? null : hit.point.clone();
+    if (!r) this.pending.push(hit.point.clone());
     this.say();
     this.placeCursor(hit);
     return true;
@@ -309,6 +419,8 @@ export class WashGame implements PointerClaim {
     this.placeCursor(hit);
     if (!this.painting || !hit) { this.lastHit = null; return; }
     const p = hit.point;
+    const r = this.reachOf(p);
+    if (r) { this.reachHint(r); this.lastHit = null; return; }
     if (this.lastHit) {
       const d = this.lastHit.distanceTo(p);
       const r = this.radius(p, this.tool!);
@@ -325,6 +437,7 @@ export class WashGame implements PointerClaim {
 
   private placeCursor(hit: THREE.Intersection | null) {
     const t = this.tool;
+    if (hit && this.reachOf(hit.point)) { this.reachHint(this.reachOf(hit.point)); hit = null; }
     if (hit?.face) {
       this.aimPoint = hit.point.clone();
       this.aimNormal.copy(hit.face.normal).transformDirection(this.model!.mesh.matrixWorld);
@@ -348,7 +461,9 @@ export class WashGame implements PointerClaim {
     u.uTime.value = t;
     if (!this.subject || !this.model) return; // nothing loaded yet
     this.placeSay();
-    u.uMask.value = this.mask.texture; // ping-pong: the current target changes every pass
+    u.uMask.value = this.mask.texture;
+    if (this.active === 'robot') { this.lift.update(dt, t); this.orbit.eyeY = this.lift.eye; }
+    if (t - this.reachT > 1.2 && this.ui.reach.classList.contains('show')) { this.ui.reach.classList.remove('show'); this.ui.lift.dataset.want = ''; } // ping-pong: the current target changes every pass
 
     // paint what the pointer covered this frame
     const want = STEPS[this.step].tool;
@@ -449,13 +564,14 @@ export class WashGame implements PointerClaim {
         }
       }
       if (this.robot && this.active === 'robot') {
-        // rise with a springy overshoot
-        const r = Math.min(1, (k - 1.3) / 0.9);
+        // she grows out of the foam with a springy overshoot, and the floor shakes when she's up
+        const r = Math.min(1, (k - 1.3) / 1.3);
         const e = 1 + 2.70158 * Math.pow(r - 1, 3) + 1.70158 * Math.pow(r - 1, 2); // ease-out-back
-        this.robot.model.root.scale.setScalar(this.robotScale * (0.55 + 0.45 * e));
+        this.robot.model.root.scale.setScalar(this.robotScale * (0.25 + 0.75 * e));
+        if (r > 0.55 && !this.landed) { this.landed = true; this.orbit.shake(0.05); }
       }
       this.ui.flash.style.opacity = String(k < 1.0 ? Math.max(0, (k - 0.5) * 0.5) : k < 1.3 ? 0.25 + (k - 1.0) * 2.5 : Math.max(0, 1 - (k - 1.3) * 1.4));
-      if (k > 2.4) {
+      if (k > 2.9) {
         car.position.copy(this.carRest);
         if (this.robot) this.robot.model.root.scale.setScalar(this.robotScale);
         this.ui.flash.style.opacity = '0';
@@ -514,7 +630,15 @@ export class WashGame implements PointerClaim {
     rb.mask.spreadFoam(1);
     if (rb.head) rb.mask.clearSphere(rb.head, rb.model.height * 0.16);
     this.orbit.target.copy(rb.target);
-    this.orbit.dist = Math.max(this.orbit.dist, 4.6);
+    // from here on the player is a person on the floor next to a giant: eye height, looking up at her
+    this.orbit.mode = 'human';
+    this.orbit.yaw = 0.25;
+    this.orbit.radius = 3.3;
+    this.orbit.look = 0.38;
+    this.lift.setLevel(0);
+    this.orbit.eyeY = this.lift.eye;
+    this.landed = false;
+    this.setBlob(rb.model);
   }
 
   /** a random point on the washable body that the camera can see (for finale sparkles) */
