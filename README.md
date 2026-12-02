@@ -30,6 +30,9 @@ The top-left overlay shows FPS, triangles and draw calls.
 | `src/wash/ClothFX.ts` | microfibre cloth draped onto the body under the pointer (BVH-projected grid), sparkles while rubbing and on the finale |
 | `src/wash/exterior.ts` | per-vertex cabin detection (roof above / enclosed along the normal) so the cabin is never washed |
 | `src/wash/WashGame.ts` | steps foam → transform (placeholder) → rinse → polish → final, tools, brush cursor, progress, auto-finish |
+| `src/ui/Comic.ts` | comic pages from the 2D prototype with the dissolving-tiles reveal |
+| `src/ui/Packshot.ts` | hero card after a wash (red rays, 2D art, sparkles, hearts), from the 3D experiment |
+| `public/assets/comics/` | comic1 (intro), comic2 (after Impala's transformation), comic3 + final (after the last car). Placeholders: they still show real car brands |
 | `src/platform/Platform.ts` | Web vs Steam differences (saves, achievements); only Web for now |
 | `public/assets/` | game assets produced by the pipeline |
 | `pipeline/scripts/` | Blender headless pipeline: Meshy HD FBX → 60k tris + xatlas UV + baked 2K textures → GLB |

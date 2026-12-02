@@ -19,6 +19,10 @@ export interface CarDef {
   length: number;
   /** Starting orbit camera */
   orbit: { yaw: number; pitch: number; dist: number };
+  /** 2D art for the hero card after the wash (transparent PNG/WebP); absent = plain done panel */
+  art?: string;
+  /** comic page shown once right after this car's first transformation */
+  comic?: string;
   /** In the free Web demo */
   demo: boolean;
   lines: { start?: string; rinse?: string; polish?: string; finish?: string };
@@ -30,6 +34,8 @@ export const CARS: CarDef[] = [
     name: 'Импи', // placeholder name
     car: 'assets/cars/impala/car.glb',
     robot: { url: 'assets/cars/impala/robot.glb', height: 1.35, rotY: 0 },
+    art: 'assets/cars/impala/art.webp',
+    comic: 'assets/comics/comic2.webp',
     rotY: -Math.PI / 2,
     length: 2.7,
     orbit: { yaw: 0.6, pitch: 0.16, dist: 4.2 },

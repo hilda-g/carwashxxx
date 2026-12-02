@@ -30,6 +30,34 @@
     <button class="tool" data-tool="cloth" disabled><b>3</b>Тряпочка</button>
   </nav>
 </div>
+<!-- title screen (from the 2D prototype) -->
+<div id="title" class="screen show">
+  <div class="tcard"><h1 class="neon">АвтоМойка<span>XXX+</span></h1><button class="big" id="start">Начать</button></div>
+</div>
+<!-- comic pages -->
+<div id="comic" class="screen">
+  <div class="cwrap"><canvas aria-label="Комикс"></canvas><button class="big cont">Продолжить</button></div>
+  <div class="skiphint">Дважды нажмите — показать всё</div>
+</div>
+<!-- hero card after a wash (from the 3D experiment) -->
+<div id="pack" class="screen end">
+  <div class="rays"></div>
+  <div class="slash anim"></div>
+  <div class="girlWrap anim"><img class="girl2d" alt=""><div class="gloss"></div></div>
+  <div class="sparkles"></div>
+  <div class="hearts"></div>
+  <div class="info anim">
+    <span class="tag">Мойка завершена</span>
+    <h2 class="name"></h2>
+    <p class="sub2">СИЯЕТ!</p>
+    <p class="line"></p>
+    <div class="stats"></div>
+    <div class="cta"><button class="big ghost" data-act="again">Помыть ещё раз</button><button class="big" data-act="next">Следующая машина</button></div>
+  </div>
+</div>
+<!-- finale art -->
+<div id="final" class="screen"><img alt="Финал"><button class="big" id="restartAll">Начать сначала</button></div>
+<div id="flashAll"></div>
 <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

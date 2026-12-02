@@ -14,12 +14,13 @@ import { SpongeFX } from './SpongeFX';
 THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
 THREE.Mesh.prototype.raycast = acceleratedRaycast;
 
-type Step = 'foam' | 'trans' | 'rinse' | 'polish' | 'final' | 'done';
+type Step = 'foam' | 'trans' | 'comic' | 'rinse' | 'polish' | 'final' | 'done';
 type Tool = BrushMode;
 
 const STEPS: Record<Step, { tool: Tool | null; msg: string }> = {
   foam: { tool: 'sponge', msg: 'Возьмите губку и покройте всю машину пеной' },
   trans: { tool: null, msg: 'Ого! Машина что-то задумала…' },
+  comic: { tool: null, msg: 'Ого! Машина что-то задумала…' },
   rinse: { tool: 'hose', msg: 'Возьмите шланг и смойте пену' },
   polish: { tool: 'cloth', msg: 'Тряпочкой отполируйте до блеска' },
   final: { tool: null, msg: 'Блестит!' },
@@ -84,6 +85,11 @@ export class WashGame implements PointerClaim {
   private time = 0;
   /** called when the player presses "next car" on the done panel */
   onNext: () => void = () => {};
+  /** a comic to show right after the transformation (behind the flash); null = none */
+  transformComic: (def: CarDef) => Promise<void> | null = () => null;
+  /** the wash is complete; return true if a screen was shown instead of the done panel */
+  finished: (def: CarDef, result: { seconds: number }) => boolean = () => false;
+  private washStart = 0;
 
   constructor(private stage: Stage, private orbit: OrbitCamera, private canvas: HTMLCanvasElement, private ui: WashUI) {
     this.ray.firstHitOnly = true;
@@ -172,6 +178,7 @@ export class WashGame implements PointerClaim {
     this.painting = false;
     switch (this.step) {
       case 'foam': this.mask.spreadFoam(1); this.setStep('trans'); break;
+      case 'comic': break;
       case 'trans':
         if (this.active === 'car') this.swapToRobot();
         if (this.robot) this.robot.model.root.scale.setScalar(this.robotScale);
@@ -193,6 +200,7 @@ export class WashGame implements PointerClaim {
     this.auto = null;
     this.tool = null;
     this.ui.done.classList.remove('show');
+    this.washStart = performance.now();
     this.setStep('foam');
   }
 
@@ -208,7 +216,9 @@ export class WashGame implements PointerClaim {
     this.stage.bay.brushesOn = s === 'foam';
     this.orbit.auto = s === 'final' ? 0.6 : 0;
     if (STEPS[s].tool !== this.tool) this.tool = null;
-    this.ui.done.classList.toggle('show', s === 'done');
+    let handled = false;
+    if (s === 'done' && this.def) handled = this.finished(this.def, { seconds: (performance.now() - this.washStart) / 1000 });
+    this.ui.done.classList.toggle('show', s === 'done' && !handled);
     this.setProgress(s === 'final' || s === 'done' || s === 'trans' ? 1 : 0);
     this.updateTools();
   }
@@ -391,6 +401,14 @@ export class WashGame implements PointerClaim {
           car.position.set(0, 0, 0);
           this.sponge.burst(this.car!.target, this.car!.model.height * 1.5, 60);
           if (this.robot) this.swapToRobot();
+          // first time for this car: the comic page plays over the flash, the rinse starts after it
+          const comic = this.def ? this.transformComic(this.def) : null;
+          if (comic) {
+            if (this.robot) this.robot.model.root.scale.setScalar(this.robotScale);
+            this.setStep('comic');
+            comic.then(() => { this.ui.flash.style.opacity = '0'; this.setStep('rinse'); });
+            return;
+          }
         }
       }
       if (this.robot && this.active === 'robot') {

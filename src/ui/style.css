@@ -49,3 +49,76 @@ h1 b{color:var(--red);font-weight:400}
 #done button{font:16px "Russo One",sans-serif;padding:12px 22px;border-radius:12px;border:0;background:var(--red);color:#fff;cursor:pointer;min-height:44px}
 #done button.ghost{background:#2a2d30;border:2px solid #4a4e52}
 @media(prefers-reduced-motion:reduce){.tool.want{animation:none}}
+
+/* ---------- full-screen overlays ---------- */
+.screen{position:fixed;inset:0;z-index:20;display:none}
+.screen.show{display:flex}
+#flashAll{position:fixed;inset:0;z-index:40;background:#fff;opacity:0;pointer-events:none;transition:opacity .9s}
+.big{font:20px "Russo One",sans-serif;padding:16px 40px;border-radius:14px;border:2px solid #ff5a6a;background:#e3262d;color:#fff;cursor:pointer;min-height:52px;box-shadow:0 0 30px #e3262d66}
+.big:hover{background:#ff3540}
+.big.ghost{background:#0008;border-color:#ffffff55;box-shadow:none}
+.big:focus-visible{outline:3px solid #fff;outline-offset:3px}
+
+/* title (prototype neon sign) */
+#title{background:radial-gradient(ellipse at 50% 120%,#ff1a3c33,transparent 60%),#000;align-items:center;justify-content:center}
+.tcard{display:flex;flex-direction:column;align-items:center;gap:40px;padding:20px;text-align:center}
+.neon{font:clamp(48px,11vw,120px)/1 Lobster,cursive;color:#fff;margin:0;text-shadow:0 0 6px #fff,0 0 18px #ffd9e0,0 0 40px #ff3b5c,0 0 80px #ff1f45;animation:flick 6s infinite}
+.neon span{font:clamp(34px,7vw,76px)/1 "Russo One",sans-serif;color:#ff2a3d;margin-left:.25em;vertical-align:.18em;text-shadow:0 0 6px #ff8a94,0 0 20px #ff2a3d,0 0 50px #ff0018,0 0 90px #ff0018}
+@keyframes flick{0%,18%,22%,62%,64%,100%{opacity:1}20%,63%{opacity:.55}}
+
+/* comic */
+#comic{background:#000;align-items:center;justify-content:center;flex-direction:column}
+#comic .cwrap{position:relative}
+#comic canvas{display:block;width:100%;height:100%;touch-action:manipulation}
+#comic .cont{position:absolute;right:16px;bottom:16px;display:none}
+#comic .skiphint{position:absolute;top:10px;right:14px;font-size:13px;color:#777}
+.cwrap.shake{animation:shk .9s linear}
+@keyframes shk{0%{transform:translate(0,0)}10%{transform:translate(-3px,2px)}20%{transform:translate(4px,-3px)}30%{transform:translate(-6px,4px)}40%{transform:translate(7px,-5px)}50%{transform:translate(-9px,6px)}60%{transform:translate(10px,-7px)}70%{transform:translate(-12px,8px)}80%{transform:translate(12px,-8px)}90%{transform:translate(-10px,6px)}100%{transform:translate(0,0)}}
+
+/* finale art */
+#final{background:#000;align-items:center;justify-content:center}
+#final img{display:block;max-width:100%;max-height:100%;object-fit:contain}
+#final button{position:absolute;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%);white-space:nowrap}
+
+/* hero card (3D experiment's packshot, "end" variant) */
+#pack{overflow:hidden;color:#fff;background:radial-gradient(ellipse at 66% 45%,#ffd1dc 0%,#ff3f6a 22%,#8a0024 52%,#1a0006 85%)}
+#pack .rays{position:absolute;left:66%;top:45%;width:240vmax;height:240vmax;margin:-120vmax 0 0 -120vmax;background:repeating-conic-gradient(from 0deg,#ffffff1c 0deg 2.2deg,transparent 2.2deg 10deg);animation:spin 40s linear infinite;-webkit-mask:radial-gradient(circle,transparent 4%,#000 22%,transparent 60%);mask:radial-gradient(circle,transparent 4%,#000 22%,transparent 60%)}
+@keyframes spin{to{transform:rotate(360deg)}}
+#pack .slash{position:absolute;left:-10%;top:58%;width:80%;height:110px;background:linear-gradient(90deg,#000c,#ffcf6bdd 60%,transparent);transform:skewY(-8deg);animation:slashIn .5s .1s both cubic-bezier(.2,.9,.2,1)}
+@keyframes slashIn{from{transform:skewY(-8deg) translateX(-100%)}}
+#pack .girlWrap{position:absolute;right:max(2vw,10px);bottom:0;height:96vh;aspect-ratio:1192/1320;max-width:68vw;animation:girlIn .7s cubic-bezier(.15,.9,.25,1.1) both}
+#pack .girlWrap>*{position:absolute;inset:0;width:100%;height:100%}
+#pack .girl2d{object-fit:contain;filter:drop-shadow(0 18px 40px #000a);animation:breathe 3.6s ease-in-out .7s infinite;transform-origin:50% 90%}
+#pack .gloss{-webkit-mask-image:var(--art);mask-image:var(--art);-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;background:linear-gradient(105deg,transparent 38%,#ffffffaa 48%,#fff0 58%);background-size:300% 100%;mix-blend-mode:screen;animation:gloss 2.8s ease-in-out .5s infinite,breathe 3.6s ease-in-out .7s infinite;transform-origin:50% 90%;pointer-events:none}
+@keyframes gloss{0%{background-position:120% 0}60%,100%{background-position:-60% 0}}
+@keyframes girlIn{from{transform:translateX(30%) scale(1.18);opacity:0;filter:brightness(4)}60%{opacity:1}to{transform:none;filter:none}}
+@keyframes breathe{50%{transform:scale(1.012) translateY(-.5%)}}
+#pack .info{position:absolute;left:max(5vw,18px);top:50%;transform:translateY(-55%);width:min(520px,44vw);animation:infoIn .6s .25s both cubic-bezier(.2,.9,.2,1);z-index:2}
+@keyframes infoIn{from{transform:translate(-40px,-55%);opacity:0}}
+#pack .tag{display:inline-block;font:14px "Russo One",sans-serif;padding:6px 12px;border-radius:8px;background:#fff;color:#9a6a00;margin-bottom:12px}
+#pack .name{font:italic clamp(48px,8vw,104px)/.95 "Russo One",sans-serif;margin:0;background:linear-gradient(180deg,#fff 0%,#ffe5ea 45%,#ff8fa1 52%,#fff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #6a0010) drop-shadow(0 0 24px #ff1a3c99)}
+#pack .sub2{font:italic 34px "Russo One",sans-serif;margin:6px 0 0;color:#ffcf6b;text-shadow:0 3px 0 #6a0010}
+#pack .line{font-size:18px;margin:10px 0 18px;opacity:.92;text-wrap:balance}
+#pack .stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
+#pack .chip{background:#0008;border:1px solid #ffffff2e;border-radius:12px;padding:8px 12px;font-weight:600;font-size:15px;white-space:nowrap;animation:chipPop .45s both cubic-bezier(.2,1.6,.4,1)}
+#pack .chip em{font-style:normal;color:#ffcf6b;font-weight:800}
+#pack .chip:nth-child(2){animation-delay:.15s}#pack .chip:nth-child(3){animation-delay:.3s}
+@keyframes chipPop{from{transform:scale(.3);opacity:0}}
+#pack .cta{display:flex;gap:10px;flex-wrap:wrap}
+#pack .sparkles,#pack .hearts{position:absolute;inset:0;pointer-events:none}
+#pack .sparkles{left:auto;right:max(2vw,10px);width:min(68vw,calc(96vh*1192/1320))}
+#pack .sparkles i{position:absolute;width:34px;height:34px;transform:scale(var(--s));background:radial-gradient(circle,#fff 0 8%,transparent 30%),linear-gradient(#fff,#fff) center/2px 100% no-repeat,linear-gradient(#fff,#fff) center/100% 2px no-repeat;filter:drop-shadow(0 0 6px #fff);animation:twinkle 1.8s ease-in-out infinite;opacity:0}
+@keyframes twinkle{40%{opacity:1;transform:scale(var(--s)) rotate(45deg)}80%{opacity:0;transform:scale(calc(var(--s)*.3)) rotate(90deg)}}
+#pack .hearts b{position:absolute;bottom:-40px;color:#ff6b8a;text-shadow:0 0 12px #ff1a3c;animation:rise 4s linear infinite}
+@keyframes rise{to{transform:translateY(-110vh) rotate(25deg);opacity:0}}
+@media (orientation:portrait),(max-width:700px){
+  #pack .girlWrap{left:50%;right:auto;height:min(78vh,100vw*1320/1192);max-width:none;translate:-50% 0}
+  #pack .sparkles{width:100%}
+  #pack .rays{left:50%;top:60%}
+  #pack .info{top:max(16px,env(safe-area-inset-top));left:16px;right:16px;width:auto;transform:none;animation:none}
+  #pack .name{font-size:clamp(40px,13vw,72px)}
+  #pack .line{font-size:15px;margin:6px 0 10px}
+  #pack .cta{position:fixed;left:16px;right:16px;bottom:max(18px,env(safe-area-inset-bottom));z-index:3}
+  #pack .slash{top:18%;height:70px}
+}
+@media (prefers-reduced-motion:reduce){#pack .rays,#pack .gloss,#pack .girl2d,#pack .hearts b,#pack .sparkles i,.neon{animation:none!important}}

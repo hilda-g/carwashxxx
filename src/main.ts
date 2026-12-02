@@ -6,6 +6,8 @@ import { CARS } from './data/cars';
 import { platform } from './platform/Platform';
 import { WashBay } from './scene/WashBay';
 import { WashGame } from './wash/WashGame';
+import { ComicPlayer } from './ui/Comic';
+import { Packshot } from './ui/Packshot';
 
 const canvas = document.getElementById('gl') as HTMLCanvasElement;
 const stageEl = document.getElementById('stage')!;
@@ -26,7 +28,63 @@ bindOrbitInput(canvas, orbit, game);
 // cheat: triple-click (or triple-tap) the step header to finish the current step
 document.querySelector<HTMLElement>('header .step')!.addEventListener('click', (e) => { if (e.detail === 3) game.skipStep(); });
 const playable = CARS.filter((c) => !platform.demo || c.demo);
-game.onNext = () => { showCar((currentIndex + 1) % playable.length).catch(console.error); };
+const comic = new ComicPlayer($('comic'));
+const pack = new Packshot($('pack'));
+const seen = platform.load<Record<string, boolean>>('comics') ?? {};
+const markSeen = (k: string) => { seen[k] = true; platform.save('comics', seen); };
+const isLast = () => currentIndex === playable.length - 1;
+const nextCar = () => { showCar((currentIndex + 1) % playable.length).catch(console.error); };
+
+/** after the last car: comic 3 plays, the page shakes, a white flash, then the group art */
+async function finale() {
+  await comic.play('assets/comics/comic3.webp', true);
+  const wrap = document.querySelector<HTMLElement>('#comic .cwrap')!;
+  $('comic').classList.add('show');
+  wrap.classList.remove('shake'); void wrap.offsetWidth; wrap.classList.add('shake');
+  const flash = $('flashAll');
+  await new Promise((r) => setTimeout(r, 650));
+  flash.style.transition = 'none'; flash.style.opacity = '1';
+  await new Promise((r) => setTimeout(r, 350));
+  $('comic').classList.remove('show'); wrap.classList.remove('shake');
+  $('final').querySelector('img')!.setAttribute('src', 'assets/comics/final.webp');
+  $('final').classList.add('show');
+  flash.style.transition = 'opacity .9s'; flash.style.opacity = '0';
+}
+$('restartAll').addEventListener('click', () => {
+  $('final').classList.remove('show');
+  platform.save('comics', {});
+  for (const k of Object.keys(seen)) delete seen[k];
+  $('title').classList.add('show');
+  showCar(0).catch(console.error);
+});
+
+game.onNext = () => (isLast() ? finale() : nextCar());
+game.transformComic = (def) => {
+  if (!def.comic || seen['t_' + def.id]) return null;
+  markSeen('t_' + def.id);
+  return comic.play(def.comic);
+};
+game.finished = (def, r) => {
+  // the plain done panel (cars without 2D art yet) gets the same "next" wording
+  $('done').querySelector('[data-act=next]')!.textContent = isLast() ? 'Продолжить' : 'Следующая машина';
+  if (!def.art) return false;
+  const m = Math.floor(r.seconds / 60), sec = String(Math.round(r.seconds % 60)).padStart(2, '0');
+  // a short beat on the 3D scene, then the hero card
+  setTimeout(() => pack.show({
+    art: def.art!,
+    name: def.name.toUpperCase(),
+    line: def.lines.finish ?? `${def.name} довольна и блестит как с конвейера.`,
+    chips: [{ label: 'Чистота', value: '100%' }, { label: 'Время', value: `${m}:${sec}` }, { label: 'Симпатия', value: '+1 ♥' }],
+    next: isLast() ? 'Продолжить' : 'Следующая машина',
+  }, () => game.restart(), () => game.onNext()), 900);
+  return true;
+};
+
+// title -> intro comic (first time) -> the wash
+$('start').addEventListener('click', async () => {
+  $('title').classList.remove('show');
+  if (!seen.intro) { markSeen('intro'); await comic.play('assets/comics/comic1.webp'); }
+});
 
 const resize = () => stage.resize(stageEl.clientWidth, stageEl.clientHeight);
 new ResizeObserver(resize).observe(stageEl);
