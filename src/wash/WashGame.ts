@@ -9,6 +9,7 @@ import { applyWashShader, makeWashUniforms } from './surfaceShader';
 import { markExterior } from './exterior';
 import { HoseFX } from './HoseFX';
 import { ClothFX } from './ClothFX';
+import { SpongeFX } from './SpongeFX';
 
 THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
 THREE.Mesh.prototype.raycast = acceleratedRaycast;
@@ -59,6 +60,7 @@ export class WashGame implements PointerClaim {
   private auto: { t0: number } | null = null;
   private hose: HoseFX;
   private cloth: ClothFX;
+  private sponge: SpongeFX;
   private sparkleT = 0;
   /** last point/normal under the pointer on the car, for aiming the hose */
   private aimPoint: THREE.Vector3 | null = null;
@@ -82,6 +84,7 @@ export class WashGame implements PointerClaim {
     stage.scene.add(this.cursor);
     this.hose = new HoseFX(stage.camera, stage.scene);
     this.cloth = new ClothFX(stage.scene);
+    this.sponge = new SpongeFX(stage.scene);
 
     for (const [k, b] of Object.entries(ui.tools) as [Tool, HTMLButtonElement][]) {
       b.addEventListener('click', () => { if (!b.disabled) { this.tool = this.tool === k ? null : k; this.updateTools(); } });
@@ -242,8 +245,8 @@ export class WashGame implements PointerClaim {
       this.aimPoint = hit.point.clone();
       this.aimNormal.copy(hit.face.normal).transformDirection(this.model!.mesh.matrixWorld);
     } else if (!this.painting) this.aimPoint = null;
-    // the hose and the cloth show themselves instead of a ring
-    if (!hit || !t || !hit.face || t === 'hose' || t === 'cloth') { this.cursor.visible = false; return; }
+    // every tool now shows itself (sponge, lance + jet, cloth); the ring stays as a fallback only
+    if (!hit || !t || !hit.face || t === 'hose' || t === 'cloth' || t === 'sponge') { this.cursor.visible = false; return; }
     const n = this.aimNormal.clone();
     this.cursor.position.copy(hit.point).addScaledVector(n, 0.01);
     this.cursor.lookAt(hit.point.clone().add(n));
@@ -276,6 +279,8 @@ export class WashGame implements PointerClaim {
     const movedNow = this.moved;
     this.pending.length = 0;
     this.moved = 0;
+    const spongeInHand = this.tool === 'sponge' && this.step === 'foam' && !this.auto;
+    this.sponge.update(dt, t, spongeInHand && !!this.aimPoint, this.aimPoint, this.aimNormal, spongeInHand && this.painting && !!this.lastHit, movedNow);
     const clothInHand = this.tool === 'cloth' && this.step === 'polish' && !this.auto;
     const rubbing = clothInHand && this.painting && !!this.lastHit;
     this.cloth.update(dt, t, this.model.mesh, clothInHand && !!this.aimPoint, this.aimPoint, this.aimNormal, rubbing, movedNow);
