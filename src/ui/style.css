@@ -20,3 +20,23 @@ h1 b{color:var(--red);font-weight:400}
 .tool[disabled]{opacity:.35;cursor:not-allowed}
 .tool:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @media(max-width:600px){header h1{display:none}}
+
+/* wash step UI (from the prototype) */
+.tool{position:relative;transition:transform .12s,border-color .2s,background .2s}
+.tool b{position:absolute;top:4px;left:8px;font:11px "Russo One",sans-serif;color:var(--mute)}
+.tool.want{border-color:var(--red);animation:pulse 1.2s infinite}
+.tool.on{background:var(--red);border-color:#ff8a8f;animation:none;transform:translateY(-3px)}
+.tool.on b{color:#fff}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 #e3262d88}50%{box-shadow:0 0 0 8px #e3262d00}}
+#say{position:absolute;left:50%;top:14px;transform:translateX(-50%) scale(.9);max-width:min(560px,90%);padding:10px 16px;border-radius:16px;background:#fff;color:#141516;font:600 16px/1.3 Rubik,sans-serif;box-shadow:0 8px 30px #000a;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;text-align:center}
+#say.show{opacity:1;transform:translateX(-50%) scale(1)}
+#say::after{content:"";position:absolute;left:50%;bottom:-9px;margin-left:-9px;border:9px solid transparent;border-bottom:0;border-top-color:#fff}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#done{position:absolute;inset:14px 0 auto 0;margin:auto;width:min(92%,400px);padding:12px 16px;background:#141516e6;border:2px solid var(--red);border-radius:16px;text-align:center;display:none;box-shadow:0 10px 40px #000c}
+#done.show{display:block}
+#done h2{font:24px/1.1 "Russo One",sans-serif;margin:0 0 6px}
+#done p{margin:0 0 12px;color:var(--mute)}
+#done .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#done button{font:16px "Russo One",sans-serif;padding:12px 22px;border-radius:12px;border:0;background:var(--red);color:#fff;cursor:pointer;min-height:44px}
+#done button.ghost{background:#2a2d30;border:2px solid #4a4e52}
+@media(prefers-reduced-motion:reduce){.tool.want{animation:none}}

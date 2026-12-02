@@ -23,6 +23,9 @@ The top-left overlay shows FPS, triangles and draw calls.
 | `src/scene/OrbitCamera.ts` | orbit with inertia and the prototype's limits; mouse / touch / wheel input |
 | `src/assets/loadModel.ts` | GLB loader (meshopt), normalises size and puts the model on the floor |
 | `src/data/cars.ts` | all cars as data: GLB paths, camera start, lines, demo flag |
+| `src/wash/PaintMask.ts` | wash state in UV space (foam / wet / shine / clean); bakes texel positions, normals and camera reachability once per model; every stroke is one full-screen pass |
+| `src/wash/surfaceShader.ts` | patches the car material: dirt, puffy displaced foam, wet gloss, polish, hint pulse, final sweep |
+| `src/wash/WashGame.ts` | steps foam → transform (placeholder) → rinse → polish → final, tools, brush cursor, progress, auto-finish |
 | `src/platform/Platform.ts` | Web vs Steam differences (saves, achievements); only Web for now |
 | `public/assets/` | game assets produced by the pipeline |
 | `pipeline/scripts/` | Blender headless pipeline: Meshy HD FBX → 60k tris + xatlas UV + baked 2K textures → GLB |
@@ -30,4 +33,4 @@ The top-left overlay shows FPS, triangles and draw calls.
 ## Status
 
 Stage 0–1 of the build plan: both demo cars (Impala, Wendora: 60k tris, ~1.5 MB GLB each) in the 3D wash bay. Dev: run with `?dev` (always on in `npm run dev`) and press N to switch cars.
-Next: stage 2 — foam / rinse / polish painted on the model's UV.
+Stage 2 (wash mechanics) works on both cars: keys 1/2/3 pick sponge / hose / cloth, drag on the car to paint, drag the background to orbit. Next: stage 3 (robots + transformation) — foam / rinse / polish painted on the model's UV.

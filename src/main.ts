@@ -5,6 +5,7 @@ import { loadModel } from './assets/loadModel';
 import { CARS } from './data/cars';
 import { platform } from './platform/Platform';
 import { WashBay } from './scene/WashBay';
+import { WashGame } from './wash/WashGame';
 
 const canvas = document.getElementById('gl') as HTMLCanvasElement;
 const stageEl = document.getElementById('stage')!;
@@ -14,8 +15,16 @@ let info = '';
 
 const stage = new Stage(canvas);
 const orbit = new OrbitCamera(stage.camera);
-bindOrbitInput(canvas, orbit);
 orbit.maxX = WashBay.halfWidth - 0.6; // keep clear of wall posts and pilasters
+const $ = (id: string) => document.getElementById(id)!;
+const tool = (t: string) => document.querySelector<HTMLButtonElement>(`.tool[data-tool=${t}]`)!;
+const game = new WashGame(stage, orbit, canvas, {
+  msg, fill: $('fill'), pct: $('pct'), say: $('say'), flash: $('flash'), done: $('done'),
+  tools: { sponge: tool('sponge'), hose: tool('hose'), cloth: tool('cloth') },
+});
+bindOrbitInput(canvas, orbit, game);
+const playable = CARS.filter((c) => !platform.demo || c.demo);
+game.onNext = () => { showCar((currentIndex + 1) % playable.length).catch(console.error); };
 
 const resize = () => stage.resize(stageEl.clientWidth, stageEl.clientHeight);
 new ResizeObserver(resize).observe(stageEl);
@@ -25,7 +34,7 @@ let current: THREE.Object3D | null = null;
 let currentIndex = 0;
 
 async function showCar(index: number) {
-  const def = CARS[index];
+  const def = playable[index];
   msg.textContent = 'Загрузка машины…';
   const t0 = performance.now();
   const model = await loadModel(def.car, def.length, def.rotY);
@@ -48,9 +57,7 @@ async function showCar(index: number) {
   orbit.reset(def.orbit);
   const g = model.mesh.geometry;
   const tris = (g.index ? g.index.count : g.attributes.position.count) / 3;
-  msg.textContent = `Приехала машина: ${def.name}`;
-  const line = def.lines.start ?? def.lines.rinse;
-  if (line) msg.textContent += ` — «${line}»`;
+  game.setCar(model, def);
   info = `model ${tris.toLocaleString()} tris · loaded ${Math.round(performance.now() - t0)} ms · ${platform.kind}${platform.demo ? ' demo' : ''}`;
 }
 
@@ -58,7 +65,7 @@ async function showCar(index: number) {
 if (import.meta.env.DEV || new URLSearchParams(location.search).has('dev')) {
   addEventListener('keydown', (e) => {
     if (e.repeat || !['n', 'N', 'т', 'Т'].includes(e.key)) return;
-    showCar((currentIndex + 1) % CARS.length).catch(console.error);
+    showCar((currentIndex + 1) % playable.length).catch(console.error);
   });
 }
 
@@ -67,6 +74,7 @@ let frames = 0, acc = 0;
 const clock = new THREE.Clock();
 function frame() {
   const dt = Math.min(0.05, clock.getDelta());
+  game.update(dt);
   orbit.update(dt);
   stage.render(dt);
   frames++; acc += dt;
@@ -80,3 +88,4 @@ function frame() {
 requestAnimationFrame(frame);
 
 showCar(0).catch((e) => { msg.textContent = 'Не удалось загрузить машину'; console.error(e); });
+if (import.meta.env.DEV || new URLSearchParams(location.search).has('dev')) Object.assign(window, { game, orbit });

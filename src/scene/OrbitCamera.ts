@@ -53,21 +53,37 @@ export class OrbitCamera {
   }
 }
 
-/** Mouse, touch (one finger = orbit, two = pinch-zoom) and wheel input for the orbit camera */
-export function bindOrbitInput(el: HTMLElement, orbit: OrbitCamera) {
+/** A pointer gesture that someone else (painting) may claim before it becomes an orbit drag */
+export interface PointerClaim {
+  /** return true to take this pointer for painting instead of orbiting */
+  down(e: PointerEvent): boolean;
+  move(e: PointerEvent): void;
+  up(e: PointerEvent): void;
+  hover?(e: PointerEvent): void;
+}
+
+/**
+ * Mouse, touch (one finger = orbit, two = pinch-zoom + orbit) and wheel input.
+ * A single pointer that `claim.down` accepts paints instead; a second finger always cancels painting.
+ */
+export function bindOrbitInput(el: HTMLElement, orbit: OrbitCamera, claim?: PointerClaim) {
   const touches = new Map<number, [number, number]>();
+  let painter: number | null = null;
   let pinch0 = 0;
   el.addEventListener('pointerdown', (e) => {
     el.setPointerCapture(e.pointerId);
     touches.set(e.pointerId, [e.clientX, e.clientY]);
+    if (touches.size === 1 && e.button === 0 && claim?.down(e)) { painter = e.pointerId; return; }
+    if (painter !== null) { claim?.up(e); painter = null; }
     if (touches.size === 2) {
       const [a, b] = [...touches.values()];
       pinch0 = Math.hypot(a[0] - b[0], a[1] - b[1]);
     }
   });
   el.addEventListener('pointermove', (e) => {
+    if (e.pointerId === painter) { claim?.move(e); return; }
     const prev = touches.get(e.pointerId);
-    if (!prev) return;
+    if (!prev) { claim?.hover?.(e); return; }
     touches.set(e.pointerId, [e.clientX, e.clientY]);
     if (touches.size >= 2) {
       const [a, b] = [...touches.values()];
@@ -81,6 +97,7 @@ export function bindOrbitInput(el: HTMLElement, orbit: OrbitCamera) {
   });
   const up = (e: PointerEvent) => {
     touches.delete(e.pointerId);
+    if (e.pointerId === painter) { claim?.up(e); painter = null; }
     pinch0 = 0;
   };
   el.addEventListener('pointerup', up);

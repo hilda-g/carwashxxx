@@ -19,11 +19,15 @@
     <canvas id="gl"></canvas>
     <div id="hint">Тяните по фону — повернуть · колесо/щипок — зум</div>
     <div id="stats"></div>
+    <div id="say"></div>
+    <div id="flash"></div>
+    <div id="done"><h2>Сияет!</h2><p>Отмыта и отполирована до блеска.</p>
+      <div class="row"><button data-act="again">Помыть ещё раз</button><button data-act="next" class="ghost">Следующая машина</button></div></div>
   </div>
   <nav id="tools">
-    <button class="tool" data-tool="sponge" disabled>Губка с пеной</button>
-    <button class="tool" data-tool="hose" disabled>Шланг</button>
-    <button class="tool" data-tool="cloth" disabled>Тряпочка</button>
+    <button class="tool" data-tool="sponge" disabled><b>1</b>Губка с пеной</button>
+    <button class="tool" data-tool="hose" disabled><b>2</b>Шланг</button>
+    <button class="tool" data-tool="cloth" disabled><b>3</b>Тряпочка</button>
   </nav>
 </div>
 <script type="module" src="/src/main.ts"></script>
