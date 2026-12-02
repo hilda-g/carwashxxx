@@ -88,4 +88,4 @@ function frame() {
 requestAnimationFrame(frame);
 
 showCar(0).catch((e) => { msg.textContent = 'Не удалось загрузить машину'; console.error(e); });
-if (import.meta.env.DEV || new URLSearchParams(location.search).has('dev')) Object.assign(window, { game, orbit });
+if (import.meta.env.DEV || new URLSearchParams(location.search).has('dev')) Object.assign(window, { game, orbit, __half: THREE.DataUtils.fromHalfFloat });

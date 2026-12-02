@@ -6,6 +6,7 @@ import type { LoadedModel } from '../assets/loadModel';
 import type { CarDef } from '../data/cars';
 import { PaintMask, type BrushMode } from './PaintMask';
 import { applyWashShader, makeWashUniforms } from './surfaceShader';
+import { markExterior } from './exterior';
 
 THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
 THREE.Mesh.prototype.raycast = acceleratedRaycast;
@@ -22,9 +23,9 @@ const STEPS: Record<Step, { tool: Tool | null; msg: string }> = {
   done: { tool: null, msg: 'Готово! Сияет как новенькая' },
 };
 /** share of the reachable surface needed to finish a step; the rest is done automatically */
-const GOAL = { foam: 0.9, rinse: 0.8, polish: 0.8 };
+const GOAL = { foam: 0.55, rinse: 0.8, polish: 0.8 };
 /** brush radius as a share of screen height, from the prototype (72/80/76 px of 1312) */
-const BRUSH = { sponge: 0.055, hose: 0.061, cloth: 0.058 };
+const BRUSH = { sponge: 0.07, hose: 0.061, cloth: 0.058 };
 const CURSOR_COLOR = { sponge: 0xfff3a0, hose: 0x7fd8ff, cloth: 0xa8c8ff };
 
 export interface WashUI {
@@ -89,6 +90,10 @@ export class WashGame implements PointerClaim {
     this.def = def;
     const mesh = model.mesh;
     mesh.geometry.computeBoundsTree();
+    mesh.updateMatrixWorld(true);
+    const t0 = performance.now();
+    markExterior(mesh, model.height);
+    console.info(`[wash] exterior pass ${Math.round(performance.now() - t0)} ms`);
     applyWashShader(mesh.material as THREE.MeshStandardMaterial, this.uniforms);
     this.uniforms.uCarH.value = model.height;
     this.uniforms.uFoamH.value = model.height * 0.035;
@@ -231,7 +236,7 @@ export class WashGame implements PointerClaim {
       if (this.pending.length) {
         const viewDir = this.stage.camera.getWorldDirection(new THREE.Vector3());
         const r = this.radius(this.pending[0], this.tool);
-        const amount = this.tool === 'cloth' ? this.moved * 3.2 : dt * (this.tool === 'sponge' ? 3.2 : 3.6);
+        const amount = this.tool === 'cloth' ? this.moved * 3.2 : dt * (this.tool === 'sponge' ? 4.5 : 3.6);
         this.mask.brush(this.pending, r, this.tool, amount, viewDir);
       }
     }
@@ -241,10 +246,13 @@ export class WashGame implements PointerClaim {
     // automatic finish of a step once the player has done most of it
     if (this.auto) {
       const k = t - this.auto.t0;
-      if (this.step === 'rinse') this.mask.dissolveFoam(dt * 1.6); else this.mask.polishAll(dt * 1.6);
+      if (this.step === 'foam') this.mask.spreadFoam(dt * 1.6);
+      else if (this.step === 'rinse') this.mask.dissolveFoam(dt * 1.6);
+      else this.mask.polishAll(dt * 1.6);
       if (k > 1) {
         this.auto = null;
-        if (this.step === 'rinse') this.setStep('polish');
+        if (this.step === 'foam') this.setStep('trans');
+        else if (this.step === 'rinse') this.setStep('polish');
         else this.setStep('final');
       }
     }
@@ -276,11 +284,11 @@ export class WashGame implements PointerClaim {
     const p = this.step === 'foam' ? st.foam : this.step === 'rinse' ? st.rinse : st.polish;
     const goal = GOAL[this.step];
     this.setProgress(p / goal);
-    u.uHint.value = p >= 0.5 ? 1 : 0;
+    u.uHint.value = p >= goal * 0.5 ? 1 : 0;
     if (p >= goal && !this.painting) {
       u.uHint.value = 0;
-      if (this.step === 'foam') this.setStep('trans');
-      else { this.auto = { t0: t }; this.ui.msg.textContent = this.step === 'polish' ? 'Отлично! Доводим до блеска…' : 'Почти! Остатки пены стекают…'; }
+      this.auto = { t0: t };
+      this.ui.msg.textContent = this.step === 'foam' ? 'Отлично! Пена расходится по кузову…' : this.step === 'polish' ? 'Отлично! Доводим до блеска…' : 'Почти! Остатки пены стекают…';
     }
   }
 

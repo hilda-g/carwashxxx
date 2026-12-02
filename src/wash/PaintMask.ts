@@ -16,6 +16,11 @@ import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
 const SIZE = 1024;
 const STATS = 128;
 const MAX_PTS = 16;
+/**
+ * A texel is washable if it is on the outside of the body (exterior.ts) and at least this share
+ * of orbit viewpoints sees it (drops the underside and deep crevices).
+ */
+export const PAINTABLE = 0.03;
 
 const rt = (size: number, type: THREE.TextureDataType = THREE.HalfFloatType) =>
   new THREE.WebGLRenderTarget(size, size, {
@@ -41,7 +46,8 @@ const MODE: Record<BrushMode, number> = { sponge: 0, hose: 1, cloth: 2 };
 export class PaintMask {
   private pos = rt(SIZE);
   private nrm = rt(SIZE);
-  private reach = rt(SIZE, THREE.UnsignedByteType);
+  /** R = share of orbit viewpoints that see this texel (0..1) */
+  private reach = rt(SIZE);
   private a = rt(SIZE);
   private b = rt(SIZE);
   private stats = rt(STATS, THREE.UnsignedByteType);
@@ -61,15 +67,21 @@ export class PaintMask {
         uPrev: { value: null }, uPos: { value: this.pos.texture }, uNrm: { value: this.nrm.texture },
         uPts: { value: this.pts }, uN: { value: 0 }, uR: { value: 0.1 }, uMode: { value: 0 },
         uAmount: { value: 0 }, uView: { value: new THREE.Vector3() },
+        uReach: { value: this.reach.texture }, uOpen: { value: PAINTABLE },
       },
       fragmentShader: /* glsl */ `
         varying vec2 vUv;
         uniform sampler2D uPrev, uPos, uNrm;
         uniform vec3 uPts[${MAX_PTS}]; uniform int uN; uniform float uR, uAmount; uniform int uMode; uniform vec3 uView;
+        uniform sampler2D uReach; uniform float uOpen;
         void main(){
           vec4 c = texture2D(uPrev, vUv);
           vec4 P = texture2D(uPos, vUv);
           if (P.w < 0.1) { gl_FragColor = c; return; }
+          // cabin, underside and other hidden spots are never painted (only the global cleanup modes touch them)
+          vec2 rc = texture2D(uReach, vUv).rg;
+          bool open = rc.r >= uOpen && rc.g > 0.5;
+          if (!open && (uMode < 10 || uMode == 11 || uMode == 13)) { gl_FragColor = c; return; }
           vec3 N = normalize(texture2D(uNrm, vUv).xyz);
           float f = 0.0;
           if (uMode < 10) {
@@ -99,6 +111,8 @@ export class PaintMask {
             c.b = min(1.0, c.b + uAmount); c.g = max(0.0, c.g - uAmount);
           } else if (uMode == 12) {              // reset to a dirty, dry car
             c = vec4(0.0);
+          } else if (uMode == 13) {              // foam spreads over the rest of the body
+            c.r = min(1.0, c.r + uAmount);
           }
           gl_FragColor = c;
         }`,
@@ -126,6 +140,17 @@ export class PaintMask {
     r.setRenderTarget(this.pos); r.clear(); r.render(uvScene, cam);
     uvMesh.material = mk('varying vec3 vPos; varying vec3 vN; void main(){ gl_FragColor = vec4(normalize(vN), 1.0); }');
     r.setRenderTarget(this.nrm); r.clear(); r.render(uvScene, cam);
+    // exterior flag per texel (from the per-vertex `exterior` attribute, see exterior.ts)
+    const ext = rt(SIZE);
+    const hasExt = !!mesh.geometry.attributes.exterior;
+    uvMesh.material = new THREE.ShaderMaterial({
+      vertexShader: hasExt
+        ? 'attribute float exterior; varying float vE; void main(){ vE = exterior; gl_Position = vec4(uv * 2.0 - 1.0, 0.0, 1.0); }'
+        : 'varying float vE; void main(){ vE = 1.0; gl_Position = vec4(uv * 2.0 - 1.0, 0.0, 1.0); }',
+      fragmentShader: 'varying float vE; void main(){ gl_FragColor = vec4(vec3(vE), 1.0); }',
+      side: THREE.DoubleSide, depthTest: false,
+    });
+    r.setRenderTarget(ext); r.clear(); r.render(uvScene, cam);
 
     // 2. dilate both a few texels past island borders (dilated texels get w = 0.5)
     const dil = new THREE.ShaderMaterial({
@@ -144,7 +169,7 @@ export class PaintMask {
           gl_FragColor = n > 0.0 ? vec4(s.xyz / n, 0.5) : vec4(0.0);
         }`,
     });
-    for (const target of [this.pos, this.nrm]) {
+    for (const target of [this.pos, this.nrm, ext]) {
       const tmp = rt(SIZE);
       let src = target, dst = tmp;
       for (let i = 0; i < 6; i++) {
@@ -168,9 +193,10 @@ export class PaintMask {
       uniforms: {
         uPos: { value: this.pos.texture }, uNrm: { value: this.nrm.texture }, uDepth: { value: depthRT.depthTexture },
         uVP: { value: new THREE.Matrix4() }, uCam: { value: new THREE.Vector3() }, uNear: { value: vcam.near }, uFar: { value: vcam.far },
+        uWeight: { value: 1 / views.length },
       },
       fragmentShader: /* glsl */ `
-        varying vec2 vUv; uniform sampler2D uPos, uNrm, uDepth; uniform mat4 uVP; uniform vec3 uCam; uniform float uNear, uFar;
+        varying vec2 vUv; uniform sampler2D uPos, uNrm, uDepth; uniform mat4 uVP; uniform vec3 uCam; uniform float uNear, uFar, uWeight;
         float lin(float d){ float z = d * 2.0 - 1.0; return 2.0 * uNear * uFar / (uFar + uNear - z * (uFar - uNear)); }
         void main(){
           vec4 P = texture2D(uPos, vUv);
@@ -185,9 +211,10 @@ export class PaintMask {
             float me = lin(ndc.z * 0.5 + 0.5);
             if (me <= scene + 0.03 && dot(N, normalize(uCam - P.xyz)) > 0.15) vis = 1.0;
           }
-          gl_FragColor = vec4(vis);
+          gl_FragColor = vec4(vis * uWeight, 0.0, 0.0, 0.0);
         }`,
-      blending: THREE.CustomBlending, blendEquation: THREE.MaxEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor,
+      // summed over all viewpoints: exterior panels are seen from dozens, the cabin only through a window from a few
+      blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor,
       transparent: true,
     });
     r.setRenderTarget(this.reach); r.clear();
@@ -204,6 +231,14 @@ export class PaintMask {
     scene.background = bg; scene.fog = fog;
     mesh.layers.mask = layerBackup;
     depthRT.dispose();
+    // G channel of the reach map = exterior flag (additive on top of the view share in R)
+    const extMat = new THREE.ShaderMaterial({
+      vertexShader: QUAD_VERT, uniforms: { t: { value: ext.texture } },
+      fragmentShader: 'varying vec2 vUv; uniform sampler2D t; void main(){ gl_FragColor = vec4(0.0, step(0.5, texture2D(t, vUv).r), 0.0, 0.0); }',
+      blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, transparent: true,
+    });
+    this.quad.material = extMat; r.setRenderTarget(this.reach); this.quad.render(r);
+    extMat.dispose(); ext.dispose();
 
     r.autoClear = prevAuto;
     r.setClearColor(prevColor, prevAlpha);
@@ -241,6 +276,7 @@ export class PaintMask {
 
   /** auto-finish steps: foam slides off (rinse) or the whole car gets buffed (polish) */
   dissolveFoam(amount: number) { this.run(10, amount); }
+  spreadFoam(amount: number) { this.run(13, amount); }
   polishAll(amount: number) { this.run(11, amount); }
 
   /** fractions of the reachable surface that are done for each step */
@@ -251,12 +287,13 @@ export class PaintMask {
   readStats(): WashStats {
     const mat = this.statsMat ??= new THREE.ShaderMaterial({
       vertexShader: QUAD_VERT,
-      uniforms: { uMask: { value: this.a.texture }, uReach: { value: this.reach.texture }, uPos: { value: this.pos.texture } },
+      uniforms: { uMask: { value: this.a.texture }, uReach: { value: this.reach.texture }, uPos: { value: this.pos.texture }, uOpen: { value: PAINTABLE } },
       fragmentShader: /* glsl */ `
-        varying vec2 vUv; uniform sampler2D uMask, uReach, uPos;
+        varying vec2 vUv; uniform sampler2D uMask, uReach, uPos; uniform float uOpen;
         void main(){
           vec4 m = texture2D(uMask, vUv);
-          float w = texture2D(uReach, vUv).r * step(0.9, texture2D(uPos, vUv).w);
+          vec2 rc = texture2D(uReach, vUv).rg;
+          float w = step(uOpen, rc.r) * step(0.5, rc.g) * step(0.9, texture2D(uPos, vUv).w);
           gl_FragColor = vec4(step(0.8, m.r), step(m.r, 0.05), step(0.75, m.b), 1.0) * w;
         }`,
     });

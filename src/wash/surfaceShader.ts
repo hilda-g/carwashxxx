@@ -70,13 +70,15 @@ export function applyWashShader(material: THREE.MeshStandardMaterial, u: WashUni
         vec4 wM; float wDirt; float wBubbles; float wFoamA;`)
       .replace('#include <map_fragment>', `#include <map_fragment>
         wM = texture2D(uMask, vWashUv);
+        vec2 rc0 = texture2D(uReach, vWashUv).rg;
+        float washable = step(0.03, rc0.r) * step(0.5, rc0.g);
         // dirt: heavier low on the body, blotchy, gone once rinsed after foam
         float h = clamp(vWashPos.y / max(uCarH, 0.01), 0.0, 1.0);
         float blot = wFbm(vWashPos * vec3(2.2, 5.0, 2.2));
         float streak = wNoise(vWashPos * vec3(18.0, 1.5, 18.0));          // vertical run-off streaks
         float splash = smoothstep(0.6, 0.85, wNoise(vWashPos * 20.0)) * smoothstep(0.55, 0.0, h);
         float amount = mix(0.25, 1.0, smoothstep(0.85, 0.1, h));          // road grime sits low
-        wDirt = clamp(amount * (0.45 + 0.4 * blot + 0.25 * streak) + splash * 0.5, 0.0, 1.0) * (1.0 - wM.a);
+        wDirt = clamp(amount * (0.45 + 0.4 * blot + 0.25 * streak) + splash * 0.5, 0.0, 1.0) * (1.0 - wM.a) * washable; // cabin and underside stay as they are
         vec3 dust = mix(vec3(0.42, 0.36, 0.28), vec3(0.24, 0.19, 0.13), smoothstep(0.6, 0.0, h));
         diffuseColor.rgb = mix(diffuseColor.rgb, dust, wDirt * 0.62);
         // foam: white with soft blue-grey bubble shading
@@ -102,14 +104,15 @@ export function applyWashShader(material: THREE.MeshStandardMaterial, u: WashUni
         metalnessFactor *= 1.0 - wDirt * 0.6;`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         // pulse on reachable spots that still need the current tool
-        float reach = texture2D(uReach, vWashUv).r;
+        vec2 rc = texture2D(uReach, vWashUv).rg;
+        float reach = step(0.03, rc.r) * step(0.5, rc.g); // same rule as PaintMask (PAINTABLE + exterior)
         float todo = uHintMode == 0 ? step(wM.r, 0.8) : uHintMode == 1 ? step(0.05, wM.r) : step(wM.b, 0.75);
         totalEmissiveRadiance += vec3(1.0, 0.15, 0.25) * uHint * todo * reach * (0.18 + 0.12 * sin(uTime * 6.0));
         // final light sweep across the polished body
         float band = 1.0 - smoothstep(0.0, 0.12, abs(vWashPos.x + vWashPos.y * 0.6 - uSweep));
         totalEmissiveRadiance += vec3(1.4) * band * uSweepOn * wM.b;`);
   };
-  material.customProgramCacheKey = () => 'wash-v5';
+  material.customProgramCacheKey = () => 'wash-v7';
   material.needsUpdate = true;
 }
 
