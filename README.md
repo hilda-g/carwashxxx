@@ -25,6 +25,8 @@ The top-left overlay shows FPS, triangles and draw calls.
 | `src/data/cars.ts` | all cars as data: GLB paths, camera start, lines, demo flag |
 | `src/wash/PaintMask.ts` | wash state in UV space (foam / wet / shine / clean); bakes texel positions, normals and camera reachability once per model; every stroke is one full-screen pass |
 | `src/wash/surfaceShader.ts` | patches the car material: dirt, puffy displaced foam, wet gloss, polish, hint pulse, final sweep |
+| `src/wash/HoseFX.ts` | pressure-washer lance on screen aiming at the pointer, GPU-bent water jet, splashes, mist |
+| `src/wash/exterior.ts` | per-vertex cabin detection (roof above / enclosed along the normal) so the cabin is never washed |
 | `src/wash/WashGame.ts` | steps foam → transform (placeholder) → rinse → polish → final, tools, brush cursor, progress, auto-finish |
 | `src/platform/Platform.ts` | Web vs Steam differences (saves, achievements); only Web for now |
 | `public/assets/` | game assets produced by the pipeline |

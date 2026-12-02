@@ -7,6 +7,7 @@ import type { CarDef } from '../data/cars';
 import { PaintMask, type BrushMode } from './PaintMask';
 import { applyWashShader, makeWashUniforms } from './surfaceShader';
 import { markExterior } from './exterior';
+import { HoseFX } from './HoseFX';
 
 THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
 THREE.Mesh.prototype.raycast = acceleratedRaycast;
@@ -55,6 +56,10 @@ export class WashGame implements PointerClaim {
   private checkT = 0;
   private stepT = 0;
   private auto: { t0: number } | null = null;
+  private hose: HoseFX;
+  /** last point/normal under the pointer on the car, for aiming the hose */
+  private aimPoint: THREE.Vector3 | null = null;
+  private aimNormal = new THREE.Vector3(0, 1, 0);
   private time = 0;
   /** called when the player presses "next car" on the done panel */
   onNext: () => void = () => {};
@@ -72,6 +77,7 @@ export class WashGame implements PointerClaim {
     this.cursor.visible = false;
     this.cursor.renderOrder = 10;
     stage.scene.add(this.cursor);
+    this.hose = new HoseFX(stage.camera, stage.scene);
 
     for (const [k, b] of Object.entries(ui.tools) as [Tool, HTMLButtonElement][]) {
       b.addEventListener('click', () => { if (!b.disabled) { this.tool = this.tool === k ? null : k; this.updateTools(); } });
@@ -210,8 +216,13 @@ export class WashGame implements PointerClaim {
 
   private placeCursor(hit: THREE.Intersection | null) {
     const t = this.tool;
-    if (!hit || !t || !hit.face) { this.cursor.visible = false; return; }
-    const n = hit.face.normal.clone().transformDirection(this.model!.mesh.matrixWorld);
+    if (hit?.face) {
+      this.aimPoint = hit.point.clone();
+      this.aimNormal.copy(hit.face.normal).transformDirection(this.model!.mesh.matrixWorld);
+    } else if (!this.painting) this.aimPoint = null;
+    // the hose shows its own nozzle and jet instead of a ring
+    if (!hit || !t || !hit.face || t === 'hose') { this.cursor.visible = false; return; }
+    const n = this.aimNormal.clone();
     this.cursor.position.copy(hit.point).addScaledVector(n, 0.01);
     this.cursor.lookAt(hit.point.clone().add(n));
     this.cursor.scale.setScalar(this.radius(hit.point, t));
@@ -242,6 +253,8 @@ export class WashGame implements PointerClaim {
     }
     this.pending.length = 0;
     this.moved = 0;
+    const hoseInHand = this.tool === 'hose' && this.step === 'rinse';
+    this.hose.update(dt, t, hoseInHand, this.aimPoint, hoseInHand && this.painting && !!this.lastHit && !this.auto, this.aimNormal);
 
     // automatic finish of a step once the player has done most of it
     if (this.auto) {
