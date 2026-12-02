@@ -50,13 +50,16 @@ async function finale() {
   $('final').classList.add('show');
   flash.style.transition = 'opacity .9s'; flash.style.opacity = '0';
 }
-$('restartAll').addEventListener('click', () => {
-  $('final').classList.remove('show');
+/** from the very beginning: title, intro comic, first car, every comic again */
+function restartRun() {
+  for (const id of ['final', 'pack', 'comic']) $(id).classList.remove('show');
   platform.save('comics', {});
   for (const k of Object.keys(seen)) delete seen[k];
   $('title').classList.add('show');
   showCar(0).catch(console.error);
-});
+}
+$('restartAll').addEventListener('click', restartRun);
+$('restartRun').addEventListener('click', restartRun);
 
 game.onNext = () => (isLast() ? finale() : nextCar());
 game.transformComic = (def) => {

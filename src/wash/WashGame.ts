@@ -149,6 +149,8 @@ export class WashGame implements PointerClaim {
       this.orbit.target.copy(sub.target);
       sub.mask.bake(sub.model.mesh, this.stage.scene, this.bakeViews(), sub.target);
     };
+    this.carRest.copy(carModel.root.position);
+    if (robotModel) { this.robotRest.copy(robotModel.root.position); this.robotScale = robotModel.root.scale.x; }
     this.car = make(carModel, true);
     this.robot = robotModel ? make(robotModel, false) : null;
     if (this.robot) {
@@ -195,8 +197,8 @@ export class WashGame implements PointerClaim {
     this.active = 'car';
     this.car?.mask.reset();
     this.robot?.mask.reset();
-    if (this.car) { this.car.model.root.visible = true; this.car.model.root.position.set(0, 0, 0); this.orbit.target.copy(this.car.target); }
-    if (this.robot) this.robot.model.root.visible = false;
+    if (this.car) { this.car.model.root.visible = true; this.car.model.root.position.copy(this.carRest); this.orbit.target.copy(this.car.target); }
+    if (this.robot) { this.robot.model.root.visible = false; this.robot.model.root.position.copy(this.robotRest); this.robot.model.root.scale.setScalar(this.robotScale); }
     this.auto = null;
     this.tool = null;
     this.ui.done.classList.remove('show');
@@ -393,12 +395,13 @@ export class WashGame implements PointerClaim {
       const car = this.car!.model.root;
       if (this.active === 'car') {
         const s = k * k * 0.02;
-        car.position.x = (Math.random() - 0.5) * s;
-        car.position.z = (Math.random() - 0.5) * s;
-        car.position.y = Math.abs(Math.sin(k * 40)) * s * 0.4;
+        car.position.copy(this.carRest);
+        car.position.x += (Math.random() - 0.5) * s;
+        car.position.z += (Math.random() - 0.5) * s;
+        car.position.y += Math.abs(Math.sin(k * 40)) * s * 0.4;
         if (Math.random() < dt * 30) this.sponge.burst(this.car!.target, this.car!.model.height * 1.2, 4);
         if (k >= 1.3) {
-          car.position.set(0, 0, 0);
+          car.position.copy(this.carRest);
           this.sponge.burst(this.car!.target, this.car!.model.height * 1.5, 60);
           if (this.robot) this.swapToRobot();
           // first time for this car: the comic page plays over the flash, the rinse starts after it
@@ -419,7 +422,7 @@ export class WashGame implements PointerClaim {
       }
       this.ui.flash.style.opacity = String(k < 1.0 ? Math.max(0, (k - 0.5) * 0.5) : k < 1.3 ? 0.25 + (k - 1.0) * 2.5 : Math.max(0, 1 - (k - 1.3) * 1.4));
       if (k > 2.4) {
-        car.position.set(0, 0, 0);
+        car.position.copy(this.carRest);
         if (this.robot) this.robot.model.root.scale.setScalar(this.robotScale);
         this.ui.flash.style.opacity = '0';
         this.setStep('rinse');
@@ -459,6 +462,9 @@ export class WashGame implements PointerClaim {
 
   private robotScale = 1;
   private robotRestY = 0;
+  /** where loadModel stood each model on the floor; the paint masks are baked for exactly this pose */
+  private carRest = new THREE.Vector3();
+  private robotRest = new THREE.Vector3();
 
   /** behind the flash: hide the car, show her covered in foam with the face free, retarget the camera */
   private swapToRobot() {
@@ -467,7 +473,8 @@ export class WashGame implements PointerClaim {
     car.model.root.visible = false;
     rb.model.root.visible = true;
     this.robotScale = rb.model.root.scale.x || 1;
-    this.robotRestY = rb.model.root.position.y;
+    rb.model.root.position.copy(this.robotRest);
+    this.robotRestY = this.robotRest.y;
     this.active = 'robot';
     rb.mask.reset();
     rb.mask.spreadFoam(1);

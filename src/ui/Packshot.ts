@@ -2,7 +2,7 @@
  * The "hero card" from the 3D Robo Wash experiment: a full-screen 2D splash on a red radial background
  * with spinning rays and a slanted slash, the character's 2D art on the right, text on the left.
  * Used here in its "end" variant after a wash: pink-red light, gold slash, a gloss sweeping over the art,
- * twinkling sparkles and rising hearts, result chips and the next buttons.
+ * rising hearts, result chips and the next buttons.
  */
 
 export interface PackshotData {
@@ -43,16 +43,7 @@ export class Packshot {
   hide() { this.el.classList.remove('show'); }
 
   private fillParticles() {
-    const sp = this.el.querySelector('.sparkles')!;
-    sp.innerHTML = '';
-    for (let i = 0; i < 26; i++) {
-      const n = document.createElement('i');
-      n.style.left = 8 + Math.random() * 84 + '%';
-      n.style.top = 6 + Math.random() * 80 + '%';
-      n.style.animationDelay = (Math.random() * 2.4).toFixed(2) + 's';
-      n.style.setProperty('--s', (0.5 + Math.random() * 1.1).toFixed(2));
-      sp.appendChild(n);
-    }
+    // no sparkles over the art: they got in the way of looking at her
     const hearts = this.el.querySelector('.hearts')!;
     hearts.innerHTML = '';
     for (let i = 0; i < 12; i++) {

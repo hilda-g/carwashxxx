@@ -90,6 +90,8 @@ export class ComicPlayer {
       this.hint.style.display = '';
       this.img = new Image();
       this.img.src = src;
+      // never let the previous page flash: start from a black canvas
+      this.g.fillStyle = '#000'; this.g.fillRect(0, 0, CW, CH);
       this.el.classList.add('show');
       this.fit();
       const start = () => { this.t0 = performance.now() / 1000; if (!this.on) { this.on = true; requestAnimationFrame((n) => this.draw(n)); } };
@@ -119,7 +121,7 @@ export class ComicPlayer {
     if (!this.on) return;
     const g = this.g, t = this.all ? 99 : now / 1000 - this.t0;
     g.fillStyle = '#000'; g.fillRect(0, 0, CW, CH);
-    if (this.img.complete) g.drawImage(this.img, 0, 0, CW, CH);
+    if (this.img.complete && this.img.naturalWidth) g.drawImage(this.img, 0, 0, CW, CH);
     for (const p of this.panels) {
       const lt = t - p.start;
       if (lt >= DUR + 0.05) continue;
