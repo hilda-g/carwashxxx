@@ -113,6 +113,10 @@ export class PaintMask {
             c = vec4(0.0);
           } else if (uMode == 13) {              // foam spreads over the rest of the body
             c.r = min(1.0, c.r + uAmount);
+          } else if (uMode == 14) {              // clear a sphere completely (her face when she appears), any facing
+            float d = distance(P.xyz, uPts[0]);
+            float k = 1.0 - smoothstep(uR * 0.8, uR, d);
+            c.r *= 1.0 - k; c.a = max(c.a, k); c.g = max(c.g, k * 0.6);
           }
           gl_FragColor = c;
         }`,
@@ -277,6 +281,12 @@ export class PaintMask {
   /** auto-finish steps: foam slides off (rinse) or the whole car gets buffed (polish) */
   dissolveFoam(amount: number) { this.run(10, amount); }
   spreadFoam(amount: number) { this.run(13, amount); }
+  /** remove foam (and dirt) inside a sphere regardless of which way surfaces face */
+  clearSphere(center: THREE.Vector3, radius: number) {
+    this.pts[0].copy(center);
+    this.opMat.uniforms.uR.value = radius;
+    this.run(14, 1);
+  }
   polishAll(amount: number) { this.run(11, amount); }
 
   /** fractions of the reachable surface that are done for each step */

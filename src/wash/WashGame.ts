@@ -214,8 +214,31 @@ export class WashGame implements PointerClaim {
   }
 
   private say(text?: string) {
-    this.ui.say.textContent = text ?? '';
-    this.ui.say.classList.toggle('show', !!text);
+    const el = this.ui.say;
+    el.textContent = text ?? '';
+    el.classList.toggle('show', !!text);
+    if (text) { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); this.placeSay(); }
+  }
+
+  /** keep the bubble beside the character: to the right of her head, or to the left near the screen edge */
+  private placeSay() {
+    const el = this.ui.say, sub = this.subject;
+    if (!sub || !el.classList.contains('show')) return;
+    const anchor = sub.head ? sub.head.clone() : sub.target.clone().setY(sub.model.height * 0.85);
+    if (sub.head) anchor.y += sub.model.height * 0.05;
+    anchor.project(this.stage.camera);
+    const W = this.canvas.clientWidth, H = this.canvas.clientHeight;
+    const ax = (anchor.x * 0.5 + 0.5) * W, ay = (-anchor.y * 0.5 + 0.5) * H;
+    const bw = el.offsetWidth, bh = el.offsetHeight, gap = 34;
+    const right = ax + gap + bw < W - 12 || ax < W * 0.5;
+    el.classList.toggle('right', right);
+    el.classList.toggle('left', !right);
+    let x = right ? ax + gap : ax - gap - bw;
+    let y = ay - bh - 34;
+    x = Math.max(8, Math.min(W - bw - 8, x));
+    y = Math.max(8, Math.min(H - bh - 40, y));
+    el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+    el.style.transformOrigin = right ? 'bottom left' : 'bottom right';
   }
 
   private updateTools() {
@@ -307,6 +330,7 @@ export class WashGame implements PointerClaim {
     const t = this.time, u = this.uniforms;
     u.uTime.value = t;
     if (!this.subject || !this.model) return; // nothing loaded yet
+    this.placeSay();
     u.uMask.value = this.mask.texture; // ping-pong: the current target changes every pass
 
     // paint what the pointer covered this frame
@@ -429,11 +453,7 @@ export class WashGame implements PointerClaim {
     this.active = 'robot';
     rb.mask.reset();
     rb.mask.spreadFoam(1);
-    if (rb.head) {
-      const toCam = this.stage.camera.position.clone().sub(rb.head).normalize();
-      rb.mask.brush([rb.head], rb.model.height * 0.2, 'hose', 1, toCam.negate());
-      console.info('[wash] face at', rb.head.toArray().map((x) => x.toFixed(2)).join(' '));
-    }
+    if (rb.head) rb.mask.clearSphere(rb.head, rb.model.height * 0.16);
     this.orbit.target.copy(rb.target);
     this.orbit.dist = Math.max(this.orbit.dist, 4.6);
   }
