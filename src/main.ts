@@ -32,35 +32,39 @@ const resize = () => stage.resize(stageEl.clientWidth, stageEl.clientHeight);
 new ResizeObserver(resize).observe(stageEl);
 resize();
 
-let current: THREE.Object3D | null = null;
+let current: THREE.Object3D[] = [];
 let currentIndex = 0;
+
+function disposeModel(root: THREE.Object3D) {
+  stage.scene.remove(root);
+  root.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh) return;
+    m.geometry.dispose();
+    for (const mat of ([] as THREE.Material[]).concat(m.material)) {
+      for (const v of Object.values(mat)) if (v instanceof THREE.Texture) v.dispose();
+      mat.dispose();
+    }
+  });
+}
 
 async function showCar(index: number) {
   const def = playable[index];
   msg.textContent = 'Загрузка машины…';
   const t0 = performance.now();
-  const model = await loadModel(def.car, def.length, def.rotY);
-  if (current) {
-    stage.scene.remove(current);
-    current.traverse((o) => {
-      const m = o as THREE.Mesh;
-      if (!m.isMesh) return;
-      m.geometry.dispose();
-      for (const mat of ([] as THREE.Material[]).concat(m.material)) {
-        for (const v of Object.values(mat)) if (v instanceof THREE.Texture) v.dispose();
-        mat.dispose();
-      }
-    });
-  }
-  current = model.root;
+  const [model, robot] = await Promise.all([
+    loadModel(def.car, def.length, def.rotY),
+    def.robot ? loadModel(def.robot.url, def.robot.height, def.robot.rotY, 'height') : Promise.resolve(undefined),
+  ]);
+  current.forEach(disposeModel);
+  current = robot ? [model.root, robot.root] : [model.root];
   currentIndex = index;
-  stage.scene.add(model.root);
-  orbit.target.set(0, model.height * 0.47, 0);
+  for (const r of current) stage.scene.add(r);
   orbit.reset(def.orbit);
   const g = model.mesh.geometry;
   const tris = (g.index ? g.index.count : g.attributes.position.count) / 3;
-  game.setCar(model, def);
-  info = `model ${tris.toLocaleString()} tris · loaded ${Math.round(performance.now() - t0)} ms · ${platform.kind}${platform.demo ? ' demo' : ''}`;
+  game.setCar(model, def, robot);
+  info = `model ${tris.toLocaleString()} tris${robot ? ' + robot' : ''} · loaded ${Math.round(performance.now() - t0)} ms · ${platform.kind}${platform.demo ? ' demo' : ''}`;
 }
 
 // dev cheat: N (or Russian Т on the same key) — next car

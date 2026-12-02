@@ -5,7 +5,7 @@ import type { OrbitCamera, PointerClaim } from '../scene/OrbitCamera';
 import type { LoadedModel } from '../assets/loadModel';
 import type { CarDef } from '../data/cars';
 import { PaintMask, type BrushMode } from './PaintMask';
-import { applyWashShader, makeWashUniforms } from './surfaceShader';
+import { applyWashShader, makeWashUniforms, type WashUniforms } from './surfaceShader';
 import { markExterior } from './exterior';
 import { HoseFX } from './HoseFX';
 import { ClothFX } from './ClothFX';
@@ -41,10 +41,26 @@ export interface WashUI {
   tools: Record<Tool, HTMLButtonElement>;
 }
 
+/** Something the player washes: the car, then (after the transformation) the robot. */
+interface Subject {
+  model: LoadedModel;
+  mask: PaintMask;
+  uniforms: WashUniforms;
+  /** orbit camera target for this subject */
+  target: THREE.Vector3;
+  /** where the face is (robot only): left free of foam when she appears */
+  head?: THREE.Vector3;
+}
+
 export class WashGame implements PointerClaim {
-  private mask: PaintMask;
-  private uniforms = makeWashUniforms();
-  private model: LoadedModel | null = null;
+  private car: Subject | null = null;
+  private robot: Subject | null = null;
+  private active: 'car' | 'robot' = 'car';
+  private get subject() { return this.active === 'robot' && this.robot ? this.robot : this.car; }
+  private get model() { return this.subject?.model ?? null; }
+  private get mask() { return this.subject!.mask; }
+  private get uniforms() { return this.subject?.uniforms ?? this.spareUniforms; }
+  private spareUniforms = makeWashUniforms();
   private def: CarDef | null = null;
   private step: Step = 'foam';
   private tool: Tool | null = null;
@@ -70,9 +86,6 @@ export class WashGame implements PointerClaim {
   onNext: () => void = () => {};
 
   constructor(private stage: Stage, private orbit: OrbitCamera, private canvas: HTMLCanvasElement, private ui: WashUI) {
-    this.mask = new PaintMask(stage.renderer);
-    this.uniforms.uMask.value = this.mask.texture;
-    this.uniforms.uReach.value = this.mask.reachTexture;
     this.ray.firstHitOnly = true;
 
     this.cursor = new THREE.Mesh(
@@ -97,20 +110,46 @@ export class WashGame implements PointerClaim {
     ui.done.querySelector<HTMLButtonElement>('[data-act=next]')!.addEventListener('click', () => this.onNext());
   }
 
-  /** Attach a freshly loaded car: patch its material, bake the paint mask, start from dirty. */
-  setCar(model: LoadedModel, def: CarDef) {
-    this.model = model;
+  /**
+   * Attach a freshly loaded car (and its robot form, if there is one): patch their materials,
+   * bake a paint mask for each, start from a dirty car. Both models must already be in the scene.
+   */
+  setCar(carModel: LoadedModel, def: CarDef, robotModel?: LoadedModel) {
+    this.car?.mask.dispose();
+    this.robot?.mask.dispose();
     this.def = def;
-    const mesh = model.mesh;
-    mesh.geometry.computeBoundsTree();
-    mesh.updateMatrixWorld(true);
-    const t0 = performance.now();
-    markExterior(mesh, model.height);
-    console.info(`[wash] exterior pass ${Math.round(performance.now() - t0)} ms`);
-    applyWashShader(mesh.material as THREE.MeshStandardMaterial, this.uniforms);
-    this.uniforms.uCarH.value = model.height;
-    this.uniforms.uFoamH.value = model.height * 0.035;
-    this.mask.bake(mesh, this.stage.scene, this.bakeViews(), this.orbit.target);
+    const make = (model: LoadedModel, cabin: boolean): Subject => {
+      const mesh = model.mesh;
+      mesh.geometry.computeBoundsTree();
+      mesh.updateMatrixWorld(true);
+      if (cabin) {
+        const t0 = performance.now();
+        markExterior(mesh, model.height);
+        console.info(`[wash] exterior pass ${Math.round(performance.now() - t0)} ms`);
+      }
+      const mask = new PaintMask(this.stage.renderer);
+      const uniforms = makeWashUniforms();
+      uniforms.uMask.value = mask.texture;
+      uniforms.uReach.value = mask.reachTexture;
+      uniforms.uCarH.value = model.height;
+      uniforms.uFoamH.value = model.height * 0.035;
+      applyWashShader(mesh.material as THREE.MeshStandardMaterial, uniforms);
+      return { model, mask, uniforms, target: new THREE.Vector3(0, model.height * 0.47, 0) };
+    };
+    // bake each subject alone in the scene, from its own orbit target
+    const bake = (sub: Subject, other?: LoadedModel) => {
+      if (other) other.root.visible = false;
+      sub.model.root.visible = true;
+      this.orbit.target.copy(sub.target);
+      sub.mask.bake(sub.model.mesh, this.stage.scene, this.bakeViews(), sub.target);
+    };
+    this.car = make(carModel, true);
+    this.robot = robotModel ? make(robotModel, false) : null;
+    if (this.robot) {
+      bake(this.robot, carModel);
+      this.robot.head = headPoint(this.robot.model);
+    }
+    bake(this.car, robotModel);
     this.restart();
   }
 
@@ -134,7 +173,8 @@ export class WashGame implements PointerClaim {
     switch (this.step) {
       case 'foam': this.mask.spreadFoam(1); this.setStep('trans'); break;
       case 'trans':
-        this.model.root.position.x = this.model.root.position.z = 0;
+        if (this.active === 'car') this.swapToRobot();
+        if (this.robot) this.robot.model.root.scale.setScalar(this.robotScale);
         this.ui.flash.style.opacity = '0';
         this.setStep('rinse'); break;
       case 'rinse': this.mask.dissolveFoam(1); this.setStep('polish'); break;
@@ -145,7 +185,11 @@ export class WashGame implements PointerClaim {
   }
 
   restart() {
-    this.mask.reset();
+    this.active = 'car';
+    this.car?.mask.reset();
+    this.robot?.mask.reset();
+    if (this.car) { this.car.model.root.visible = true; this.car.model.root.position.set(0, 0, 0); this.orbit.target.copy(this.car.target); }
+    if (this.robot) this.robot.model.root.visible = false;
     this.auto = null;
     this.tool = null;
     this.ui.done.classList.remove('show');
@@ -262,8 +306,8 @@ export class WashGame implements PointerClaim {
     this.time += dt;
     const t = this.time, u = this.uniforms;
     u.uTime.value = t;
+    if (!this.subject || !this.model) return; // nothing loaded yet
     u.uMask.value = this.mask.texture; // ping-pong: the current target changes every pass
-    if (!this.model) return;
 
     // paint what the pointer covered this frame
     const want = STEPS[this.step].tool;
@@ -308,14 +352,42 @@ export class WashGame implements PointerClaim {
       }
     }
 
-    // transformation placeholder: the car shakes, a flash, then the rinse (robot swap comes in stage 3)
+    // transformation: the car shakes harder and harder under the foam, a foam burst and a white flash,
+    // and in its place she rises in the foam, face free (the swap happens behind the flash)
     if (this.step === 'trans') {
       const k = t - this.stepT;
-      const s = k < 1.3 ? k * 0.012 : 0;
-      this.model.root.position.x = (Math.random() - 0.5) * s;
-      this.model.root.position.z = (Math.random() - 0.5) * s;
-      this.ui.flash.style.opacity = String(k < 1.1 ? Math.max(0, (k - 0.6) * 0.6) : k < 1.3 ? (k - 1.1) * 5 : Math.max(0, 1 - (k - 1.3) * 1.2));
-      if (k > 2.2) { this.model.root.position.x = this.model.root.position.z = 0; this.ui.flash.style.opacity = '0'; this.setStep('rinse'); }
+      const car = this.car!.model.root;
+      if (this.active === 'car') {
+        const s = k * k * 0.02;
+        car.position.x = (Math.random() - 0.5) * s;
+        car.position.z = (Math.random() - 0.5) * s;
+        car.position.y = Math.abs(Math.sin(k * 40)) * s * 0.4;
+        if (Math.random() < dt * 30) this.sponge.burst(this.car!.target, this.car!.model.height * 1.2, 4);
+        if (k >= 1.3) {
+          car.position.set(0, 0, 0);
+          this.sponge.burst(this.car!.target, this.car!.model.height * 1.5, 60);
+          if (this.robot) this.swapToRobot();
+        }
+      }
+      if (this.robot && this.active === 'robot') {
+        // rise with a springy overshoot
+        const r = Math.min(1, (k - 1.3) / 0.9);
+        const e = 1 + 2.70158 * Math.pow(r - 1, 3) + 1.70158 * Math.pow(r - 1, 2); // ease-out-back
+        this.robot.model.root.scale.setScalar(this.robotScale * (0.55 + 0.45 * e));
+      }
+      this.ui.flash.style.opacity = String(k < 1.0 ? Math.max(0, (k - 0.5) * 0.5) : k < 1.3 ? 0.25 + (k - 1.0) * 2.5 : Math.max(0, 1 - (k - 1.3) * 1.4));
+      if (k > 2.4) {
+        car.position.set(0, 0, 0);
+        if (this.robot) this.robot.model.root.scale.setScalar(this.robotScale);
+        this.ui.flash.style.opacity = '0';
+        this.setStep('rinse');
+      }
+    }
+
+    // robot idles: a slow breath
+    if (this.robot && this.active === 'robot' && this.step !== 'trans') {
+      const rr = this.robot.model.root;
+      rr.position.y = this.robotRestY + Math.sin(t * 1.6) * this.robot.model.height * 0.004;
     }
 
     if (this.step === 'final') {
@@ -343,6 +415,29 @@ export class WashGame implements PointerClaim {
     }
   }
 
+  private robotScale = 1;
+  private robotRestY = 0;
+
+  /** behind the flash: hide the car, show her covered in foam with the face free, retarget the camera */
+  private swapToRobot() {
+    const car = this.car!, rb = this.robot;
+    if (!rb) return;
+    car.model.root.visible = false;
+    rb.model.root.visible = true;
+    this.robotScale = rb.model.root.scale.x || 1;
+    this.robotRestY = rb.model.root.position.y;
+    this.active = 'robot';
+    rb.mask.reset();
+    rb.mask.spreadFoam(1);
+    if (rb.head) {
+      const toCam = this.stage.camera.position.clone().sub(rb.head).normalize();
+      rb.mask.brush([rb.head], rb.model.height * 0.2, 'hose', 1, toCam.negate());
+      console.info('[wash] face at', rb.head.toArray().map((x) => x.toFixed(2)).join(' '));
+    }
+    this.orbit.target.copy(rb.target);
+    this.orbit.dist = Math.max(this.orbit.dist, 4.6);
+  }
+
   /** a random point on the washable body that the camera can see (for finale sparkles) */
   private randomVisiblePoint() {
     const mesh = this.model!.mesh, g = mesh.geometry, pos = g.attributes.position, ext = g.attributes.exterior;
@@ -358,5 +453,30 @@ export class WashGame implements PointerClaim {
     return null;
   }
 
-  dispose() { this.mask.dispose(); }
+  dispose() { this.car?.mask.dispose(); this.robot?.mask.dispose(); }
+}
+
+/**
+ * The face: among the vertices in the top quarter of the robot, the ones furthest towards the
+ * player's side (+z, where she faces), averaged. Robots face +z after their rotY.
+ */
+function headPoint(model: LoadedModel) {
+  const mesh = model.mesh, pos = mesh.geometry.attributes.position;
+  mesh.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(mesh);
+  const h = box.max.y - box.min.y, v = new THREE.Vector3();
+  const top: THREE.Vector3[] = [];
+  for (let i = 0; i < pos.count; i++) {
+    v.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld);
+    if (v.y > box.max.y - h * 0.25) top.push(v.clone());
+  }
+  if (!top.length) return box.getCenter(new THREE.Vector3());
+  // the head is the topmost cluster: keep points near the highest x/z column, then take the front ones
+  const peak = top.reduce((a, b) => (b.y > a.y ? b : a));
+  const head = top.filter((p) => Math.hypot(p.x - peak.x, p.z - peak.z) < h * 0.18);
+  head.sort((a, b) => b.z - a.z);
+  const front = head.slice(0, Math.max(1, Math.floor(head.length * 0.2)));
+  const c = front.reduce((a, b) => a.add(b), new THREE.Vector3()).divideScalar(front.length);
+  c.y = Math.min(c.y, peak.y - h * 0.08);
+  return c;
 }

@@ -94,7 +94,17 @@ export class SpongeFX {
     b.s.position.copy(at);
     b.v.set((Math.random() - 0.5) * 0.25, 0.12 + Math.random() * 0.25, (Math.random() - 0.5) * 0.25).addScaledVector(n, 0.15);
     b.life = 0; b.max = 0.6 + Math.random() * 0.9; b.size = 0.012 + Math.random() * 0.03;
+    b.s.scale.setScalar(0.001); // grows from nothing on the next update
     b.s.visible = true;
+  }
+
+  /** a puff of bubbles around a point (used by the transformation) */
+  burst(center: THREE.Vector3, radius: number, count: number) {
+    const up = new THREE.Vector3(0, 1, 0);
+    for (let i = 0; i < count; i++) {
+      const at = center.clone().add(new THREE.Vector3((Math.random() - 0.5) * 2, (Math.random() - 0.3), (Math.random() - 0.5) * 2).multiplyScalar(radius * 0.6));
+      this.bubble(at, up);
+    }
   }
 
   update(dt: number, time: number, visible: boolean, target: THREE.Vector3 | null, normal: THREE.Vector3 | null, scrubbing: boolean, moved: number) {

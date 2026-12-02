@@ -5,8 +5,14 @@ export interface CarDef {
   name: string;
   /** GLB of the car, relative to public/ */
   car: string;
-  /** GLB of the robot form; empty until the asset exists */
-  robot?: string;
+  /** robot form; absent until the asset exists (the transformation then keeps the car) */
+  robot?: {
+    url: string;
+    /** standing/kneeling height in scene units after normalisation */
+    height: number;
+    /** yaw so she faces the player's starting side (+z) */
+    rotY: number;
+  };
   /** Yaw applied after import so the car's nose points down the tunnel (-z) */
   rotY: number;
   /** Length of the car in scene units (metres) after normalisation */
@@ -23,6 +29,7 @@ export const CARS: CarDef[] = [
     id: 'impala',
     name: 'Импи', // placeholder name
     car: 'assets/cars/impala/car.glb',
+    robot: { url: 'assets/cars/impala/robot.glb', height: 1.35, rotY: 0 },
     rotY: -Math.PI / 2,
     length: 2.7,
     orbit: { yaw: 0.6, pitch: 0.16, dist: 4.2 },

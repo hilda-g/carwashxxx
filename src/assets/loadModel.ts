@@ -15,10 +15,10 @@ export interface LoadedModel {
 }
 
 /**
- * Load a pipeline GLB, scale it so its longest horizontal side equals `length`,
+ * Load a pipeline GLB, scale it so its longest horizontal side (or its height) equals `size`,
  * stand it on the floor and centre it at the origin.
  */
-export async function loadModel(url: string, length: number, rotY = 0): Promise<LoadedModel> {
+export async function loadModel(url: string, size: number, rotY = 0, fit: 'length' | 'height' = 'length'): Promise<LoadedModel> {
   const gltf = await loader.loadAsync(url);
   const scene = gltf.scene;
   let mesh: THREE.Mesh | null = null;
@@ -37,8 +37,8 @@ export async function loadModel(url: string, length: number, rotY = 0): Promise<
   root.add(scene);
   scene.rotation.y = rotY;
   root.updateMatrixWorld(true);
-  const size = new THREE.Box3().setFromObject(root).getSize(new THREE.Vector3());
-  root.scale.setScalar(length / Math.max(size.x, size.z));
+  const dims = new THREE.Box3().setFromObject(root).getSize(new THREE.Vector3());
+  root.scale.setScalar(fit === 'height' ? size / dims.y : size / Math.max(dims.x, dims.z));
   root.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(root);
   const c = box.getCenter(new THREE.Vector3());

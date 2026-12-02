@@ -37,4 +37,4 @@ The top-left overlay shows FPS, triangles and draw calls.
 ## Status
 
 Stage 0–1 of the build plan: both demo cars (Impala, Wendora: 60k tris, ~1.5 MB GLB each) in the 3D wash bay. Dev: run with `?dev` (always on in `npm run dev`) and press N to switch cars.
-Stage 2 (wash mechanics) works on both cars: keys 1/2/3 pick sponge / hose / cloth, drag on the car to paint, drag the background to orbit. Next: stage 3 (robots + transformation) — foam / rinse / polish painted on the model's UV.
+Stage 2 (wash mechanics) works on both cars: keys 1/2/3 pick sponge / hose / cloth, drag on the car to paint, drag the background to orbit. Stage 3 started: Impala transforms into her robot form (robot.glb, 16k tris, 0.55 MB); Wendora still keeps the car. Next: Wendora's robot, comic inserts — foam / rinse / polish painted on the model's UV.
