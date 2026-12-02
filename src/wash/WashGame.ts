@@ -397,24 +397,24 @@ export class WashGame implements PointerClaim {
     // little bounce and dips its nose as it stops, the camera follows; then the door closes
     if (this.step === 'arrive' && this.car) {
       const k = t - this.stepT, car = this.car.model.root;
-      const DOOR = 0.8, DRIVE = 3.2, START = 0.4;
-      const ease = (x: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
-      this.stage.bay.setFrontDoor(k < DOOR ? ease(k / DOOR) : k < START + DRIVE + 0.2 ? 1 : 1 - ease((k - START - DRIVE - 0.2) / 0.8));
-      const n = Math.min(1, Math.max(0, (k - START) / DRIVE));
+      const DOOR = 0.8, START = 0.5, DRIVE = 3.6, PAUSE = 0.35, SWING = 1.4;
+      const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
+      const smooth = (x: number) => { x = clamp01(x); return x * x * (3 - 2 * x); };
+      const stopT = START + DRIVE;
+      this.stage.bay.setFrontDoor(k < DOOR ? smooth(k / DOOR) : k < stopT + PAUSE ? 1 : 1 - smooth((k - stopT - PAUSE) / 0.9));
+      // the car rolls in already moving and brakes smoothly to a stop (ease-out-quad, no pivot tricks)
+      const n = clamp01((k - START) / DRIVE);
       const z0 = WashBay.entranceZ;
       car.position.copy(this.carRest);
-      car.position.z += z0 * (1 - ease(n));
-      car.position.y += Math.abs(Math.sin(n * 40)) * 0.006 * (1 - n);
-      car.rotation.x = n > 0.85 && n < 1 ? Math.sin((n - 0.85) / 0.15 * Math.PI) * 0.025 : 0; // nose dip on braking
-      // camera: inside the bay facing the entrance, following the car; once it stops, swing round
-      // to the usual washing angle
-      const yawIn = Math.PI + 0.55, yawOut = this.def?.orbit.yaw ?? 0.6;
-      const settle = Math.min(1, Math.max(0, (k - START - DRIVE) / 1.2));
-      this.orbit.yaw = yawIn + (yawOut - yawIn) * (settle * settle * (3 - 2 * settle));
+      car.position.z += z0 * (1 - n) * (1 - n);
+      car.position.y += Math.sin(n * 26) * 0.003 * (1 - n);   // a light suspension wobble that settles
+      // camera: faces the entrance while she rolls in, then, after a beat, swings round to the washing angle
+      const yawIn = 2.35, yawOut = this.def?.orbit.yaw ?? 0.6;
+      this.orbit.yaw = yawIn + (yawOut - yawIn) * smooth((k - stopT - PAUSE) / SWING);
       this.orbit.target.copy(this.car.target);
-      this.orbit.target.z = Math.min(car.position.z, 1.6);
-      if (k > START + DRIVE + 1.3) {
-        car.position.copy(this.carRest); car.rotation.x = 0;
+      this.orbit.target.z = Math.min(car.position.z, 1.4);
+      if (k > stopT + PAUSE + SWING) {
+        car.position.copy(this.carRest);
         this.orbit.target.copy(this.car.target);
         this.stage.bay.setFrontDoor(0);
         this.setStep('foam');
