@@ -119,6 +119,24 @@ export class WashGame implements PointerClaim {
     return out;
   }
 
+  /** Cheat: finish the current step at once (triple-click on the step header). */
+  skipStep() {
+    if (!this.model) return;
+    this.auto = null;
+    this.painting = false;
+    switch (this.step) {
+      case 'foam': this.mask.spreadFoam(1); this.setStep('trans'); break;
+      case 'trans':
+        this.model.root.position.x = this.model.root.position.z = 0;
+        this.ui.flash.style.opacity = '0';
+        this.setStep('rinse'); break;
+      case 'rinse': this.mask.dissolveFoam(1); this.setStep('polish'); break;
+      case 'polish': this.mask.polishAll(1); this.setStep('final'); break;
+      case 'final': this.uniforms.uSweepOn.value = 0; this.setStep('done'); break;
+      case 'done': break;
+    }
+  }
+
   restart() {
     this.mask.reset();
     this.auto = null;

@@ -23,6 +23,8 @@ const game = new WashGame(stage, orbit, canvas, {
   tools: { sponge: tool('sponge'), hose: tool('hose'), cloth: tool('cloth') },
 });
 bindOrbitInput(canvas, orbit, game);
+// cheat: triple-click (or triple-tap) the step header to finish the current step
+document.querySelector<HTMLElement>('header .step')!.addEventListener('click', (e) => { if (e.detail === 3) game.skipStep(); });
 const playable = CARS.filter((c) => !platform.demo || c.demo);
 game.onNext = () => { showCar((currentIndex + 1) % playable.length).catch(console.error); };
 
