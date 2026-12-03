@@ -12,6 +12,7 @@ import { Garage } from './ui/Garage';
 import { SettingsPanel } from './ui/SettingsPanel';
 import { setLang, onLang, t, tr } from './i18n';
 import { settings, recordWash, fmtTime } from './meta/state';
+import { audio } from './audio/Audio';
 
 const canvas = document.getElementById('gl') as HTMLCanvasElement;
 const stageEl = document.getElementById('stage')!;
@@ -46,8 +47,12 @@ const panel = new SettingsPanel($('settings'));
 panel.onChange = (k) => {
   if (k === 'lang') setLang(settings.lang);
   if (k === 'quality') stage.applyQuality(settings.quality);
+  if (k === 'music' || k === 'sfx' || k === 'voice') audio.applyVolumes();
 };
 panel.onReset = () => { for (const k of Object.keys(seen)) delete seen[k]; showCar(0).catch(console.error); };
+// sound may start only after a user gesture
+addEventListener('pointerdown', () => audio.unlock(), true);
+addEventListener('keydown', () => audio.unlock(), true);
 $('garageBtn').addEventListener('click', () => garage.show(currentIndex));
 $('settingsBtn').addEventListener('click', () => panel.show());
 onLang(() => { game.relocalize(); if (garage.open) garage.render(currentIndex); });

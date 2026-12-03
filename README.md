@@ -41,3 +41,10 @@ The top-left overlay shows FPS, triangles and draw calls.
 
 Stage 0–1 of the build plan: both demo cars (Impala, Wendora: 60k tris, ~1.5 MB GLB each) in the 3D wash bay. Dev: run with `?dev` (always on in `npm run dev`) and press N to switch cars.
 Stage 2 (wash mechanics) works on both cars: keys 1/2/3 pick sponge / hose / cloth, drag on the car to paint, drag the background to orbit. Stage 3 started: Impala transforms into her robot form (robot.glb, 16k tris, 0.55 MB); Wendora still keeps the car. Next: Wendora's robot, comic inserts — foam / rinse / polish painted on the model's UV.
+
+## Sound
+
+Effects are synthesised in `src/audio/Audio.ts` (no files). Music and voices are files, picked up when present:
+
+- `public/assets/music/theme.mp3` — looped background track
+- `public/assets/voice/<ru|en>/<car>_<start|rinse|polish|finish>.mp3` — character lines; the script with delivery notes is `docs/voice_lines.csv`

@@ -12,6 +12,7 @@ import { HoseFX } from './HoseFX';
 import { ClothFX } from './ClothFX';
 import { SpongeFX } from './SpongeFX';
 import { DripFX } from './DripFX';
+import { audio } from '../audio/Audio';
 import { t as tx, tr, type Key, type L } from '../i18n';
 import { Lift, LIFT_EYE } from '../scene/Lift';
 
@@ -130,7 +131,8 @@ export class WashGame implements PointerClaim {
     this.sponge = new SpongeFX(stage.scene);
     this.lift = new Lift(stage.scene);
     this.drips = new DripFX(stage.scene);
-    this.lift.onArrive = () => this.orbit.shake(0.012);
+    this.drips.onSplash = () => audio.plink();
+    this.lift.onArrive = () => { this.orbit.shake(0.012); audio.clunk(); };
     // soft contact shadow under the subject (the bay has no real shadow maps)
     const sc = document.createElement('canvas'); sc.width = sc.height = 128;
     const sg = sc.getContext('2d')!, gr = sg.createRadialGradient(64, 64, 0, 64, 64, 64);
@@ -143,11 +145,11 @@ export class WashGame implements PointerClaim {
     this.blob.visible = false;
     stage.scene.add(this.blob);
     for (const b of ui.lift.querySelectorAll<HTMLButtonElement>('[data-dir]')) {
-      b.addEventListener('click', () => this.liftGo(Number(b.dataset.dir)));
+      b.addEventListener('click', () => { audio.click(); this.liftGo(Number(b.dataset.dir)); });
     }
 
     for (const [k, b] of Object.entries(ui.tools) as [Tool, HTMLButtonElement][]) {
-      b.addEventListener('click', () => { if (!b.disabled) { this.tool = k; this.updateTools(); } });
+      b.addEventListener('click', () => { if (!b.disabled) { audio.click(); this.tool = k; this.updateTools(); } });
     }
     addEventListener('keydown', (e) => {
       const k = ({ '1': 'sponge', '2': 'hose', '3': 'cloth' } as Record<string, Tool>)[e.key];
@@ -262,6 +264,7 @@ export class WashGame implements PointerClaim {
     this.lift.park();
     if (this.car) this.setBlob(this.car.model);
     this.drips.clear();
+    audio.stopLoops();
     this.ui.done.classList.remove('show');
     this.washStart = performance.now();
     this.stage.bay.setFrontDoor(0);
@@ -276,6 +279,12 @@ export class WashGame implements PointerClaim {
     const lines = this.def?.lines ?? {};
     this.line = s === 'foam' ? lines.start : s === 'rinse' ? lines.rinse : s === 'polish' ? lines.polish : s === 'done' ? lines.finish : undefined;
     this.say(this.line ? tr(this.line) : undefined);
+    const lineKey = s === 'foam' ? 'start' : s === 'rinse' ? 'rinse' : s === 'polish' ? 'polish' : s === 'done' ? 'finish' : '';
+    if (this.line && this.def) audio.say(this.def.id, lineKey);
+    if (s === 'trans') audio.transformStart();
+    if (s === 'final') audio.shine();
+    if (s === 'arrive') audio.door();
+    if (s !== 'arrive') audio.engine(0);
     this.uniforms.uHint.value = 0;
     this.uniforms.uHintMode.value = s === 'rinse' ? 1 : s === 'polish' ? 2 : 0;
     this.stage.bay.brushesOn = s === 'foam';
@@ -547,10 +556,16 @@ export class WashGame implements PointerClaim {
     // sparkles on the polished body during the finale (prototype: sparklePoint)
     if (this.step === 'final' || this.step === 'done') {
       this.sparkleT += dt * (this.step === 'final' ? 22 : 6);
-      while (this.sparkleT > 1) { this.sparkleT -= 1; const q = this.randomVisiblePoint(); if (q) this.cloth.sparkle(q, 0.08 + Math.random() * 0.12); }
+      while (this.sparkleT > 1) { this.sparkleT -= 1; const q = this.randomVisiblePoint(); if (q) this.cloth.sparkle(q, 0.08 + Math.random() * 0.12); if (Math.random() < 0.15) audio.twinkle(); }
     }
     const hoseInHand = this.tool === 'hose' && this.step === 'rinse';
     this.hose.update(dt, t, hoseInHand, this.aimPoint, hoseInHand && this.painting, this.aimNormal);
+    // tool sounds follow the hand
+    const speed = Math.min(1.5, movedNow / Math.max(dt, 1e-3) / 1.2);
+    audio.hose(hoseInHand && this.painting ? 1 : 0, !!this.lastHit);
+    audio.scrub(spongeInHand && this.painting && this.lastHit ? Math.max(0.15, speed) : 0);
+    audio.rub(rubbing ? Math.max(0.1, speed) : 0);
+    audio.lift(this.active === 'robot' && this.lift.moving);
 
     // automatic finish of a step once the player has done most of it
     if (this.auto) {
@@ -581,6 +596,7 @@ export class WashGame implements PointerClaim {
       car.position.copy(this.carRest);
       car.position.z += z0 * (1 - n) * (1 - n);
       car.position.y += Math.sin(n * 26) * 0.003 * (1 - n);   // a light suspension wobble that settles
+      audio.engine(k < START ? k / START : k < stopT ? 1 - n * 0.6 : Math.max(0, 0.4 - (k - stopT) * 0.8));
       // camera: faces the entrance while she rolls in, then, after a beat, swings round to the washing angle
       const yawIn = 2.35, yawOut = this.def?.orbit.yaw ?? 0.6;
       this.orbit.yaw = yawIn + (yawOut - yawIn) * smooth((k - stopT - PAUSE) / SWING);
@@ -610,6 +626,7 @@ export class WashGame implements PointerClaim {
         if (k >= 1.3) {
           car.position.copy(this.carRest);
           this.sponge.burst(this.car!.target, this.car!.model.height * 1.5, 60);
+          audio.flash();
           if (this.robot) this.swapToRobot();
           // first time for this car: the comic page plays over the flash, the rinse starts after it
           const comic = this.def ? this.transformComic(this.def) : null;
@@ -626,7 +643,7 @@ export class WashGame implements PointerClaim {
         const r = Math.min(1, (k - 1.3) / 1.3);
         const e = 1 + 2.70158 * Math.pow(r - 1, 3) + 1.70158 * Math.pow(r - 1, 2); // ease-out-back
         this.setRobotScale(0.25 + 0.75 * e);
-        if (r > 0.55 && !this.landed) { this.landed = true; this.orbit.shake(0.05); }
+        if (r > 0.55 && !this.landed) { this.landed = true; this.orbit.shake(0.05); audio.land(); }
       }
       this.ui.flash.style.opacity = String(k < 1.0 ? Math.max(0, (k - 0.5) * 0.5) : k < 1.3 ? 0.25 + (k - 1.0) * 2.5 : Math.max(0, 1 - (k - 1.3) * 1.4));
       if (k > 2.9) {
@@ -663,6 +680,7 @@ export class WashGame implements PointerClaim {
     if (p >= goal && !this.painting) {
       u.uHint.value = 0;
       this.auto = { t0: t };
+      audio.stepDone();
       this.msgKey = this.step === 'foam' ? 'auto.foam' : this.step === 'polish' ? 'auto.polish' : 'auto.rinse';
       this.ui.msg.textContent = tx(this.msgKey);
     }

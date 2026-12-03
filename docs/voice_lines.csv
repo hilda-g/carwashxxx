@@ -1,0 +1,17 @@
+﻿file,character,lang,when,line,voice / delivery,status
+impala_start.mp3,Impy (Импи),ru,"car arrives, foam step","Эй, начинай мыть быстрее! Я тороплюсь.","bossy, impatient, a little playful; mid-pitch, fast",in game
+impala_start.mp3,Impy (Импи),en,"car arrives, foam step","Hey, start washing already! I'm in a hurry.","bossy, impatient, a little playful; mid-pitch, fast",in game
+impala_rinse.mp3,Impy (Импи),ru,"robot appears, hose step",Чего открыл рот? Бери шланг — я всё ещё тороплюсь!,"teasing, amused, from above (she is a giant)",in game
+impala_rinse.mp3,Impy (Импи),en,"robot appears, hose step",What are you gaping at? Grab the hose — I'm still in a hurry!,"teasing, amused, from above (she is a giant)",in game
+impala_polish.mp3,Impy (Импи),ru,"dripping wet, cloth step",А теперь скорее протри меня — только очень нежно!,"softer, flirty, slower on «очень нежно»",in game
+impala_polish.mp3,Impy (Импи),en,"dripping wet, cloth step","Now wipe me down, quick — but really gently!","softer, flirty, slower on 'really gently'",in game
+impala_finish.mp3,Impy (Импи),ru,after the wash (hero card),"Ммм, блестяще. Я опаздываю… но к тебе ещё заеду.","pleased, purring, a wink at the end",proposal
+impala_finish.mp3,Impy (Импи),en,after the wash (hero card),"Mmm, brilliant. I'm late… but I'll be back for you.","pleased, purring, a wink at the end",proposal
+wendora_start.mp3,Wanda (Ванда),ru,"car arrives, foam step",Ну наконец-то! Я вся в пыли — займись мной.,"low, confident, lazy drawl",proposal
+wendora_start.mp3,Wanda (Ванда),en,"car arrives, foam step",Finally! I'm covered in dust — take care of me.,"low, confident, lazy drawl",proposal
+wendora_rinse.mp3,Wanda (Ванда),ru,"robot appears, hose step","Эй, красавчик! Бери скорее в руки свой длинный шланг!","bold, teasing, laughing",in game
+wendora_rinse.mp3,Wanda (Ванда),en,"robot appears, hose step","Hey, handsome! Grab that long hose of yours!","bold, teasing, laughing",in game
+wendora_polish.mp3,Wanda (Ванда),ru,"dripping wet, cloth step","Ну-ка, отполируй мою корму хорошенько!","commanding, playful",in game
+wendora_polish.mp3,Wanda (Ванда),en,"dripping wet, cloth step","Come on, give my rear a proper polish!","commanding, playful",in game
+wendora_finish.mp3,Wanda (Ванда),ru,after the wash (hero card),Вот это сервис! Я снова сияю.,"satisfied, warm, slow",proposal
+wendora_finish.mp3,Wanda (Ванда),en,after the wash (hero card),Now that's service! I'm shining again.,"satisfied, warm, slow",proposal

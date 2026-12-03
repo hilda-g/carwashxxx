@@ -45,6 +45,8 @@ export class DripFX {
   private nextRing = 0;
   private acc = 0;
   private height = 1;
+  /** a drop hit the floor */
+  onSplash: () => void = () => {};
 
   constructor(scene: THREE.Scene) {
     const g = new THREE.BufferGeometry();
@@ -146,6 +148,7 @@ export class DripFX {
   }
 
   private splash(x: number, z: number) {
+    this.onSplash();
     const r = this.rings[this.nextRing]; this.nextRing = (this.nextRing + 1) % SPLASHES;
     r.s.position.set(x, 0.02, z);
     r.life = 0; r.s.visible = true;
