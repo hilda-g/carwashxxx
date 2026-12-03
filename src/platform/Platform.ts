@@ -13,7 +13,8 @@ export interface Platform {
 
 class WebPlatform implements Platform {
   readonly kind = 'web' as const;
-  readonly demo = import.meta.env.VITE_DEMO !== '0';
+  // ?full in the address shows every car while developing (the published demo build keeps only its two)
+  readonly demo = import.meta.env.VITE_DEMO !== '0' && !(import.meta.env.DEV && location.search.includes('full'));
   load<T>(key: string): T | null {
     try {
       const v = localStorage.getItem('rw_' + key);
