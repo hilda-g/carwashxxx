@@ -6,10 +6,18 @@ const SPLASHES = 48;  // rings on the floor
 interface Emitter { p: THREE.Vector3; u: number; v: number }
 
 function dotTexture() {
-  const c = document.createElement('canvas'); c.width = c.height = 32;
-  const g = c.getContext('2d')!, gr = g.createRadialGradient(13, 12, 1, 16, 16, 16);
-  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.35, 'rgba(210,230,255,0.85)'); gr.addColorStop(1, 'rgba(160,190,230,0)');
-  g.fillStyle = gr; g.fillRect(0, 0, 32, 32);
+  // a teardrop: narrow on top, round below, with a glint
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const g = c.getContext('2d')!;
+  g.beginPath();
+  g.moveTo(32, 4);
+  g.bezierCurveTo(36, 22, 48, 34, 48, 44);
+  g.arc(32, 44, 16, 0, Math.PI);
+  g.bezierCurveTo(16, 34, 28, 22, 32, 4);
+  const gr = g.createLinearGradient(16, 10, 48, 60);
+  gr.addColorStop(0, 'rgba(255,255,255,0.95)'); gr.addColorStop(0.5, 'rgba(190,215,255,0.55)'); gr.addColorStop(1, 'rgba(255,190,210,0.8)');
+  g.fillStyle = gr; g.fill();
+  g.fillStyle = 'rgba(255,255,255,1)'; g.beginPath(); g.ellipse(26, 40, 4, 6, -0.4, 0, Math.PI * 2); g.fill();
   return new THREE.CanvasTexture(c);
 }
 
@@ -109,7 +117,7 @@ export class DripFX {
         this.alive[i] = 1;
         this.pos[i * 3] = e.p.x; this.pos[i * 3 + 1] = e.p.y + lift; this.pos[i * 3 + 2] = e.p.z;
         this.vel[i] = 0;
-        this.hang[i] = 0.25 + Math.random() * 0.5;
+        this.hang[i] = 0.6 + Math.random() * 0.9; // a drop swells on the edge for a while before it lets go
         this.size[i] = 0;
       }
     }

@@ -518,7 +518,7 @@ export class WashGame implements PointerClaim {
     // water drips off the wet robot until it is wiped dry
     const dripping = this.active === 'robot' && (this.step === 'rinse' || this.step === 'polish');
     const m = this.mask;
-    this.drips.update(dt, dripping ? 70 : 0, (du, dv) => { const st = m.stateAt(du, dv); return (st & 5) === 5 && !(st & 2); });
+    this.drips.update(dt, dripping ? 40 : 0, (du, dv) => { const st = m.stateAt(du, dv); return (st & 5) === 5 && !(st & 2); });
     if (t - this.reachT > 1.2 && this.ui.reach.classList.contains('show')) { this.ui.reach.classList.remove('show'); this.ui.lift.dataset.want = ''; } // ping-pong: the current target changes every pass
 
     // paint what the pointer covered this frame

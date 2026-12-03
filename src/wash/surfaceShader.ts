@@ -99,25 +99,39 @@ export function applyWashShader(material: THREE.MeshStandardMaterial, u: WashUni
         diffuseColor.rgb = mix(diffuseColor.rgb, foamCol, foamA);
         // wet surfaces read darker
         diffuseColor.rgb *= 1.0 - 0.12 * wM.g * (1.0 - foamA);
-        // running water on wet paint: thin rivulets and drops sliding down the sides, beads sitting on top;
-        // the cloth dries the paint (mask g) and the water stops there
+        // running water on wet paint, slow and glossy: plump drops crawl down the sides leaving a shining trail,
+        // thin rivulets, beads on top that twinkle; the cloth dries the paint (mask g) and the water stops there
         {
           vec3 p = vWashPos; float t = uTime;
-          float side = 1.0 - abs(normalize(vWashN).y);
-          float riv = wNoise(vec3(p.x * 26.0 + p.z * 9.0, (p.y + t * 0.5) * 1.6, p.z * 26.0 - p.x * 7.0));
-          float rivLine = smoothstep(0.74, 0.8, riv) * smoothstep(0.35, 0.7, wNoise(p * 3.0 + vec3(0.0, t * 0.2, 0.0)));
-          float cs = wCell(vec3(p.x * 20.0, (p.y + t * 0.3) * 14.0, p.z * 20.0));
-          float slide = 1.0 - smoothstep(0.07, 0.13, cs);
-          float cb = wCell(p * 28.0);
-          float bead = 1.0 - smoothstep(0.05, 0.11, cb);
-          // a drop reads as water by its bright rim and a glint, not by darkening
-          float rim = max(smoothstep(0.05, 0.1, cs) * (1.0 - smoothstep(0.1, 0.135, cs)), smoothstep(0.035, 0.08, cb) * (1.0 - smoothstep(0.08, 0.115, cb)));
-          float onSide = max(rivLine, slide) * smoothstep(0.15, 0.6, side);
-          float onTop = bead * 0.8 * (1.0 - smoothstep(0.3, 0.7, side));
+          float side = smoothstep(0.15, 0.6, 1.0 - abs(normalize(vWashN).y));
+          // columns in world xz; each may hold one drop sliding down a 0.9 m track
+          const float K = 6.0, P = 0.7;
+          vec2 cell = floor(p.xz * K), lc = fract(p.xz * K) - 0.5;
+          vec3 hh = wHash3(vec3(cell, 7.0));
+          float has = step(0.2, hh.z);
+          vec2 off = (hh.xy - 0.5) * 0.5;
+          float dh = length(lc - off) / K;                       // horizontal distance to the drop's track (m)
+          float sp = 0.035 + 0.05 * hh.x;                         // slow crawl
+          float sv = fract(p.y / P + hh.y + t * sp / P) - 0.5;    // 0 = the drop, > 0 = above it
+          float dv = sv * P;
+          float rw = 0.03 + 0.02 * hh.y, rh = rw * 1.35;
+          float e = length(vec2(dh / rw, (dv + rh * 0.25 * step(0.0, -dv)) / rh));   // a bit fuller at the bottom
+          float drop = (1.0 - smoothstep(0.75, 1.0, e)) * has;
+          float trail = (1.0 - smoothstep(rw * 0.3, rw * 0.6, dh)) * step(0.0, dv) * (1.0 - smoothstep(0.0, 0.45, dv)) * has;
+          // the glint: a bright spot high on the drop, a soft rim around it
+          float hi = 1.0 - smoothstep(0.0, 0.32, length(vec2(dh / rw + 0.35, (dv - rh * 0.35) / rh)));
+          float rim = smoothstep(0.55, 0.85, e) * (1.0 - smoothstep(0.85, 1.0, e)) * has;
+          float riv = wNoise(vec3(p.x * 22.0 + p.z * 8.0, (p.y + t * 0.18) * 1.2, p.z * 22.0 - p.x * 6.0));
+          float rivLine = smoothstep(0.75, 0.81, riv) * smoothstep(0.45, 0.75, wNoise(p * 2.5 + vec3(0.0, t * 0.08, 0.0)));
+          float cb = wCell(p * 22.0);
+          float bead = (1.0 - smoothstep(0.05, 0.1, cb)) * step(0.35, wHash(floor(p * 22.0)));
+          float twinkle = pow(max(0.0, sin(t * (1.5 + 2.0 * wHash(floor(p * 22.0) + 3.0)) + wHash(floor(p * 22.0)) * 6.3)), 12.0);
           float wet = smoothstep(0.15, 0.6, wM.g) * (1.0 - foamA) * uWater;
+          float onSide = max(max(drop, trail * 0.85), rivLine * 0.7) * side;
+          float onTop = bead * (1.0 - side);
           wWater = clamp(max(onSide, onTop), 0.0, 1.0) * wet;
-          wGlint = (rim * (onSide > 0.0 || onTop > 0.0 ? 1.0 : 0.0) * 0.8 + rivLine * smoothstep(0.15, 0.6, side) * 0.5) * wet;
-          diffuseColor.rgb *= 1.0 - 0.06 * wWater;
+          wGlint = (hi * drop * 2.2 + rim * 0.8 + trail * 0.45 + rivLine * 0.4) * side * wet + bead * (0.25 + 1.6 * twinkle) * (1.0 - side) * wet;
+          diffuseColor.rgb *= 1.0 - 0.1 * wWater;
         }`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
         roughnessFactor = mix(roughnessFactor, 0.95, wDirt * 0.8);
@@ -136,7 +150,7 @@ export function applyWashShader(material: THREE.MeshStandardMaterial, u: WashUni
         float todo = uHintMode == 0 ? step(wM.r, 0.8) : uHintMode == 1 ? step(0.05, wM.r) : step(wM.b, 0.75);
         totalEmissiveRadiance += vec3(1.0, 0.15, 0.25) * uHint * todo * reach * (0.18 + 0.12 * sin(uTime * 6.0));
         // water catches a little light
-        totalEmissiveRadiance += vec3(0.05, 0.055, 0.07) * wWater + vec3(0.32, 0.34, 0.4) * wGlint;
+        totalEmissiveRadiance += vec3(0.04, 0.04, 0.05) * wWater + vec3(0.42, 0.38, 0.44) * wGlint;
         // final light sweep across the polished body
         float band = 1.0 - smoothstep(0.0, 0.12, abs(vWashPos.x + vWashPos.y * 0.6 - uSweep));
         totalEmissiveRadiance += vec3(1.4) * band * uSweepOn * wM.b;
@@ -144,7 +158,7 @@ export function applyWashShader(material: THREE.MeshStandardMaterial, u: WashUni
         float buff = 1.0 - smoothstep(0.05, 0.35, distance(vWashPos, uBuffPos));
         totalEmissiveRadiance += vec3(1.0, 0.97, 0.92) * buff * wM.b * uBuffOn * 0.22;`);
   };
-  material.customProgramCacheKey = () => 'wash-v10';
+  material.customProgramCacheKey = () => 'wash-v12';
   material.needsUpdate = true;
 }
 
