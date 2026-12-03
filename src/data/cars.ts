@@ -1,4 +1,5 @@
 // Every car is data: adding a car = a new entry + its GLB files, no code changes.
+import type { WheelDef } from '../wash/WheelFX';
 import type { L } from '../i18n';
 
 /**
@@ -46,6 +47,8 @@ export interface CarDef {
   lines: { start?: L; rinse?: L; polish?: L; finish?: L };
   /** touch reactions of the robot */
   zones?: Zone[];
+  /** wheel discs for the drive-in (fake spinning wheels); metres in the normalised car */
+  wheels?: WheelDef;
   /** what she says when one spot is overdone (−1 ♥), taken in turn */
   tooMuch?: L[];
 }
@@ -74,6 +77,7 @@ export const CARS: CarDef[] = [
     comic: 'assets/comics/comic2.webp',
     rotY: -Math.PI / 2,
     length: 2.7,
+    wheels: { x: 0.497, y: 0.245, r: 0.17, z: [0.70, -0.82] },
     orbit: { yaw: 0.6, pitch: 0.16, dist: 4.2 },
     demo: true,
     lines: {

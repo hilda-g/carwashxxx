@@ -1,0 +1,110 @@
+import * as THREE from 'three';
+
+/** wheels of a car in the normalised model: metres, relative to the car's rest position (floor = 0) */
+export interface WheelDef {
+  /** half-track: the outer face of the tyre, ±x */
+  x: number;
+  /** axle height = wheel radius on the floor */
+  y: number;
+  /** radius of the disc: the rim only, the black tyre around it stays real (so nothing pokes out of the arches) */
+  r: number;
+  /** axle positions along the car */
+  z: number[];
+}
+
+/**
+ * Fake spinning wheels for the short drive-in: a disc with a dark tyre ring and motion-blurred
+ * spokes sits on the outer face of each wheel and spins with the car's speed. It fades in with
+ * speed and is gone when the car stands still, so up close the real wheel is what you see.
+ */
+export class WheelFX {
+  private group = new THREE.Group();
+  private discs: THREE.Mesh[] = [];
+  private mat: THREE.MeshStandardMaterial;
+  private def: WheelDef | null = null;
+  private angle = 0;
+  private lastZ: number | null = null;
+  private speed = 0;
+
+  constructor(scene: THREE.Scene) {
+    this.mat = new THREE.MeshStandardMaterial({
+      map: makeTexture(), transparent: true, depthWrite: false, metalness: 0.55, roughness: 0.45,
+      opacity: 0,
+    });
+    this.group.visible = false;
+    scene.add(this.group);
+  }
+
+  setup(def: WheelDef | undefined) {
+    for (const d of this.discs) { this.group.remove(d); d.geometry.dispose(); }
+    this.discs = [];
+    this.def = def ?? null;
+    this.lastZ = null;
+    if (!def) return;
+    const geo = new THREE.CircleGeometry(def.r, 48);
+    for (const z of def.z) for (const side of [1, -1]) {
+      const m = new THREE.Mesh(geo, this.mat);
+      m.position.set(side * (def.x + 0.004), def.y, z);
+      m.rotation.y = side * Math.PI / 2;  // faces outwards
+      m.userData.side = side;
+      m.renderOrder = 3;
+      this.group.add(m);
+      this.discs.push(m);
+    }
+  }
+
+  /** @param offset where the car is now relative to its rest position */
+  update(dt: number, offset: THREE.Vector3) {
+    if (!this.def || dt <= 0) { this.group.visible = false; return; }
+    const z = offset.z;
+    const v = this.lastZ === null ? 0 : (z - this.lastZ) / dt;
+    this.lastZ = z;
+    this.speed += (v - this.speed) * Math.min(1, dt * 12);
+    this.group.position.copy(offset);
+    // rolling without slip: ω = v / r; the disc on the left side spins the other way in its own frame
+    this.angle += (this.speed / this.def.y) * dt;
+    for (const d of this.discs) d.rotation.z = this.angle * d.userData.side;
+    const a = Math.min(1, Math.abs(this.speed) / 0.6);
+    this.mat.opacity = a * 0.95;
+    this.group.visible = a > 0.01;
+  }
+
+  hide() { this.group.visible = false; this.lastZ = null; this.speed = 0; }
+}
+
+/** rim with spokes smeared along the rotation (a blurred wheel, readable as spinning) */
+function makeTexture() {
+  const S = 256, c = document.createElement('canvas'); c.width = c.height = S;
+  const g = c.getContext('2d')!, C = S / 2;
+  // rim base
+  const rim = g.createRadialGradient(C, C, 0, C, C, C * 0.98);
+  rim.addColorStop(0, '#9a9ca2'); rim.addColorStop(0.75, '#5d6066'); rim.addColorStop(0.92, '#c9ccd2'); rim.addColorStop(1, '#3a3b3f');
+  g.fillStyle = rim; g.beginPath(); g.arc(C, C, C * 0.98, 0, Math.PI * 2); g.fill();
+  // 5 spokes, each smeared over an arc (several faint copies) = motion blur
+  const N = 5, SMEAR = 9, spread = 0.42;
+  for (let i = 0; i < N; i++) for (let s = 0; s < SMEAR; s++) {
+    const a = (i / N) * Math.PI * 2 + (s / (SMEAR - 1) - 0.5) * spread;
+    const w = 1 - Math.abs(s / (SMEAR - 1) - 0.5) * 1.6;
+    g.save(); g.translate(C, C); g.rotate(a);
+    g.fillStyle = `rgba(230,232,238,${0.16 * w})`;
+    g.beginPath(); g.moveTo(-C * 0.07, C * 0.2); g.lineTo(C * 0.07, C * 0.2); g.lineTo(C * 0.045, C * 0.92); g.lineTo(-C * 0.045, C * 0.92); g.fill();
+    g.fillStyle = `rgba(20,20,24,${0.12 * w})`;   // dark gap between spokes, smeared too
+    g.rotate(Math.PI / N);
+    g.beginPath(); g.moveTo(-C * 0.05, C * 0.24); g.lineTo(C * 0.05, C * 0.24); g.lineTo(C * 0.09, C * 0.9); g.lineTo(-C * 0.09, C * 0.9); g.fill();
+    g.restore();
+  }
+  // hub cap
+  const hub = g.createRadialGradient(C - 4, C - 4, 0, C, C, C * 0.22);
+  hub.addColorStop(0, '#f2f3f6'); hub.addColorStop(1, '#6b6e74');
+  g.fillStyle = hub; g.beginPath(); g.arc(C, C, C * 0.22, 0, Math.PI * 2); g.fill();
+  // soft outer edge: fades into the real tyre instead of a hard sticker rim
+  g.globalCompositeOperation = 'destination-in';
+  const edge = g.createRadialGradient(C, C, C * 0.8, C, C, C);
+  edge.addColorStop(0, 'rgba(0,0,0,1)'); edge.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = edge; g.fillRect(0, 0, S, S);
+  g.globalCompositeOperation = 'source-over';
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  return t;
+}

@@ -16,6 +16,7 @@ import { SteamFX } from './SteamFX';
 import { HeroLights } from './HeroLights';
 import { Reactions } from './Reactions';
 import { HeartFX } from './HeartFX';
+import { WheelFX } from './WheelFX';
 import { audio } from '../audio/Audio';
 import { t as tx, tr, type Key, type L } from '../i18n';
 import { Lift, LIFT_EYE } from '../scene/Lift';
@@ -114,6 +115,8 @@ export class WashGame implements PointerClaim {
   private washStart = 0;
   private lift: Lift;
   private drips: DripFX;
+  private wheels: WheelFX;
+  private tmpOff = new THREE.Vector3();
   private steam: SteamFX;
   private hero: HeroLights;
   private reactions = new Reactions();
@@ -144,6 +147,7 @@ export class WashGame implements PointerClaim {
     this.sponge = new SpongeFX(stage.scene);
     this.lift = new Lift(stage.scene);
     this.drips = new DripFX(stage.scene);
+    this.wheels = new WheelFX(stage.scene);
     this.steam = new SteamFX(stage.scene);
     this.hero = new HeroLights(stage.scene);
     this.heartFx = new HeartFX(stage.scene);
@@ -185,6 +189,7 @@ export class WashGame implements PointerClaim {
     this.car?.mask.dispose();
     this.robot?.mask.dispose();
     this.def = def;
+    this.wheels.setup(def.wheels);
     const make = (model: LoadedModel, cabin: boolean): Subject => {
       const mesh = model.mesh;
       mesh.geometry.computeBoundsTree();
@@ -314,7 +319,7 @@ export class WashGame implements PointerClaim {
     if (s === 'trans') audio.transformStart();
     if (s === 'final') audio.shine();
     if (s === 'arrive') audio.door();
-    if (s !== 'arrive') audio.engine(0);
+    if (s !== 'arrive') { audio.engine(0); this.wheels.hide(); }
     this.uniforms.uHint.value = 0;
     this.uniforms.uHintMode.value = s === 'rinse' ? 1 : s === 'polish' ? 2 : 0;
     this.stage.bay.brushesOn = s === 'foam';
@@ -692,6 +697,7 @@ export class WashGame implements PointerClaim {
       car.position.copy(this.carRest);
       car.position.z += z0 * (1 - n) * (1 - n);
       car.position.y += Math.sin(n * 26) * 0.003 * (1 - n);   // a light suspension wobble that settles
+      this.wheels.update(dt, this.tmpOff.copy(car.position).sub(this.carRest));
       audio.engine(k < START ? k / START : k < stopT ? 1 - n * 0.6 : Math.max(0, 0.4 - (k - stopT) * 0.8));
       // camera: faces the entrance while she rolls in, then, after a beat, swings round to the washing angle
       const yawIn = 2.35, yawOut = this.def?.orbit.yaw ?? 0.6;
@@ -702,6 +708,7 @@ export class WashGame implements PointerClaim {
         car.position.copy(this.carRest);
         this.orbit.target.copy(this.car.target);
         this.stage.bay.setFrontDoor(0);
+        this.wheels.hide();
         this.setStep('foam');
       }
       return;
