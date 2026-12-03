@@ -14,6 +14,8 @@ import { SpongeFX } from './SpongeFX';
 import { DripFX } from './DripFX';
 import { SteamFX } from './SteamFX';
 import { HeroLights } from './HeroLights';
+import { Reactions } from './Reactions';
+import { HeartFX } from './HeartFX';
 import { audio } from '../audio/Audio';
 import { t as tx, tr, type Key, type L } from '../i18n';
 import { Lift, LIFT_EYE } from '../scene/Lift';
@@ -52,6 +54,8 @@ export interface WashUI {
   lift: HTMLElement;
   /** "can't reach" hint */
   reach: HTMLElement;
+  /** short notes (secret found) */
+  toast: HTMLElement;
 }
 
 /**
@@ -106,12 +110,17 @@ export class WashGame implements PointerClaim {
   /** a comic to show right after the transformation (behind the flash); null = none */
   transformComic: (def: CarDef) => Promise<void> | null = () => null;
   /** the wash is complete; return true if a screen was shown instead of the done panel */
-  finished: (def: CarDef, result: { seconds: number }) => boolean = () => false;
+  finished: (def: CarDef, result: { seconds: number; hearts: number; secrets: number; secretsTotal: number }) => boolean = () => false;
   private washStart = 0;
   private lift: Lift;
   private drips: DripFX;
   private steam: SteamFX;
   private hero: HeroLights;
+  private reactions = new Reactions();
+  private heartFx: HeartFX;
+  private sayUntil = 0;
+  private toastUntil = 0;
+  private zoneMarks?: THREE.Group;
   private blob: THREE.Mesh;
   private blobRef = { c: new THREE.Vector3(), rest: new THREE.Vector3() };
   private reachT = -9;
@@ -137,6 +146,7 @@ export class WashGame implements PointerClaim {
     this.drips = new DripFX(stage.scene);
     this.steam = new SteamFX(stage.scene);
     this.hero = new HeroLights(stage.scene);
+    this.heartFx = new HeartFX(stage.scene);
     this.drips.onSplash = () => audio.plink();
     this.lift.onArrive = () => { this.orbit.shake(0.012); audio.clunk(); };
     // soft contact shadow under the subject (the bay has no real shadow maps)
@@ -221,7 +231,10 @@ export class WashGame implements PointerClaim {
     bake(this.car, robotModel);
     this.restart(true);
     // drip points on the robot at rest (restart put her back to full size at her spot)
-    if (this.robot) this.drips.setSubject(this.robot.model.mesh, this.robot.model.height);
+    if (this.robot) {
+      this.drips.setSubject(this.robot.model.mesh, this.robot.model.height);
+      this.reactions.setup(def.zones, this.robot.model.height, new THREE.Vector3(0, 0, 0), this.robot.head ?? null);
+    } else this.reactions.setup(undefined, 1, new THREE.Vector3(), null);
   }
 
   /** camera positions the player can reach, for the visibility bake */
@@ -280,6 +293,7 @@ export class WashGame implements PointerClaim {
     if (this.car) this.setBlob(this.car.model);
     this.drips.clear();
     this.steam.clear();
+    this.reactions.reset();
     audio.stopLoops();
     this.ui.done.classList.remove('show');
     this.washStart = performance.now();
@@ -307,11 +321,49 @@ export class WashGame implements PointerClaim {
     this.orbit.auto = s === 'final' ? 0.6 : 0;
     this.tool = STEPS[s].tool; // the step's tool is in hand right away
     let handled = false;
-    if (s === 'done' && this.def) handled = this.finished(this.def, { seconds: (performance.now() - this.washStart) / 1000 });
+    if (s === 'done' && this.def) handled = this.finished(this.def, { seconds: (performance.now() - this.washStart) / 1000, hearts: this.reactions.hearts, secrets: this.reactions.secretsFound.size, secretsTotal: this.reactions.secretsTotal });
     this.ui.done.classList.toggle('show', s === 'done' && !handled);
     this.setProgress(s === 'final' || s === 'done' || s === 'trans' ? 1 : 0);
     this.updateTools();
     this.updateLiftUI();
+  }
+
+  /** she reacts to where the working tool rests on her */
+  private touchReactions(dt: number, t: number) {
+    this.heartFx.update(dt);
+    if (this.sayUntil && t > this.sayUntil) { this.sayUntil = 0; this.say(); }
+    if (this.toastUntil && t > this.toastUntil) { this.toastUntil = 0; this.ui.toast.classList.remove('show'); }
+    const touching = this.active === 'robot' && this.painting && this.tool && this.lastHit && (this.step === 'rinse' || this.step === 'polish');
+    const out = this.reactions.update(dt, t, touching ? this.lastHit : null, touching ? this.tool : null);
+    if (!out || !this.robot || !this.def) return;
+    this.say(out.line);
+    this.sayUntil = t + 3;
+    audio.say(this.def.id, out.voice);
+    audio.react(out.hearts > 0, out.tool);
+    const H = this.robot.model.height, cam = this.stage.camera.position;
+    this.heartFx.burst(out.at, cam, out.hearts > 0, out.hearts > 0 ? 4 + out.hearts * 2 : 2, H / 3.6);
+    if (out.hearts > 0) {
+      const u = this.robot.uniforms;
+      u.uBlushPos.value.copy(out.at); u.uBlushR.value = H * 0.14; u.uBlushT.value = t;
+    } else this.orbit.shake(0.008);
+    if (out.secret) {
+      audio.secret();
+      this.ui.toast.textContent = tx('react.secret', { n: this.reactions.secretsFound.size, m: this.reactions.secretsTotal });
+      this.ui.toast.classList.add('show');
+      this.toastUntil = t + 2.5;
+    }
+  }
+
+  /** dev: show the touch zones as wire spheres */
+  showZones(on = true) {
+    if (this.zoneMarks) { this.stage.scene.remove(this.zoneMarks); this.zoneMarks = undefined; }
+    if (!on) return;
+    this.zoneMarks = new THREE.Group();
+    for (const z of this.reactions.debugZones()) {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(z.r, 16, 10), new THREE.MeshBasicMaterial({ color: z.secret ? 0x44ffcc : 0xff3a8a, wireframe: true, depthTest: false }));
+      m.position.copy(z.c); m.renderOrder = 30; this.zoneMarks.add(m);
+    }
+    this.stage.scene.add(this.zoneMarks);
   }
 
   /** language switched: rewrite the step text and the speech bubble in place */
@@ -448,6 +500,16 @@ export class WashGame implements PointerClaim {
   }
 
   down(e: PointerEvent) {
+    if (e.altKey && location.search.includes('dev') && this.active === 'robot' && this.robot) {
+      const hit = this.pick(e);
+      if (hit) {
+        const H = this.robot.model.height, p = hit.point;
+        const s = `[${(p.x / H).toFixed(2)}, ${(p.y / H).toFixed(2)}, ${(p.z / H).toFixed(2)}]`;
+        console.info('[zone] at:', s);
+        this.ui.toast.textContent = `at: ${s}`; this.ui.toast.classList.add('show'); this.toastUntil = this.time + 4;
+      }
+      return true;
+    }
     const want = STEPS[this.step].tool;
     if (!want) return false;
     if (this.tool !== want) { this.tool = want; this.updateTools(); }
@@ -588,6 +650,7 @@ export class WashGame implements PointerClaim {
     }
     const hoseInHand = this.tool === 'hose' && this.step === 'rinse';
     this.hose.update(dt, t, hoseInHand, this.aimPoint, hoseInHand && this.painting, this.aimNormal);
+    this.touchReactions(dt, t);
     // mist where the jet lands, and low over the floor around a wet robot
     const wetFloor = this.active === 'robot' && (this.step === 'rinse' || this.step === 'polish');
     this.steam.update(dt, hoseInHand && this.painting ? this.aimPoint : null,

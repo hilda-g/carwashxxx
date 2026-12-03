@@ -170,6 +170,15 @@ export class GameAudio {
   /** the finale sweep: a shimmering arpeggio */
   shine() { [1047, 1319, 1568, 2093].forEach((f, i) => this.tone(f, f, 0.5, 0.07, 'sine', i * 0.09)); }
   twinkle() { const f = 2500 + Math.random() * 2500; this.tone(f, f * 1.1, 0.12, 0.025); }
+  /** a reaction: a giggle (sponge), a gasp (cold hose), a purr (cloth), a huff (rude) */
+  react(good: boolean, tool: 'sponge' | 'hose' | 'cloth') {
+    if (!good) { this.tone(330, 220, 0.16, 0.12, 'triangle'); this.tone(260, 170, 0.22, 0.12, 'triangle', 0.14); return; }
+    if (tool === 'hose') { this.burst(0.18, 0.2, 'bandpass', 2500, 900, 2); this.tone(880, 520, 0.2, 0.08, 'sine', 0.05); return; }
+    if (tool === 'cloth') { this.tone(440, 560, 0.35, 0.07, 'sine'); this.tone(560, 470, 0.3, 0.06, 'sine', 0.3); return; }
+    for (let i = 0; i < 4; i++) this.tone(620 + i * 90, 820 + i * 90, 0.07, 0.07, 'triangle', i * 0.08);
+  }
+  /** a secret found */
+  secret() { [784, 988, 1175, 1568].forEach((f, i) => this.tone(f, f, 0.3, 0.07, 'triangle', i * 0.07)); }
   door() { this.burst(0.9, 0.18, 'lowpass', 400, 160, 0.7); }
 
   // ---------- files ----------

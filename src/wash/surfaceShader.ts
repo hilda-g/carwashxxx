@@ -22,6 +22,10 @@ export interface WashUniforms {
   uBuffOn: { value: number };
   /** running water on wet paint (0 off .. 1 full) */
   uWater: { value: number };
+  /** a blush where she was touched: centre, radius, time it started */
+  uBlushPos: { value: THREE.Vector3 };
+  uBlushR: { value: number };
+  uBlushT: { value: number };
 }
 
 const NOISE = /* glsl */ `
@@ -70,7 +74,7 @@ export function applyWashShader(material: THREE.MeshStandardMaterial, u: WashUni
 
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>
-        uniform sampler2D uMask, uReach; uniform float uCarH, uTime, uHint, uSweep, uSweepOn, uBuffOn, uWater; uniform int uHintMode; uniform vec3 uBuffPos;
+        uniform sampler2D uMask, uReach; uniform float uCarH, uTime, uHint, uSweep, uSweepOn, uBuffOn, uWater, uBlushR, uBlushT; uniform vec3 uBlushPos; uniform int uHintMode; uniform vec3 uBuffPos;
         varying vec2 vWashUv; varying vec3 vWashPos; varying vec3 vWashN;
         ${NOISE}
         vec4 wM; float wDirt; float wBubbles; float wFoamA; float wWater; float wGlint;`)
@@ -163,6 +167,12 @@ export function applyWashShader(material: THREE.MeshStandardMaterial, u: WashUni
         float reach = step(0.03, rc.r) * step(0.5, rc.g); // same rule as PaintMask (PAINTABLE + exterior)
         float todo = uHintMode == 0 ? step(wM.r, 0.8) : uHintMode == 1 ? step(0.05, wM.r) : step(wM.b, 0.75);
         totalEmissiveRadiance += vec3(1.0, 0.15, 0.25) * uHint * todo * reach * (0.18 + 0.12 * sin(uTime * 6.0));
+        // blush: a pink glow spreading from where she was touched, fading in a couple of seconds
+        {
+          float bt = uTime - uBlushT;
+          float bf = (1.0 - smoothstep(0.0, 1.0, distance(vWashPos, uBlushPos) / uBlushR)) * smoothstep(0.0, 0.25, bt) * exp(-max(bt, 0.0) * 1.1);
+          totalEmissiveRadiance += vec3(1.0, 0.22, 0.42) * 0.45 * bf;
+        }
         // water catches a little light
         totalEmissiveRadiance += vec3(0.04, 0.04, 0.05) * wWater + vec3(0.42, 0.38, 0.44) * wGlint;
         // final light sweep across the polished body
@@ -172,7 +182,7 @@ export function applyWashShader(material: THREE.MeshStandardMaterial, u: WashUni
         float buff = 1.0 - smoothstep(0.05, 0.35, distance(vWashPos, uBuffPos));
         totalEmissiveRadiance += vec3(1.0, 0.97, 0.92) * buff * wM.b * uBuffOn * 0.22;`);
   };
-  material.customProgramCacheKey = () => 'wash-v13';
+  material.customProgramCacheKey = () => 'wash-v14';
   material.needsUpdate = true;
 }
 
@@ -181,5 +191,6 @@ export function makeWashUniforms(): WashUniforms {
     uMask: { value: null }, uReach: { value: null }, uFoamH: { value: 0.03 }, uCarH: { value: 1 },
     uTime: { value: 0 }, uHint: { value: 0 }, uHintMode: { value: 0 }, uSweep: { value: -9 }, uSweepOn: { value: 0 },
     uBuffPos: { value: new THREE.Vector3() }, uBuffOn: { value: 0 }, uWater: { value: 1 },
+    uBlushPos: { value: new THREE.Vector3() }, uBlushR: { value: 0.3 }, uBlushT: { value: -99 },
   };
 }

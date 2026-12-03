@@ -171,3 +171,7 @@ h1 b{color:var(--red);font-weight:400}
 .sfoot{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
 .sreset{background:none;border:1px solid #5a2a2e;color:#d88;border-radius:10px;padding:8px 12px;font:13px Rubik,sans-serif;cursor:pointer}
 .sreset.sure{background:#5a1218;color:#fff}
+
+/* short notes over the scene (secret found, dev picker) */
+#toast{position:absolute;left:50%;top:70px;transform:translate(-50%,-8px);padding:8px 18px;border-radius:14px;background:linear-gradient(90deg,#ff2d6a,#ff7aa8);color:#fff;font:600 16px Rubik,sans-serif;box-shadow:0 6px 20px #ff2d6a66;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;z-index:6}
+#toast.show{opacity:1;transform:translate(-50%,0)}

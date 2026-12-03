@@ -30,7 +30,7 @@ const tool = (t: string) => document.querySelector<HTMLButtonElement>(`.tool[dat
 const game = new WashGame(stage, orbit, canvas, {
   msg, fill: $('fill'), pct: $('pct'), say: $('say'), flash: $('flash'), done: $('done'),
   tools: { sponge: tool('sponge'), hose: tool('hose'), cloth: tool('cloth') },
-  lift: $('lift'), reach: $('reach'),
+  lift: $('lift'), reach: $('reach'), toast: $('toast'),
 });
 bindOrbitInput(canvas, orbit, game);
 // cheat: triple-click (or triple-tap) the step header to finish the current step
@@ -100,7 +100,8 @@ game.finished = (def, r) => {
     art: def.art!,
     name: tr(def.name).toUpperCase(),
     line: tr(def.lines.finish) || t('pack.happy', { name: tr(def.name) }),
-    chips: [{ label: t('pack.clean'), value: '100%' }, { label: t('pack.time'), value: fmtTime(r.seconds) }, { label: t('pack.like'), value: '+1 ♥' }],
+    chips: [{ label: t('pack.clean'), value: '100%' }, { label: t('pack.time'), value: fmtTime(r.seconds) }, { label: t('pack.like'), value: `+${r.hearts} ♥` },
+      ...(r.secretsTotal ? [{ label: t('pack.secrets'), value: `${r.secrets}/${r.secretsTotal}` }] : [])],
     next: t(isLast() ? 'btn.continue' : 'btn.pick'),
   }, () => game.restart(), () => game.onNext()), 900);
   return true;
