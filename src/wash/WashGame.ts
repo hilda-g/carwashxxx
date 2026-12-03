@@ -12,6 +12,8 @@ import { HoseFX } from './HoseFX';
 import { ClothFX } from './ClothFX';
 import { SpongeFX } from './SpongeFX';
 import { DripFX } from './DripFX';
+import { SteamFX } from './SteamFX';
+import { HeroLights } from './HeroLights';
 import { audio } from '../audio/Audio';
 import { t as tx, tr, type Key, type L } from '../i18n';
 import { Lift, LIFT_EYE } from '../scene/Lift';
@@ -108,6 +110,8 @@ export class WashGame implements PointerClaim {
   private washStart = 0;
   private lift: Lift;
   private drips: DripFX;
+  private steam: SteamFX;
+  private hero: HeroLights;
   private blob: THREE.Mesh;
   private blobRef = { c: new THREE.Vector3(), rest: new THREE.Vector3() };
   private reachT = -9;
@@ -131,6 +135,8 @@ export class WashGame implements PointerClaim {
     this.sponge = new SpongeFX(stage.scene);
     this.lift = new Lift(stage.scene);
     this.drips = new DripFX(stage.scene);
+    this.steam = new SteamFX(stage.scene);
+    this.hero = new HeroLights(stage.scene);
     this.drips.onSplash = () => audio.plink();
     this.lift.onArrive = () => { this.orbit.shake(0.012); audio.clunk(); };
     // soft contact shadow under the subject (the bay has no real shadow maps)
@@ -184,7 +190,16 @@ export class WashGame implements PointerClaim {
       uniforms.uReach.value = mask.reachTexture;
       uniforms.uCarH.value = model.height;
       uniforms.uFoamH.value = Math.min(model.height * 0.035, 0.04);
-      applyWashShader(mesh.material as THREE.MeshStandardMaterial, uniforms);
+      // paint with a lacquer layer on top (clearcoat), driven by the wash state in the shader
+      const std = mesh.material as THREE.MeshStandardMaterial;
+      const phys = new THREE.MeshPhysicalMaterial();
+      THREE.MeshStandardMaterial.prototype.copy.call(phys, std);
+      (phys as unknown as { defines: Record<string, string> }).defines = { STANDARD: '', PHYSICAL: '' }; // Standard.copy overwrote them
+      phys.clearcoat = 1;
+      phys.clearcoatRoughness = 0.12;
+      mesh.material = phys;
+      std.dispose();
+      applyWashShader(phys, uniforms);
       return { model, mask, uniforms, target: new THREE.Vector3(0, model.height * 0.47, 0) };
     };
     // bake each subject alone in the scene, from its own orbit target
@@ -264,6 +279,7 @@ export class WashGame implements PointerClaim {
     this.lift.park();
     if (this.car) this.setBlob(this.car.model);
     this.drips.clear();
+    this.steam.clear();
     audio.stopLoops();
     this.ui.done.classList.remove('show');
     this.washStart = performance.now();
@@ -355,6 +371,13 @@ export class WashGame implements PointerClaim {
   /** after the camera has moved this frame: the lift follows the player, the shadow follows the subject */
   lateUpdate() {
     if (this.orbit.mode === 'human') { const c = this.stage.camera.position; this.lift.place(c.x, c.z); }
+    // framing lights follow the camera; background blur when standing next to the giant
+    const sub = this.subject, cam = this.stage.camera.position;
+    if (sub) {
+      const robot = this.active === 'robot' && this.robot ? this.robot : null;
+      this.hero.update(1 / 60, cam, sub.target, sub.model.height, robot?.head ?? null, this.step === 'arrive' ? 0 : 1);
+    }
+    this.stage.dofFocus = this.orbit.mode === 'human' && sub ? Math.max(1, Math.hypot(cam.x - sub.target.x, cam.z - sub.target.z) - 0.4) : 0;
     const m = this.blob.userData.model as LoadedModel | undefined;
     if (m) {
       const s = m.root.scale.x / (this.blob.userData.scale0 ?? m.root.scale.x);
@@ -523,7 +546,12 @@ export class WashGame implements PointerClaim {
     if (!this.subject || !this.model) return; // nothing loaded yet
     this.placeSay();
     u.uMask.value = this.mask.texture;
-    if (this.active === 'robot') { this.lift.update(dt, t); this.orbit.eyeY = this.lift.eye; }
+    if (this.active === 'robot') {
+      this.lift.update(dt, t);
+      // up on the platform it sways a little
+      const lv = this.lift.level;
+      this.orbit.eyeY = this.lift.eye + (lv > 0 && !this.lift.moving ? Math.sin(t * 0.9) * 0.006 * lv + Math.sin(t * 2.3 + 1) * 0.002 * lv : 0);
+    }
     // water drips off the wet robot until it is wiped dry
     const dripping = this.active === 'robot' && (this.step === 'rinse' || this.step === 'polish');
     const m = this.mask;
@@ -560,6 +588,10 @@ export class WashGame implements PointerClaim {
     }
     const hoseInHand = this.tool === 'hose' && this.step === 'rinse';
     this.hose.update(dt, t, hoseInHand, this.aimPoint, hoseInHand && this.painting, this.aimNormal);
+    // mist where the jet lands, and low over the floor around a wet robot
+    const wetFloor = this.active === 'robot' && (this.step === 'rinse' || this.step === 'polish');
+    this.steam.update(dt, hoseInHand && this.painting ? this.aimPoint : null,
+      wetFloor && this.robot ? { c: this.robot.target, r: this.robot.model.height * 0.45 } : null);
     // tool sounds follow the hand
     const speed = Math.min(1.5, movedNow / Math.max(dt, 1e-3) / 1.2);
     audio.hose(hoseInHand && this.painting ? 1 : 0, !!this.lastHit);
@@ -617,6 +649,9 @@ export class WashGame implements PointerClaim {
       const k = t - this.stepT;
       const car = this.car!.model.root;
       if (this.active === 'car') {
+        this.orbit.yaw += dt * 0.45;
+        this.orbit.dist += (3.3 - this.orbit.dist) * Math.min(1, dt * 1.5);
+        this.orbit.pitch += (0.06 - this.orbit.pitch) * Math.min(1, dt * 1.5);
         const s = k * k * 0.02;
         car.position.copy(this.carRest);
         car.position.x += (Math.random() - 0.5) * s;
@@ -644,6 +679,11 @@ export class WashGame implements PointerClaim {
         const e = 1 + 2.70158 * Math.pow(r - 1, 3) + 1.70158 * Math.pow(r - 1, 2); // ease-out-back
         this.setRobotScale(0.25 + 0.75 * e);
         if (r > 0.55 && !this.landed) { this.landed = true; this.orbit.shake(0.05); audio.land(); }
+        // the camera starts low and close, looking up, and pulls back as she unfolds
+        const c = 1 - Math.pow(1 - Math.min(1, (k - 1.3) / 1.6), 3);
+        this.orbit.radius = 2.3 + 1.0 * c;
+        this.orbit.look = 0.78 - 0.4 * c;
+        this.orbit.yaw = 0.25 - 0.7 * (1 - c);
       }
       this.ui.flash.style.opacity = String(k < 1.0 ? Math.max(0, (k - 0.5) * 0.5) : k < 1.3 ? 0.25 + (k - 1.0) * 2.5 : Math.max(0, 1 - (k - 1.3) * 1.4));
       if (k > 2.9) {

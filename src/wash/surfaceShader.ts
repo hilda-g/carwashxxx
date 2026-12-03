@@ -96,6 +96,13 @@ export function applyWashShader(material: THREE.MeshStandardMaterial, u: WashUni
         float edgeN = wNoise(vWashPos * 14.0);
         float foamA = smoothstep(0.05 + 0.25 * edgeN, 0.3 + 0.25 * edgeN, wM.r);
         wFoamA = foamA;
+        // soap-film rainbow on the bubble walls, stronger at grazing angles
+        {
+          float facing = abs(dot(normalize(cameraPosition - vWashPos), normalize(vWashN)));
+          float film = wBubbles * 0.9 + (1.0 - facing) * 1.4 + wNoise(vWashPos * 9.0) * 0.6;
+          vec3 rainbow = 0.5 + 0.5 * cos(6.2832 * (film + vec3(0.0, 0.33, 0.67)));
+          foamCol = mix(foamCol, foamCol * (0.72 + 0.56 * rainbow), 0.4 * wBubbles);
+        }
         diffuseColor.rgb = mix(diffuseColor.rgb, foamCol, foamA);
         // wet surfaces read darker
         diffuseColor.rgb *= 1.0 - 0.12 * wM.g * (1.0 - foamA);
@@ -143,6 +150,13 @@ export function applyWashShader(material: THREE.MeshStandardMaterial, u: WashUni
       .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
         metalnessFactor = mix(metalnessFactor, 0.0, wFoamA);
         metalnessFactor *= 1.0 - wDirt * 0.6;`)
+      .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
+        #ifdef USE_CLEARCOAT
+          // the lacquer layer: dull under dirt and foam, a mirror when wet or freshly polished
+          float wGloss = max(wM.g, wM.b);
+          material.clearcoat *= (0.2 + 0.8 * wGloss) * (1.0 - wFoamA) * (1.0 - wDirt);
+          material.clearcoatRoughness = mix(material.clearcoatRoughness, 0.0525 + geometryRoughness, wGloss);
+        #endif`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         // pulse on reachable spots that still need the current tool
         vec2 rc = texture2D(uReach, vWashUv).rg;
@@ -158,7 +172,7 @@ export function applyWashShader(material: THREE.MeshStandardMaterial, u: WashUni
         float buff = 1.0 - smoothstep(0.05, 0.35, distance(vWashPos, uBuffPos));
         totalEmissiveRadiance += vec3(1.0, 0.97, 0.92) * buff * wM.b * uBuffOn * 0.22;`);
   };
-  material.customProgramCacheKey = () => 'wash-v12';
+  material.customProgramCacheKey = () => 'wash-v13';
   material.needsUpdate = true;
 }
 

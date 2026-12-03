@@ -6,6 +6,7 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { VignetteShader } from 'three/examples/jsm/shaders/VignetteShader.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+import { BokehPass } from 'three/examples/jsm/postprocessing/BokehPass.js';
 
 /** colour grade in linear HDR before tone mapping: a touch of contrast and saturation, cool shadows, warm highlights */
 const GradeShader = {
@@ -38,6 +39,10 @@ export class Stage {
   readonly bay: WashBay;
   private composer: EffectComposer;
   private bloom: UnrealBloomPass;
+  private bokeh: BokehPass;
+  private quality: 'high' | 'medium' | 'low' = 'high';
+  /** depth of field: distance in focus (0 = off); on high quality only */
+  dofFocus = 0;
   private pr: number;
 
   constructor(canvas: HTMLCanvasElement, readonly settings: GraphicsSettings = { bloom: true, pixelRatioCap: 1.75 }) {
@@ -92,6 +97,10 @@ export class Stage {
     this.composer = new EffectComposer(this.renderer, rtMain);
     this.composer.addPass(new RenderPass(this.scene, this.camera));
 
+    // soft background blur when standing next to the giant (focus set every frame by the game)
+    this.bokeh = new BokehPass(this.scene, this.camera, { focus: 3, aperture: 0.0012, maxblur: 0.005 });
+    this.bokeh.enabled = false;
+    this.composer.addPass(this.bokeh);
     // threshold 1.6: only the HDR neon (colours > 1, toneMapped:false) blooms, not the car paint
     this.bloom = new UnrealBloomPass(new THREE.Vector2(1280, 720), 0.35, 0.3, 1.6);
     this.composer.addPass(this.bloom);
@@ -108,6 +117,7 @@ export class Stage {
     // pixel ratio cap, glow, mirror resolution, MSAA samples, shadow map size (0 = off)
     const P = { high: [1.75, true, 0.35, 4, 2048], medium: [1.25, true, 0.25, 2, 1024], low: [1, false, 0.15, 0, 0] } as const;
     const [cap, bloom, mirror, samples, shadow] = P[q];
+    this.quality = q;
     this.settings.pixelRatioCap = cap;
     this.settings.bloom = bloom;
     this.bay.mirrorScale = mirror;
@@ -153,6 +163,8 @@ export class Stage {
   render(dt: number) {
     this.bay.update(dt);
     this.bloom.enabled = this.settings.bloom;
+    this.bokeh.enabled = this.dofFocus > 0 && this.quality === 'high';
+    if (this.bokeh.enabled) (this.bokeh.uniforms as Record<string, THREE.IUniform>).focus.value = this.dofFocus;
     this.renderer.info.reset();
     this.composer.render(dt);
   }
