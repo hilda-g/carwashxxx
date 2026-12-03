@@ -20,6 +20,8 @@ export interface WashUniforms {
   /** soft glow on fresh polish around the cloth */
   uBuffPos: { value: THREE.Vector3 };
   uBuffOn: { value: number };
+  /** running water on wet paint (0 off .. 1 full) */
+  uWater: { value: number };
 }
 
 const NOISE = /* glsl */ `
@@ -54,10 +56,11 @@ export function applyWashShader(material: THREE.MeshStandardMaterial, u: WashUni
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>
         uniform sampler2D uMask; uniform float uFoamH;
-        varying vec2 vWashUv; varying vec3 vWashPos;
+        varying vec2 vWashUv; varying vec3 vWashPos; varying vec3 vWashN;
         ${NOISE}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         vWashUv = uv;
+        vWashN = normalize(mat3(modelMatrix) * objectNormal);
         vec3 vWashSeed = (modelMatrix * vec4(position, 1.0)).xyz;
         float wFoam = texture2D(uMask, uv).r;
         // foam stands proud of the surface, lumpy
@@ -67,10 +70,10 @@ export function applyWashShader(material: THREE.MeshStandardMaterial, u: WashUni
 
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>
-        uniform sampler2D uMask, uReach; uniform float uCarH, uTime, uHint, uSweep, uSweepOn, uBuffOn; uniform int uHintMode; uniform vec3 uBuffPos;
-        varying vec2 vWashUv; varying vec3 vWashPos;
+        uniform sampler2D uMask, uReach; uniform float uCarH, uTime, uHint, uSweep, uSweepOn, uBuffOn, uWater; uniform int uHintMode; uniform vec3 uBuffPos;
+        varying vec2 vWashUv; varying vec3 vWashPos; varying vec3 vWashN;
         ${NOISE}
-        vec4 wM; float wDirt; float wBubbles; float wFoamA;`)
+        vec4 wM; float wDirt; float wBubbles; float wFoamA; float wWater; float wGlint;`)
       .replace('#include <map_fragment>', `#include <map_fragment>
         wM = texture2D(uMask, vWashUv);
         vec2 rc0 = texture2D(uReach, vWashUv).rg;
@@ -95,11 +98,32 @@ export function applyWashShader(material: THREE.MeshStandardMaterial, u: WashUni
         wFoamA = foamA;
         diffuseColor.rgb = mix(diffuseColor.rgb, foamCol, foamA);
         // wet surfaces read darker
-        diffuseColor.rgb *= 1.0 - 0.12 * wM.g * (1.0 - foamA);`)
+        diffuseColor.rgb *= 1.0 - 0.12 * wM.g * (1.0 - foamA);
+        // running water on wet paint: thin rivulets and drops sliding down the sides, beads sitting on top;
+        // the cloth dries the paint (mask g) and the water stops there
+        {
+          vec3 p = vWashPos; float t = uTime;
+          float side = 1.0 - abs(normalize(vWashN).y);
+          float riv = wNoise(vec3(p.x * 26.0 + p.z * 9.0, (p.y + t * 0.5) * 1.6, p.z * 26.0 - p.x * 7.0));
+          float rivLine = smoothstep(0.74, 0.8, riv) * smoothstep(0.35, 0.7, wNoise(p * 3.0 + vec3(0.0, t * 0.2, 0.0)));
+          float cs = wCell(vec3(p.x * 20.0, (p.y + t * 0.3) * 14.0, p.z * 20.0));
+          float slide = 1.0 - smoothstep(0.07, 0.13, cs);
+          float cb = wCell(p * 28.0);
+          float bead = 1.0 - smoothstep(0.05, 0.11, cb);
+          // a drop reads as water by its bright rim and a glint, not by darkening
+          float rim = max(smoothstep(0.05, 0.1, cs) * (1.0 - smoothstep(0.1, 0.135, cs)), smoothstep(0.035, 0.08, cb) * (1.0 - smoothstep(0.08, 0.115, cb)));
+          float onSide = max(rivLine, slide) * smoothstep(0.15, 0.6, side);
+          float onTop = bead * 0.8 * (1.0 - smoothstep(0.3, 0.7, side));
+          float wet = smoothstep(0.15, 0.6, wM.g) * (1.0 - foamA) * uWater;
+          wWater = clamp(max(onSide, onTop), 0.0, 1.0) * wet;
+          wGlint = (rim * (onSide > 0.0 || onTop > 0.0 ? 1.0 : 0.0) * 0.8 + rivLine * smoothstep(0.15, 0.6, side) * 0.5) * wet;
+          diffuseColor.rgb *= 1.0 - 0.06 * wWater;
+        }`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
         roughnessFactor = mix(roughnessFactor, 0.95, wDirt * 0.8);
         float drops = smoothstep(0.62, 0.7, wNoise(vWashPos * 40.0));
         roughnessFactor = mix(roughnessFactor, mix(0.08, 0.02, drops), wM.g * 0.85);
+        roughnessFactor = mix(roughnessFactor, 0.015, wWater);
         roughnessFactor = mix(roughnessFactor, min(roughnessFactor, 0.16), wM.b);
         roughnessFactor = mix(roughnessFactor, mix(0.55, 0.25, wBubbles), wFoamA); // wet bubble tops glint`)
       .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
@@ -111,6 +135,8 @@ export function applyWashShader(material: THREE.MeshStandardMaterial, u: WashUni
         float reach = step(0.03, rc.r) * step(0.5, rc.g); // same rule as PaintMask (PAINTABLE + exterior)
         float todo = uHintMode == 0 ? step(wM.r, 0.8) : uHintMode == 1 ? step(0.05, wM.r) : step(wM.b, 0.75);
         totalEmissiveRadiance += vec3(1.0, 0.15, 0.25) * uHint * todo * reach * (0.18 + 0.12 * sin(uTime * 6.0));
+        // water catches a little light
+        totalEmissiveRadiance += vec3(0.05, 0.055, 0.07) * wWater + vec3(0.32, 0.34, 0.4) * wGlint;
         // final light sweep across the polished body
         float band = 1.0 - smoothstep(0.0, 0.12, abs(vWashPos.x + vWashPos.y * 0.6 - uSweep));
         totalEmissiveRadiance += vec3(1.4) * band * uSweepOn * wM.b;
@@ -118,7 +144,7 @@ export function applyWashShader(material: THREE.MeshStandardMaterial, u: WashUni
         float buff = 1.0 - smoothstep(0.05, 0.35, distance(vWashPos, uBuffPos));
         totalEmissiveRadiance += vec3(1.0, 0.97, 0.92) * buff * wM.b * uBuffOn * 0.22;`);
   };
-  material.customProgramCacheKey = () => 'wash-v8';
+  material.customProgramCacheKey = () => 'wash-v10';
   material.needsUpdate = true;
 }
 
@@ -126,6 +152,6 @@ export function makeWashUniforms(): WashUniforms {
   return {
     uMask: { value: null }, uReach: { value: null }, uFoamH: { value: 0.03 }, uCarH: { value: 1 },
     uTime: { value: 0 }, uHint: { value: 0 }, uHintMode: { value: 0 }, uSweep: { value: -9 }, uSweepOn: { value: 0 },
-    uBuffPos: { value: new THREE.Vector3() }, uBuffOn: { value: 0 },
+    uBuffPos: { value: new THREE.Vector3() }, uBuffOn: { value: 0 }, uWater: { value: 1 },
   };
 }

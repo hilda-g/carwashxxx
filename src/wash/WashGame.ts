@@ -11,6 +11,7 @@ import { markExterior } from './exterior';
 import { HoseFX } from './HoseFX';
 import { ClothFX } from './ClothFX';
 import { SpongeFX } from './SpongeFX';
+import { DripFX } from './DripFX';
 import { t as tx, tr, type Key, type L } from '../i18n';
 import { Lift, LIFT_EYE } from '../scene/Lift';
 
@@ -105,6 +106,7 @@ export class WashGame implements PointerClaim {
   finished: (def: CarDef, result: { seconds: number }) => boolean = () => false;
   private washStart = 0;
   private lift: Lift;
+  private drips: DripFX;
   private blob: THREE.Mesh;
   private blobRef = { c: new THREE.Vector3(), rest: new THREE.Vector3() };
   private reachT = -9;
@@ -127,6 +129,7 @@ export class WashGame implements PointerClaim {
     this.cloth = new ClothFX(stage.scene);
     this.sponge = new SpongeFX(stage.scene);
     this.lift = new Lift(stage.scene);
+    this.drips = new DripFX(stage.scene);
     this.lift.onArrive = () => this.orbit.shake(0.012);
     // soft contact shadow under the subject (the bay has no real shadow maps)
     const sc = document.createElement('canvas'); sc.width = sc.height = 128;
@@ -200,6 +203,8 @@ export class WashGame implements PointerClaim {
     }
     bake(this.car, robotModel);
     this.restart(true);
+    // drip points on the robot at rest (restart put her back to full size at her spot)
+    if (this.robot) this.drips.setSubject(this.robot.model.mesh, this.robot.model.height);
   }
 
   /** camera positions the player can reach, for the visibility bake */
@@ -256,6 +261,7 @@ export class WashGame implements PointerClaim {
     this.orbit.mode = 'orbit';
     this.lift.park();
     if (this.car) this.setBlob(this.car.model);
+    this.drips.clear();
     this.ui.done.classList.remove('show');
     this.washStart = performance.now();
     this.stage.bay.setFrontDoor(0);
@@ -509,6 +515,10 @@ export class WashGame implements PointerClaim {
     this.placeSay();
     u.uMask.value = this.mask.texture;
     if (this.active === 'robot') { this.lift.update(dt, t); this.orbit.eyeY = this.lift.eye; }
+    // water drips off the wet robot until it is wiped dry
+    const dripping = this.active === 'robot' && (this.step === 'rinse' || this.step === 'polish');
+    const m = this.mask;
+    this.drips.update(dt, dripping ? 70 : 0, (du, dv) => { const st = m.stateAt(du, dv); return (st & 5) === 5 && !(st & 2); });
     if (t - this.reachT > 1.2 && this.ui.reach.classList.contains('show')) { this.ui.reach.classList.remove('show'); this.ui.lift.dataset.want = ''; } // ping-pong: the current target changes every pass
 
     // paint what the pointer covered this frame

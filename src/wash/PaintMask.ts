@@ -321,6 +321,16 @@ export class PaintMask {
     return { foam: f / w, rinse: r / w, polish: p / w };
   }
 
+  /**
+   * State at a UV from the last readStats(): bit flags 1 = rinsed (no foam), 2 = polished (dry, shiny),
+   * 4 = paintable exterior. Cheap: reads the 128² buffer already on the CPU.
+   */
+  stateAt(u: number, v: number) {
+    const x = Math.min(STATS - 1, Math.max(0, Math.floor(u * STATS))), y = Math.min(STATS - 1, Math.max(0, Math.floor(v * STATS)));
+    const i = (y * STATS + x) * 4, d = this.statsBuf;
+    return (d[i + 1] > 127 ? 1 : 0) | (d[i + 2] > 127 ? 2 : 0) | (d[i + 3] > 127 ? 4 : 0);
+  }
+
   dispose() {
     for (const t of [this.pos, this.nrm, this.reach, this.a, this.b, this.stats]) t.dispose();
     this.opMat.dispose();
