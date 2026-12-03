@@ -95,7 +95,8 @@ export interface PointerClaim {
 
 /**
  * Mouse, touch (one finger = orbit, two = pinch-zoom + orbit) and wheel input.
- * A single pointer that `claim.down` accepts paints instead; a second finger always cancels painting.
+ * A single left-button / one-finger pointer that `claim.down` accepts paints instead (with a tool in hand it
+ * accepts every press, like the 2D prototype); the right button or a second finger always turns the camera.
  */
 export function bindOrbitInput(el: HTMLElement, orbit: OrbitCamera, claim?: PointerClaim) {
   const touches = new Map<number, [number, number]>();

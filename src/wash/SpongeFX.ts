@@ -107,6 +107,15 @@ export class SpongeFX {
     }
   }
 
+  /** out of reach: the tool is shown see-through */
+  ghost(on: boolean) {
+    this.group.traverse((o) => {
+      const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
+      if (!m || (o as THREE.Sprite).isSprite) return;
+      m.transparent = on; m.opacity = on ? 0.4 : 1; m.depthWrite = !on;
+    });
+  }
+
   update(dt: number, time: number, visible: boolean, target: THREE.Vector3 | null, normal: THREE.Vector3 | null, scrubbing: boolean, moved: number) {
     // bubbles drift up, wobble, pop at the end
     for (const b of this.bubbles) {

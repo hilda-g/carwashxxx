@@ -109,6 +109,7 @@ export class WashGame implements PointerClaim {
   private blobRef = { c: new THREE.Vector3(), rest: new THREE.Vector3() };
   private reachT = -9;
   private landed = false;
+  private outOfReach = false;
   private msgKey: Key = 'step.foam';
   private line: L | undefined;
 
@@ -143,7 +144,7 @@ export class WashGame implements PointerClaim {
     }
 
     for (const [k, b] of Object.entries(ui.tools) as [Tool, HTMLButtonElement][]) {
-      b.addEventListener('click', () => { if (!b.disabled) { this.tool = this.tool === k ? null : k; this.updateTools(); } });
+      b.addEventListener('click', () => { if (!b.disabled) { this.tool = k; this.updateTools(); } });
     }
     addEventListener('keydown', (e) => {
       const k = ({ '1': 'sponge', '2': 'hose', '3': 'cloth' } as Record<string, Tool>)[e.key];
@@ -273,7 +274,7 @@ export class WashGame implements PointerClaim {
     this.uniforms.uHintMode.value = s === 'rinse' ? 1 : s === 'polish' ? 2 : 0;
     this.stage.bay.brushesOn = s === 'foam';
     this.orbit.auto = s === 'final' ? 0.6 : 0;
-    if (STEPS[s].tool !== this.tool) this.tool = null;
+    this.tool = STEPS[s].tool; // the step's tool is in hand right away
     let handled = false;
     if (s === 'done' && this.def) handled = this.finished(this.def, { seconds: (performance.now() - this.washStart) / 1000 });
     this.ui.done.classList.toggle('show', s === 'done' && !handled);
@@ -410,23 +411,23 @@ export class WashGame implements PointerClaim {
 
   down(e: PointerEvent) {
     const want = STEPS[this.step].tool;
-    if (!want || this.auto) return false;
-    const hit = this.pick(e);
-    if (!hit) return false;
+    if (!want) return false;
     if (this.tool !== want) { this.tool = want; this.updateTools(); }
     this.painting = true;
+    this.say();
+    const hit = this.pick(e);
+    this.placeCursor(hit, e);
+    if (!hit) { this.lastHit = null; return true; }
     const r = this.reachOf(hit.point);
     this.reachHint(r);
     this.lastHit = r ? null : hit.point.clone();
     if (!r) this.pending.push(hit.point.clone());
-    this.say();
-    this.placeCursor(hit);
     return true;
   }
 
   move(e: PointerEvent) {
     const hit = this.pick(e);
-    this.placeCursor(hit);
+    this.placeCursor(hit, e);
     if (!this.painting || !hit) { this.lastHit = null; return; }
     const p = hit.point;
     const r = this.reachOf(p);
@@ -443,14 +444,49 @@ export class WashGame implements PointerClaim {
 
   up() { this.painting = false; this.lastHit = null; }
 
-  hover(e: PointerEvent) { this.placeCursor(this.tool ? this.pick(e) : null); }
+  hover(e: PointerEvent) { if (this.tool) this.placeCursor(this.pick(e), e); }
 
-  private placeCursor(hit: THREE.Intersection | null) {
+  /**
+   * Where the tool is. On the body: the hit. Off the body: the hose hits the floor / walls; sponge and
+   * cloth hang in the air under the pointer. Out of reach: the tool is see-through and the jet falls short.
+   */
+  private placeCursor(hit: THREE.Intersection | null, e?: PointerEvent) {
     const t = this.tool;
-    if (hit && this.reachOf(hit.point)) { this.reachHint(this.reachOf(hit.point)); hit = null; }
+    const cam = this.stage.camera.position;
+    this.outOfReach = false;
     if (hit?.face) {
-      this.aimPoint = hit.point.clone();
       this.aimNormal.copy(hit.face.normal).transformDirection(this.model!.mesh.matrixWorld);
+      const r = this.reachOf(hit.point);
+      if (r) {
+        this.reachHint(r);
+        this.outOfReach = true;
+        if (t === 'hose') {
+          // the water arcs down and lands short of the spot
+          this.aimPoint = hit.point.clone().lerp(cam, 0.4);
+          this.aimPoint.y = Math.max(0.02, Math.min(this.aimPoint.y, hit.point.y) - 0.9);
+          this.aimNormal.set(0, 1, 0);
+        } else this.aimPoint = hit.point.clone();
+      } else this.aimPoint = hit.point.clone();
+    } else if (e) {
+      const r = this.canvas.getBoundingClientRect();
+      this.ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+      this.ray.setFromCamera(this.ndc, this.stage.camera);
+      const dir = this.ray.ray.direction;
+      if (t === 'hose') {
+        // the bay: floor, ceiling, side walls (the jet ends on the first one), else far down the tunnel
+        let d = 12;
+        const H = 6.3, X = this.orbit.maxX + 0.4;
+        if (dir.y < -1e-3) d = Math.min(d, -cam.y / dir.y);
+        if (dir.y > 1e-3) d = Math.min(d, (H - cam.y) / dir.y);
+        if (Math.abs(dir.x) > 1e-3) d = Math.min(d, ((dir.x > 0 ? X : -X) - cam.x) / dir.x);
+        this.aimPoint = cam.clone().addScaledVector(dir, d);
+        this.aimNormal.copy(dir).negate();
+        if (Math.abs(this.aimPoint.y) < 0.01) this.aimNormal.set(0, 1, 0);
+      } else {
+        const d = Math.max(0.8, cam.distanceTo(this.subject?.target ?? this.orbit.target) * 0.75);
+        this.aimPoint = cam.clone().addScaledVector(dir, d);
+        this.aimNormal.copy(dir).negate();
+      }
     } else if (!this.painting) this.aimPoint = null;
     // every tool now shows itself (sponge, lance + jet, cloth); the ring stays as a fallback only
     if (!hit || !t || !hit.face || t === 'hose' || t === 'cloth' || t === 'sponge') { this.cursor.visible = false; return; }
@@ -477,7 +513,7 @@ export class WashGame implements PointerClaim {
 
     // paint what the pointer covered this frame
     const want = STEPS[this.step].tool;
-    if (this.painting && this.tool && this.tool === want && !this.auto) {
+    if (this.painting && this.tool && this.tool === want) {
       if (!this.pending.length && this.lastHit) this.pending.push(this.lastHit.clone()); // holding still still sprays
       if (this.pending.length) {
         const viewDir = this.stage.camera.getWorldDirection(new THREE.Vector3());
@@ -489,9 +525,11 @@ export class WashGame implements PointerClaim {
     const movedNow = this.moved;
     this.pending.length = 0;
     this.moved = 0;
-    const spongeInHand = this.tool === 'sponge' && this.step === 'foam' && !this.auto;
+    const spongeInHand = this.tool === 'sponge' && this.step === 'foam';
+    this.sponge.ghost(this.outOfReach);
+    this.cloth.ghost(this.outOfReach);
     this.sponge.update(dt, t, spongeInHand && !!this.aimPoint, this.aimPoint, this.aimNormal, spongeInHand && this.painting && !!this.lastHit, movedNow);
-    const clothInHand = this.tool === 'cloth' && this.step === 'polish' && !this.auto;
+    const clothInHand = this.tool === 'cloth' && this.step === 'polish';
     const rubbing = clothInHand && this.painting && !!this.lastHit;
     this.cloth.update(dt, t, this.model.mesh, clothInHand && !!this.aimPoint, this.aimPoint, this.aimNormal, rubbing, movedNow);
     u.uBuffOn.value += ((rubbing ? 1 : 0) - u.uBuffOn.value) * Math.min(1, dt * 8);
@@ -502,7 +540,7 @@ export class WashGame implements PointerClaim {
       while (this.sparkleT > 1) { this.sparkleT -= 1; const q = this.randomVisiblePoint(); if (q) this.cloth.sparkle(q, 0.08 + Math.random() * 0.12); }
     }
     const hoseInHand = this.tool === 'hose' && this.step === 'rinse';
-    this.hose.update(dt, t, hoseInHand, this.aimPoint, hoseInHand && this.painting && !!this.lastHit && !this.auto, this.aimNormal);
+    this.hose.update(dt, t, hoseInHand, this.aimPoint, hoseInHand && this.painting, this.aimNormal);
 
     // automatic finish of a step once the player has done most of it
     if (this.auto) {
