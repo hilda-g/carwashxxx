@@ -615,7 +615,7 @@ export class WashGame implements PointerClaim {
         // she grows out of the foam with a springy overshoot, and the floor shakes when she's up
         const r = Math.min(1, (k - 1.3) / 1.3);
         const e = 1 + 2.70158 * Math.pow(r - 1, 3) + 1.70158 * Math.pow(r - 1, 2); // ease-out-back
-        this.robot.model.root.scale.setScalar(this.robotScale * (0.25 + 0.75 * e));
+        this.setRobotScale(0.25 + 0.75 * e);
         if (r > 0.55 && !this.landed) { this.landed = true; this.orbit.shake(0.05); }
       }
       this.ui.flash.style.opacity = String(k < 1.0 ? Math.max(0, (k - 0.5) * 0.5) : k < 1.3 ? 0.25 + (k - 1.0) * 2.5 : Math.max(0, 1 - (k - 1.3) * 1.4));
@@ -627,10 +627,9 @@ export class WashGame implements PointerClaim {
       }
     }
 
-    // robot idles: a slow breath
+    // robot idles: a slow breath — the chest rises, the feet stay on the floor
     if (this.robot && this.active === 'robot' && this.step !== 'trans') {
-      const rr = this.robot.model.root;
-      rr.position.y = this.robotRestY + Math.sin(t * 1.6) * this.robot.model.height * 0.004;
+      this.setRobotScale(1, 1 + Math.sin(t * 1.6) * 0.004);
     }
 
     if (this.step === 'final') {
@@ -661,6 +660,17 @@ export class WashGame implements PointerClaim {
 
   private robotScale = 1;
   private robotRestY = 0;
+
+  /**
+   * Scale the robot about her feet (the lowest point stays on the floor), so growing out of the foam and
+   * breathing never lift her into the air. `k` = share of her full size, `ky` = extra vertical stretch.
+   */
+  private setRobotScale(k: number, ky = 1) {
+    const rr = this.robot!.model.root, s = this.robotScale * k;
+    rr.scale.set(s, s * ky, s);
+    // root.y = -(lowest local y) × scale; at rest that is robotRestY; sink 4 mm so the soles touch the mirror
+    rr.position.y = this.robotRestY * k * ky - 0.004;
+  }
   /** where loadModel stood each model on the floor; the paint masks are baked for exactly this pose */
   private carRest = new THREE.Vector3();
   private robotRest = new THREE.Vector3();

@@ -51,7 +51,6 @@ panel.onReset = () => { for (const k of Object.keys(seen)) delete seen[k]; showC
 $('garageBtn').addEventListener('click', () => garage.show(currentIndex));
 $('settingsBtn').addEventListener('click', () => panel.show());
 onLang(() => { game.relocalize(); if (garage.open) garage.render(currentIndex); });
-const nextCar = () => { showCar((currentIndex + 1) % playable.length).catch(console.error); };
 
 /** after the last car: comic 3 plays, the page shakes, a white flash, then the group art */
 async function finale() {
@@ -79,7 +78,8 @@ function restartRun() {
 $('restartAll').addEventListener('click', restartRun);
 $('restartRun').addEventListener('click', restartRun);
 
-game.onNext = () => (isLast() ? finale() : nextCar());
+// after a wash: the garage (pick the next car), or the finale after the last one
+game.onNext = () => (isLast() ? finale() : garage.show(currentIndex + 1));
 game.transformComic = (def) => {
   if (!def.comic || seen['t_' + def.id]) return null;
   markSeen('t_' + def.id);
@@ -88,7 +88,7 @@ game.transformComic = (def) => {
 game.finished = (def, r) => {
   // the plain done panel (cars without 2D art yet) gets the same "next" wording
   recordWash(def.id, r.seconds);
-  $('done').querySelector('[data-act=next]')!.textContent = t(isLast() ? 'btn.continue' : 'btn.next');
+  $('done').querySelector('[data-act=next]')!.textContent = t(isLast() ? 'btn.continue' : 'btn.pick');
   if (!def.art) return false;
   // a short beat on the 3D scene, then the hero card
   setTimeout(() => pack.show({
@@ -96,16 +96,16 @@ game.finished = (def, r) => {
     name: tr(def.name).toUpperCase(),
     line: tr(def.lines.finish) || t('pack.happy', { name: tr(def.name) }),
     chips: [{ label: t('pack.clean'), value: '100%' }, { label: t('pack.time'), value: fmtTime(r.seconds) }, { label: t('pack.like'), value: '+1 ♥' }],
-    next: t(isLast() ? 'btn.continue' : 'btn.next'),
+    next: t(isLast() ? 'btn.continue' : 'btn.pick'),
   }, () => game.restart(), () => game.onNext()), 900);
   return true;
 };
 
-// title -> intro comic and straight into the first wash (first time) / the garage (returning player)
+// start -> intro comic (every time; double-tap skips) -> the first car; the garage comes after a wash
 $('start').addEventListener('click', async () => {
   $('title').classList.remove('show');
-  if (!seen.intro) { markSeen('intro'); await comic.play('assets/comics/comic1.webp'); }
-  else garage.show(currentIndex);
+  markSeen('intro');
+  await comic.play('assets/comics/comic1.webp');
 });
 
 const resize = () => stage.resize(stageEl.clientWidth, stageEl.clientHeight);
