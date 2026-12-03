@@ -112,6 +112,9 @@ $('start').addEventListener('click', async () => {
   $('title').classList.remove('show');
   markSeen('intro');
   await comic.play('assets/comics/comic1.webp');
+  // the car loaded behind the title and the comic and has already driven in: drive in again, now in view
+  // (if it is still loading, it drives in by itself once it arrives)
+  if (game.loaded) game.restart(true);
 });
 
 const resize = () => stage.resize(stageEl.clientWidth, stageEl.clientHeight);

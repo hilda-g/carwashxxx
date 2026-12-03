@@ -80,6 +80,8 @@ export class WashGame implements PointerClaim {
   private car: Subject | null = null;
   private robot: Subject | null = null;
   private active: 'car' | 'robot' = 'car';
+  /** a car is attached (its drive-in can be replayed) */
+  get loaded() { return !!this.car; }
   private get subject() { return this.active === 'robot' && this.robot ? this.robot : this.car; }
   private get model() { return this.subject?.model ?? null; }
   private get mask() { return this.subject!.mask; }
