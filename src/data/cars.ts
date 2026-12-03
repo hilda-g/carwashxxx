@@ -151,11 +151,11 @@ export const CARS: CarDef[] = [
       { id: 'face', at: 'head', r: 0.08, rude: ['hose'], lines: {
         hose: [{ ru: 'Вода в лицо? Ты смелый. Или глупый.', en: "Water in my face? You're brave. Or foolish." }],
         cloth: [{ ru: 'Мм… у тебя лёгкая рука.', en: 'Mm… you have a light hand.' }, { ru: 'Не останавливайся, ученик.', en: "Don't stop, apprentice." }] } },
-      { id: 'rear', at: [0, 0.55, -0.15], r: 0.13, lines: {
+      { id: 'rear', at: [0.24, 0.63, 0.05], r: 0.14, lines: {
         any: [{ ru: 'Нравится вид, да? Я знаю.', en: 'Like the view, huh? I know.' }, { ru: 'Тщательнее. Самурай не спешит.', en: 'More thoroughly. A samurai never hurries.' }, { ru: 'Довольно. Ты уже весь красный.', en: "Enough. You've gone all red." }] } },
-      { id: 'blossoms', at: [0, 0.35, 0.05], r: 0.13, lines: {
+      { id: 'blossoms', at: [0.12, 0.4, 0.11], r: 0.12, lines: {
         any: [{ ru: 'Сакура на моих бёдрах цветёт от твоих прикосновений.', en: 'The blossoms on my thighs bloom at your touch.' }, { ru: 'Ещё… пусть лепестки опадут.', en: 'More… let the petals fall.' }] } },
-      { id: 'heels', at: [0, 0.03, 0], r: 0.1, secret: true, lines: {
+      { id: 'heels', at: [0.05, 0.03, 0.1], r: 0.1, secret: true, lines: {
         any: [{ ru: 'Мои каблуки?.. Как дерзко. Мне нравится.', en: 'My heels?.. How bold. I like it.' }, { ru: 'Никто не смел касаться их раньше.', en: 'No one has dared touch them before.' }] } },
     ],
     tooMuch: [{ ru: 'Остановись, пока я не достала катану.', en: 'Stop before I draw my katana.' }, { ru: 'Ты забываешься, смертный.', en: 'You forget yourself, mortal.' }, { ru: 'Терпение — добродетель. Твоё кончилось.', en: 'Patience is a virtue. Yours ran out.' }],
@@ -209,11 +209,11 @@ export const CARS: CarDef[] = [
       { id: 'face', at: 'head', r: 0.08, rude: ['hose'], lines: {
         hose: [{ ru: 'Ай! Не в лицо, это нечестный приём!', en: "Ow! Not the face, that's a cheap shot!" }],
         cloth: [{ ru: 'Хи-хи, щекотно!', en: 'Hee-hee, that tickles!' }, { ru: 'Так приятно после тренировки…', en: 'Feels so good after training…' }] } },
-      { id: 'thighs', at: [0, 0.35, 0.05], r: 0.14, lines: {
+      { id: 'thighs', at: [-0.12, 0.38, 0.03], r: 0.13, lines: {
         any: [{ ru: 'Мои бёдра — мой главный аргумент в бою.', en: 'My thighs are my best argument in a fight.' }, { ru: 'Ммм… разминка удалась.', en: 'Mmm… what a warm-up.' }, { ru: 'Осторожно, рефлексы сработают!', en: 'Careful, my reflexes will kick in!' }] } },
-      { id: 'chest', at: [0, 0.62, 0.1], r: 0.11, lines: {
+      { id: 'chest', at: [0.1, 0.62, -0.06], r: 0.1, lines: {
         any: [{ ru: 'Эй! Это моя броня… ну ладно, протри.', en: "Hey! That's my armour… oh fine, wipe it." }, { ru: 'Ты краснеешь сильнее меня.', en: "You're blushing harder than me." }] } },
-      { id: 'buns', at: [0, 0.95, 0], r: 0.08, secret: true, lines: {
+      { id: 'buns', at: [-0.08, 0.9, -0.24], r: 0.06, secret: true, lines: {
         any: [{ ru: 'Мои пучки?! Их никто не трогает… кроме тебя.', en: 'My buns?! Nobody touches them… except you.' }, { ru: 'Ладно, тебе можно.', en: "Fine, you're allowed." }] } },
     ],
     tooMuch: [{ ru: 'Эй! Ещё раз — и получишь подсечку.', en: 'Hey! Once more and you get a sweep.' }, { ru: 'Нарушение! Жёлтая карточка.', en: 'Foul! Yellow card.' }, { ru: 'Стоп-стоп, у меня чёрный пояс!', en: "Stop, stop, I'm a black belt!" }],
@@ -238,11 +238,11 @@ export const CARS: CarDef[] = [
       { id: 'face', at: 'head', r: 0.08, rude: ['hose'], lines: {
         hose: [{ ru: 'Ты замкнёшь мне схемы!', en: "You'll short my circuits!" }],
         cloth: [{ ru: 'Ммм… тёплые руки двадцатого века.', en: 'Mmm… warm twentieth-century hands.' }, { ru: 'Это нежнее, чем в будущем.', en: "That's gentler than in the future." }] } },
-      { id: 'wings', at: [0, 0.75, -0.1], r: 0.14, lines: {
+      { id: 'wings', at: [-0.2, 0.83, -0.26], r: 0.14, lines: {
         any: [{ ru: 'Мои крылья-двери… осторожно, они чувствительные.', en: "My gullwing doors… careful, they're sensitive." }, { ru: 'Ах… они сами раскрываются.', en: 'Ah… they open by themselves.' }, { ru: 'Хватит, а то я взлечу!', en: "Stop, or I'll take off!" }] } },
-      { id: 'rear', at: [0, 0.3, -0.2], r: 0.13, lines: {
+      { id: 'rear', at: [0.05, 0.33, -0.16], r: 0.12, lines: {
         any: [{ ru: 'Мои стоп-сигналы загорелись. Догадайся почему.', en: 'My brake lights are on. Guess why.' }, { ru: 'Продолжай… в будущем это запрещено.', en: 'Go on… this is forbidden in the future.' }] } },
-      { id: 'timecore', at: [0, 0.5, -0.18], r: 0.08, secret: true, lines: {
+      { id: 'timecore', at: [0.04, 0.56, 0.06], r: 0.07, secret: true, lines: {
         any: [{ ru: 'Ты нашёл мой временной контур… теперь у меня скачет время.', en: 'You found my time circuit… now my time is skipping.' }, { ru: 'Ещё секунда — и я в другом веке.', en: "One more second and I'm in another century." }] } },
     ],
     tooMuch: [{ ru: 'Стоп! Ты сейчас создашь временной парадокс.', en: "Stop! You're about to cause a time paradox." }, { ru: 'Эй, я не машина времени для твоих рук!', en: "Hey, I'm not a time machine for your hands!" }, { ru: 'Притормози, а то откатимся в каменный век.', en: "Slow down or we'll roll back to the Stone Age." }],
@@ -267,11 +267,11 @@ export const CARS: CarDef[] = [
       { id: 'face', at: 'head', r: 0.08, rude: ['hose'], lines: {
         hose: [{ ru: 'Отставить! Кто учил целиться в лицо командиру?!', en: "As you were! Who taught you to aim at your commander's face?!" }],
         cloth: [{ ru: 'Мм… вольно.', en: 'Mm… at ease.' }, { ru: 'Продолжать, рядовой. Не останавливаться.', en: "Carry on, private. Don't stop." }] } },
-      { id: 'pauldrons', at: [0, 0.68, 0], r: 0.14, lines: {
+      { id: 'pauldrons', at: [0.26, 0.55, 0.12], r: 0.12, lines: {
         any: [{ ru: 'Мои шины-погоны? Трогай с уважением.', en: 'My tyre pauldrons? Touch with respect.' }, { ru: 'Хм… а ты крепкий парень.', en: "Hm… you're a sturdy lad." }, { ru: 'Всё, рядовой, свободен!', en: "That's all, private, dismissed!" }] } },
-      { id: 'thighs', at: [0, 0.3, 0.1], r: 0.13, lines: {
+      { id: 'thighs', at: [0.03, 0.28, 0.1], r: 0.13, lines: {
         any: [{ ru: 'Эй, это не по уставу… но продолжай.', en: "Hey, that's against regulations… but carry on." }, { ru: 'Рядовой, ты покраснел. Приказ — не краснеть.', en: "Private, you're blushing. That's an order — stop." }] } },
-      { id: 'boots', at: [0, 0.04, 0.1], r: 0.1, secret: true, lines: {
+      { id: 'boots', at: [0.0, 0.04, 0.15], r: 0.1, secret: true, lines: {
         any: [{ ru: 'Мои ботинки?.. Солдат, ты меня удивил.', en: 'My boots?.. Soldier, you surprised me.' }, { ru: 'Сапоги блестят — и я тоже.', en: 'Boots shining — and so am I.' }] } },
     ],
     tooMuch: [{ ru: 'Отставить! Наряд вне очереди!', en: 'As you were! Extra duty!' }, { ru: 'Рядовой, вы превышаете полномочия!', en: "Private, you're exceeding your authority!" }, { ru: 'Смирно! Руки по швам!', en: 'Attention! Hands at your sides!' }],
@@ -296,9 +296,9 @@ export const CARS: CarDef[] = [
       { id: 'face', at: 'head', r: 0.08, rude: ['hose'], lines: {
         hose: [{ ru: 'ЭЙ! Сейчас кто-то полетит в стену!', en: "HEY! Someone's about to fly into the wall!" }],
         cloth: [{ ru: 'Хм… а ты не боишься.', en: "Hm… you're not scared." }, { ru: 'Мне нравятся смелые.', en: 'I like the brave ones.' }] } },
-      { id: 'tires', at: [0, 0.62, 0.12], r: 0.14, lines: {
+      { id: 'tires', at: [0, 0.67, 0.08], r: 0.13, lines: {
         any: [{ ru: 'Мои шины огромные, да? Все так говорят.', en: 'My tyres are huge, right? Everyone says so.' }, { ru: 'Ммм, потри протектор…', en: 'Mmm, rub the tread…' }, { ru: 'Всё, у меня закипает радиатор!', en: "That's it, my radiator's boiling!" }] } },
-      { id: 'flames', at: [0, 0.3, 0.08], r: 0.13, lines: {
+      { id: 'flames', at: [0, 0.43, 0.09], r: 0.12, lines: {
         any: [{ ru: 'Языки пламени горячие… осторожно, обожжёшься.', en: "The flames are hot… careful, you'll get burned." }, { ru: 'Ещё, малыш! Раздуй огонь!', en: 'More, little guy! Fan the fire!' }] } },
       { id: 'lights', at: [0, 0.98, 0], r: 0.08, secret: true, lines: {
         any: [{ ru: 'Мои прожекторы на макушке?! Ах ты хитрец.', en: 'The spotlights on my head?! You sly one.' }, { ru: 'Свечу только для тебя.', en: 'Shining just for you.' }] } },

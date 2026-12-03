@@ -15,6 +15,12 @@ const VOICE = {
   impala: 'bossy, impatient, bratty and playful; mid-pitch, fast',
   wendora: 'low, confident, lazy drawl; teasing, laughs easily',
   pagani: 'Italian diva: capricious, theatrical, savours the Italian words',
+  chevrolet: 'cool samurai beauty: low, calm, measured, a dangerous smile in the voice',
+  dodge: 'racer: fast, breathless, cocky, adrenaline',
+  toyota: 'cheerful sporty girl: bright, bubbly, polite, giggles',
+  dmc: 'retro-futurist: dreamy, slightly synthetic, playful about time',
+  hammer: 'army sergeant: commanding, clipped, a warm crack under the orders',
+  monster: 'huge wild hooligan: loud, raspy, laughs a lot, growls',
 };
 const WHEN = { start: 'car arrives, foam step', rinse: 'robot appears, hose step', polish: 'dripping wet, cloth step', finish: 'after the wash (hero card)' };
 const tx = (l) => (typeof l === 'string' ? { ru: l, en: l } : l);
