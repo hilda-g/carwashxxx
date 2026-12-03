@@ -14,38 +14,40 @@
     <h1>Робо<b>мойка</b></h1>
     <div class="step"><div id="msg">Загрузка…</div><div class="bar"><div id="fill"></div></div></div>
     <div id="pct">0%</div>
-    <button id="restartRun" title="Начать сначала: заставка и комиксы" aria-label="Начать сначала">↻</button>
+    <button id="garageBtn" class="hbtn" data-i18n-title="hdr.garage" data-i18n-aria="hdr.garage">▦</button>
+    <button id="settingsBtn" class="hbtn" data-i18n-title="hdr.settings" data-i18n-aria="hdr.settings">⚙</button>
+    <button id="restartRun" class="hbtn" data-i18n-title="hdr.restart" data-i18n-aria="hdr.restart">↻</button>
   </header>
   <div id="stage">
     <canvas id="gl"></canvas>
-    <div id="hint">Тяните по фону — повернуть · колесо/щипок — зум</div>
+    <div id="hint" data-i18n="hint.orbit"></div>
     <div id="stats"></div>
     <div id="say"></div>
-    <div id="lift" title="Подъёмник (↑/↓)">
-      <button data-dir="1" aria-label="Подъёмник вверх">▲</button>
+    <div id="lift" data-i18n-title="lift.title">
+      <button data-dir="1" data-i18n-aria="lift.up">▲</button>
       <div class="dots"><i class="dot"></i><i class="dot"></i><i class="dot"></i></div>
-      <button data-dir="-1" aria-label="Подъёмник вниз">▼</button>
-      <span>Подъёмник</span>
+      <button data-dir="-1" data-i18n-aria="lift.down">▼</button>
+      <span data-i18n="lift.label"></span>
     </div>
     <div id="reach"></div>
     <div id="flash"></div>
-    <div id="done"><h2>Сияет!</h2><p>Отмыта и отполирована до блеска.</p>
-      <div class="row"><button data-act="again">Помыть ещё раз</button><button data-act="next" class="ghost">Следующая машина</button></div></div>
+    <div id="done"><h2 data-i18n="done.title"></h2><p data-i18n="done.text"></p>
+      <div class="row"><button data-act="again" data-i18n="btn.again"></button><button data-act="next" class="ghost" data-i18n="btn.next"></button></div></div>
   </div>
   <nav id="tools">
-    <button class="tool" data-tool="sponge" disabled><b>1</b>Губка с пеной</button>
-    <button class="tool" data-tool="hose" disabled><b>2</b>Шланг</button>
-    <button class="tool" data-tool="cloth" disabled><b>3</b>Тряпочка</button>
+    <button class="tool" data-tool="sponge" disabled><b>1</b><span data-i18n="tool.sponge"></span></button>
+    <button class="tool" data-tool="hose" disabled><b>2</b><span data-i18n="tool.hose"></span></button>
+    <button class="tool" data-tool="cloth" disabled><b>3</b><span data-i18n="tool.cloth"></span></button>
   </nav>
 </div>
 <!-- title screen (from the 2D prototype) -->
 <div id="title" class="screen show">
-  <div class="tcard"><h1 class="neon">АвтоМойка<span>XXX+</span></h1><button class="big" id="start">Начать</button></div>
+  <div class="tcard"><h1 class="neon">АвтоМойка<span>XXX+</span></h1><button class="big" id="start" data-i18n="title.start"></button></div>
 </div>
 <!-- comic pages -->
 <div id="comic" class="screen">
-  <div class="cwrap"><canvas aria-label="Комикс"></canvas><button class="big cont">Продолжить</button></div>
-  <div class="skiphint">Дважды нажмите — показать всё</div>
+  <div class="cwrap"><canvas data-i18n-aria="comic.alt"></canvas><button class="big cont" data-i18n="btn.continue"></button></div>
+  <div class="skiphint" data-i18n="comic.skip"></div>
 </div>
 <!-- hero card after a wash (from the 3D experiment) -->
 <div id="pack" class="screen end">
@@ -54,16 +56,37 @@
   <div class="girlWrap anim"><img class="girl2d" alt=""><div class="gloss"></div></div>
   <div class="hearts"></div>
   <div class="info anim">
-    <span class="tag">Мойка завершена</span>
+    <span class="tag" data-i18n="pack.tag"></span>
     <h2 class="name"></h2>
-    <p class="sub2">СИЯЕТ!</p>
+    <p class="sub2" data-i18n="pack.shine"></p>
     <p class="line"></p>
     <div class="stats"></div>
-    <div class="cta"><button class="big" data-act="next">Следующая машина</button><button class="big ghost small" data-act="again">Помыть ещё раз</button></div>
+    <div class="cta"><button class="big" data-act="next" data-i18n="btn.next"></button><button class="big ghost small" data-act="again" data-i18n="btn.again"></button></div>
   </div>
 </div>
 <!-- finale art -->
-<div id="final" class="screen"><img alt="Финал"><button class="big" id="restartAll">Начать сначала</button></div>
+<div id="final" class="screen"><img data-i18n-alt="final.alt"><button class="big" id="restartAll" data-i18n="btn.restartAll"></button></div>
+<!-- garage: pick a car; the next one opens after the previous one is washed -->
+<div id="garage" class="screen">
+  <div class="gwrap">
+    <h2 data-i18n="garage.title"></h2>
+    <p class="gsub" data-i18n="garage.sub"></p>
+    <div class="cards"></div>
+    <button class="big ghost small gclose" data-i18n="btn.close"></button>
+  </div>
+</div>
+<!-- settings -->
+<div id="settings" class="screen">
+  <div class="swrap">
+    <h2 data-i18n="set.title"></h2>
+    <div class="srow"><span data-i18n="set.lang"></span><div class="seg" data-set="lang"><button data-v="ru">RU</button><button data-v="en">EN</button></div></div>
+    <div class="srow"><span data-i18n="set.quality"></span><div class="seg" data-set="quality"><button data-v="high" data-i18n="set.q.high"></button><button data-v="medium" data-i18n="set.q.medium"></button><button data-v="low" data-i18n="set.q.low"></button></div></div>
+    <div class="srow"><span data-i18n="set.music"></span><input type="range" min="0" max="1" step="0.05" data-set="music"></div>
+    <div class="srow"><span data-i18n="set.sfx"></span><input type="range" min="0" max="1" step="0.05" data-set="sfx"></div>
+    <div class="srow"><span data-i18n="set.voice"></span><input type="range" min="0" max="1" step="0.05" data-set="voice"></div>
+    <div class="sfoot"><button class="sreset" data-i18n="set.reset"></button><button class="big small sclose" data-i18n="btn.close"></button></div>
+  </div>
+</div>
 <div id="flashAll"></div>
 <script type="module" src="/src/main.ts"></script>
 </body>

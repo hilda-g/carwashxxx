@@ -11,6 +11,7 @@ import { markExterior } from './exterior';
 import { HoseFX } from './HoseFX';
 import { ClothFX } from './ClothFX';
 import { SpongeFX } from './SpongeFX';
+import { t as tx, tr, type Key, type L } from '../i18n';
 import { Lift, LIFT_EYE } from '../scene/Lift';
 
 THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
@@ -19,15 +20,15 @@ THREE.Mesh.prototype.raycast = acceleratedRaycast;
 type Step = 'arrive' | 'foam' | 'trans' | 'comic' | 'rinse' | 'polish' | 'final' | 'done';
 type Tool = BrushMode;
 
-const STEPS: Record<Step, { tool: Tool | null; msg: string }> = {
-  arrive: { tool: null, msg: 'Приехала машина!' },
-  foam: { tool: 'sponge', msg: 'Возьмите губку и покройте всю машину пеной' },
-  trans: { tool: null, msg: 'Ого! Машина что-то задумала…' },
-  comic: { tool: null, msg: 'Ого! Машина что-то задумала…' },
-  rinse: { tool: 'hose', msg: 'Возьмите шланг и смойте пену' },
-  polish: { tool: 'cloth', msg: 'Тряпочкой отполируйте до блеска' },
-  final: { tool: null, msg: 'Блестит!' },
-  done: { tool: null, msg: 'Готово! Сияет как новенькая' },
+const STEPS: Record<Step, { tool: Tool | null; msg: Key }> = {
+  arrive: { tool: null, msg: 'step.arrive' },
+  foam: { tool: 'sponge', msg: 'step.foam' },
+  trans: { tool: null, msg: 'step.trans' },
+  comic: { tool: null, msg: 'step.trans' },
+  rinse: { tool: 'hose', msg: 'step.rinse' },
+  polish: { tool: 'cloth', msg: 'step.polish' },
+  final: { tool: null, msg: 'step.final' },
+  done: { tool: null, msg: 'step.done' },
 };
 /** share of the reachable surface needed to finish a step; the rest is done automatically */
 const GOAL = { foam: 0.55, rinse: 0.8, polish: 0.8 };
@@ -108,6 +109,8 @@ export class WashGame implements PointerClaim {
   private blobRef = { c: new THREE.Vector3(), rest: new THREE.Vector3() };
   private reachT = -9;
   private landed = false;
+  private msgKey: Key = 'step.foam';
+  private line: L | undefined;
 
   constructor(private stage: Stage, private orbit: OrbitCamera, private canvas: HTMLCanvasElement, private ui: WashUI) {
     this.ray.firstHitOnly = true;
@@ -261,10 +264,11 @@ export class WashGame implements PointerClaim {
   private setStep(s: Step) {
     this.step = s;
     this.stepT = this.time;
-    this.ui.msg.textContent = STEPS[s].msg;
+    this.msgKey = STEPS[s].msg;
+    this.ui.msg.textContent = tx(this.msgKey);
     const lines = this.def?.lines ?? {};
-    const line = s === 'foam' ? lines.start : s === 'rinse' ? lines.rinse : s === 'polish' ? lines.polish : s === 'done' ? lines.finish : undefined;
-    this.say(line);
+    this.line = s === 'foam' ? lines.start : s === 'rinse' ? lines.rinse : s === 'polish' ? lines.polish : s === 'done' ? lines.finish : undefined;
+    this.say(this.line ? tr(this.line) : undefined);
     this.uniforms.uHint.value = 0;
     this.uniforms.uHintMode.value = s === 'rinse' ? 1 : s === 'polish' ? 2 : 0;
     this.stage.bay.brushesOn = s === 'foam';
@@ -276,6 +280,12 @@ export class WashGame implements PointerClaim {
     this.setProgress(s === 'final' || s === 'done' || s === 'trans' ? 1 : 0);
     this.updateTools();
     this.updateLiftUI();
+  }
+
+  /** language switched: rewrite the step text and the speech bubble in place */
+  relocalize() {
+    this.ui.msg.textContent = tx(this.msgKey);
+    if (this.ui.say.classList.contains('show') && this.line) this.ui.say.textContent = tr(this.line);
   }
 
   // ---------- lift ----------
@@ -309,7 +319,7 @@ export class WashGame implements PointerClaim {
   private reachHint(r: number) {
     if (!r) return;
     const el = this.ui.reach;
-    el.textContent = r === 1 ? 'Не дотянуться — поднимите подъёмник ▲' : r === -1 ? 'Слишком низко — опустите подъёмник ▼' : 'Далеко — подойдите ближе (колесо мыши)';
+    el.textContent = tx(r === 1 ? 'reach.up' : r === -1 ? 'reach.down' : 'reach.far');
     el.classList.add('show');
     this.ui.lift.dataset.want = r === 1 ? 'up' : r === -1 ? 'down' : '';
     this.reachT = this.time;
@@ -606,7 +616,8 @@ export class WashGame implements PointerClaim {
     if (p >= goal && !this.painting) {
       u.uHint.value = 0;
       this.auto = { t0: t };
-      this.ui.msg.textContent = this.step === 'foam' ? 'Отлично! Пена расходится по кузову…' : this.step === 'polish' ? 'Отлично! Доводим до блеска…' : 'Почти! Остатки пены стекают…';
+      this.msgKey = this.step === 'foam' ? 'auto.foam' : this.step === 'polish' ? 'auto.polish' : 'auto.rinse';
+      this.ui.msg.textContent = tx(this.msgKey);
     }
   }
 

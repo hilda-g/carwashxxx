@@ -8,6 +8,10 @@ import { WashBay } from './scene/WashBay';
 import { WashGame } from './wash/WashGame';
 import { ComicPlayer } from './ui/Comic';
 import { Packshot } from './ui/Packshot';
+import { Garage } from './ui/Garage';
+import { SettingsPanel } from './ui/SettingsPanel';
+import { setLang, onLang, t, tr } from './i18n';
+import { settings, recordWash, fmtTime } from './meta/state';
 
 const canvas = document.getElementById('gl') as HTMLCanvasElement;
 const stageEl = document.getElementById('stage')!;
@@ -16,6 +20,8 @@ const stats = document.getElementById('stats')!;
 let info = '';
 
 const stage = new Stage(canvas);
+stage.applyQuality(settings.quality);
+setLang(settings.lang);
 const orbit = new OrbitCamera(stage.camera);
 orbit.maxX = WashBay.halfWidth - 0.6; // keep clear of wall posts and pilasters
 const $ = (id: string) => document.getElementById(id)!;
@@ -34,6 +40,17 @@ const pack = new Packshot($('pack'));
 const seen = platform.load<Record<string, boolean>>('comics') ?? {};
 const markSeen = (k: string) => { seen[k] = true; platform.save('comics', seen); };
 const isLast = () => currentIndex === playable.length - 1;
+const garage = new Garage($('garage'), playable, platform.demo);
+garage.onPick = (i) => { if (i !== currentIndex) showCar(i).catch(console.error); };
+const panel = new SettingsPanel($('settings'));
+panel.onChange = (k) => {
+  if (k === 'lang') setLang(settings.lang);
+  if (k === 'quality') stage.applyQuality(settings.quality);
+};
+panel.onReset = () => { for (const k of Object.keys(seen)) delete seen[k]; showCar(0).catch(console.error); };
+$('garageBtn').addEventListener('click', () => garage.show(currentIndex));
+$('settingsBtn').addEventListener('click', () => panel.show());
+onLang(() => { game.relocalize(); if (garage.open) garage.render(currentIndex); });
 const nextCar = () => { showCar((currentIndex + 1) % playable.length).catch(console.error); };
 
 /** after the last car: comic 3 plays, the page shakes, a white flash, then the group art */
@@ -70,24 +87,25 @@ game.transformComic = (def) => {
 };
 game.finished = (def, r) => {
   // the plain done panel (cars without 2D art yet) gets the same "next" wording
-  $('done').querySelector('[data-act=next]')!.textContent = isLast() ? 'Продолжить' : 'Следующая машина';
+  recordWash(def.id, r.seconds);
+  $('done').querySelector('[data-act=next]')!.textContent = t(isLast() ? 'btn.continue' : 'btn.next');
   if (!def.art) return false;
-  const m = Math.floor(r.seconds / 60), sec = String(Math.round(r.seconds % 60)).padStart(2, '0');
   // a short beat on the 3D scene, then the hero card
   setTimeout(() => pack.show({
     art: def.art!,
-    name: def.name.toUpperCase(),
-    line: def.lines.finish ?? `${def.name} довольна и блестит как с конвейера.`,
-    chips: [{ label: 'Чистота', value: '100%' }, { label: 'Время', value: `${m}:${sec}` }, { label: 'Симпатия', value: '+1 ♥' }],
-    next: isLast() ? 'Продолжить' : 'Следующая машина',
+    name: tr(def.name).toUpperCase(),
+    line: tr(def.lines.finish) || t('pack.happy', { name: tr(def.name) }),
+    chips: [{ label: t('pack.clean'), value: '100%' }, { label: t('pack.time'), value: fmtTime(r.seconds) }, { label: t('pack.like'), value: '+1 ♥' }],
+    next: t(isLast() ? 'btn.continue' : 'btn.next'),
   }, () => game.restart(), () => game.onNext()), 900);
   return true;
 };
 
-// title -> intro comic (first time) -> the wash
+// title -> intro comic and straight into the first wash (first time) / the garage (returning player)
 $('start').addEventListener('click', async () => {
   $('title').classList.remove('show');
   if (!seen.intro) { markSeen('intro'); await comic.play('assets/comics/comic1.webp'); }
+  else garage.show(currentIndex);
 });
 
 const resize = () => stage.resize(stageEl.clientWidth, stageEl.clientHeight);
@@ -112,7 +130,7 @@ function disposeModel(root: THREE.Object3D) {
 
 async function showCar(index: number) {
   const def = playable[index];
-  msg.textContent = 'Загрузка машины…';
+  msg.textContent = t('load.car');
   const t0 = performance.now();
   const [model, robot] = await Promise.all([
     loadModel(def.car, def.length, def.rotY),
@@ -156,5 +174,5 @@ function frame() {
 }
 requestAnimationFrame(frame);
 
-showCar(0).catch((e) => { msg.textContent = 'Не удалось загрузить машину'; console.error(e); });
+showCar(0).catch((e) => { msg.textContent = t('load.fail'); console.error(e); });
 if (import.meta.env.DEV || new URLSearchParams(location.search).has('dev')) Object.assign(window, { game, orbit, __half: THREE.DataUtils.fromHalfFloat });

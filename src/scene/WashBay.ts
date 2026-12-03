@@ -68,6 +68,8 @@ export class WashBay {
   readonly group = new THREE.Group();
   private brushes: { g: THREE.Group; speed: number }[] = [];
   private reflector: Reflector;
+  /** floor mirror resolution relative to the screen (graphics quality) */
+  mirrorScale = 0.35;
   private frontDoor!: THREE.Mesh;
   private frontDoorH = 5.2;
   /** brushes spin only when switched on (e.g. during washing) */
@@ -459,7 +461,7 @@ export class WashBay {
   static readonly halfWidth = (W / 2) * SCALE;
 
   resize(width: number, height: number, pixelRatio: number) {
-    this.reflector.getRenderTarget().setSize(width * pixelRatio * 0.35, height * pixelRatio * 0.35);
+    this.reflector.getRenderTarget().setSize(width * pixelRatio * this.mirrorScale, height * pixelRatio * this.mirrorScale);
   }
 
   private stepRain(dt: number) {

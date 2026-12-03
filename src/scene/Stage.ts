@@ -63,7 +63,22 @@ export class Stage {
     this.composer.addPass(new OutputPass());
   }
 
+  /** graphics preset from the settings: resolution, glow, floor mirror */
+  applyQuality(q: 'high' | 'medium' | 'low') {
+    const P = { high: [1.75, true, 0.35], medium: [1.25, true, 0.25], low: [1, false, 0.15] } as const;
+    const [cap, bloom, mirror] = P[q];
+    this.settings.pixelRatioCap = cap;
+    this.settings.bloom = bloom;
+    this.bay.mirrorScale = mirror;
+    this.pr = Math.min(devicePixelRatio || 1, cap);
+    this.renderer.setPixelRatio(this.pr);
+    if (this.size) this.resize(this.size[0], this.size[1]);
+  }
+
+  private size?: [number, number];
+
   resize(w: number, h: number) {
+    this.size = [w, h];
     this.renderer.setSize(w, h, false);
     this.composer.setPixelRatio(this.pr);
     this.composer.setSize(w, h);
