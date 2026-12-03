@@ -182,5 +182,8 @@ function frame() {
 }
 requestAnimationFrame(frame);
 
-showCar(0).catch((e) => { msg.textContent = t('load.fail'); console.error(e); });
+// dev: ?dev&car=<id> starts at that car
+const startId = location.search.includes('dev') ? new URLSearchParams(location.search).get('car') : null;
+const startIndex = Math.max(0, playable.findIndex((c) => c.id === startId));
+showCar(startIndex).catch((e) => { msg.textContent = t('load.fail'); console.error(e); });
 if (import.meta.env.DEV || new URLSearchParams(location.search).has('dev')) Object.assign(window, { game, orbit, stage, __half: THREE.DataUtils.fromHalfFloat });

@@ -11,7 +11,7 @@ T0 = time.time()
 def log(*a): print(f'[{time.time()-T0:6.1f}s]', *a, flush=True)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
-bpy.ops.import_scene.fbx(filepath=os.path.join(SRC, 'car.fbx'))
+bpy.ops.import_scene.fbx(filepath=os.path.join(SRC, 'car.fbx'), use_image_search=False)
 hi = [o for o in bpy.data.objects if o.type == 'MESH'][0]
 hi.name = 'HI'
 bpy.context.view_layer.objects.active = hi
