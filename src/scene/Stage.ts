@@ -6,6 +6,22 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { VignetteShader } from 'three/examples/jsm/shaders/VignetteShader.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+
+/** colour grade in linear HDR before tone mapping: a touch of contrast and saturation, cool shadows, warm highlights */
+const GradeShader = {
+  uniforms: { tDiffuse: { value: null }, contrast: { value: 1.08 }, saturation: { value: 1.1 } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float contrast, saturation; varying vec2 vUv;
+    void main(){
+      vec4 t = texture2D(tDiffuse, vUv); vec3 c = max(t.rgb, vec3(1e-5));
+      float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+      c = max(mix(vec3(l), c, saturation), vec3(1e-5)); // saturation can push a channel below zero -> NaN in pow
+      float k = smoothstep(0.02, 0.5, l);
+      c *= mix(vec3(0.93, 0.98, 1.07), vec3(1.05, 1.0, 0.96), k);
+      c = pow(c / 0.18, vec3(contrast)) * 0.18;
+      gl_FragColor = vec4(c, t.a);
+    }`,
+};
 import { WashBay } from './WashBay';
 
 export interface GraphicsSettings {
@@ -36,7 +52,8 @@ export class Stage {
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
     const pmrem = new THREE.PMREMGenerator(this.renderer);
-    this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    const room = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    this.scene.environment = room;
     this.scene.environmentIntensity = 0.45;
 
     this.scene.add(this.camera);
@@ -51,8 +68,30 @@ export class Stage {
 
     this.bay = new WashBay(this.scene, 1280, 720, this.pr);
 
-    this.composer = new EffectComposer(this.renderer);
+    // reflections of the bay itself (red neon in the chrome): one cube shot from where the subject stands.
+    // Only the car and the robot use it (useSubjectEnv); the bay keeps the soft studio light.
+    {
+      const rt = new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType });
+      const cube = new THREE.CubeCamera(0.1, 80, rt);
+      cube.position.set(0, 1.8, 2.2);
+      this.scene.add(cube);
+      this.scene.environment = null;
+      const bg = this.scene.background; this.scene.background = new THREE.Color(0x120a0c);
+      this.bay.update(0);
+      cube.update(this.renderer, this.scene);
+      this.scene.background = bg;
+      this.scene.remove(cube);
+      const bayEnv = pmrem.fromCubemap(rt.texture).texture;
+      rt.dispose();
+      this.envs = { room, bay: bayEnv };
+      this.scene.environment = room;
+    }
+
+    // MSAA inside the post chain (the default composer targets are not antialiased)
+    const rtMain = new THREE.WebGLRenderTarget(1280, 720, { type: THREE.HalfFloatType, samples: 4 });
+    this.composer = new EffectComposer(this.renderer, rtMain);
     this.composer.addPass(new RenderPass(this.scene, this.camera));
+
     // threshold 1.6: only the HDR neon (colours > 1, toneMapped:false) blooms, not the car paint
     this.bloom = new UnrealBloomPass(new THREE.Vector2(1280, 720), 0.35, 0.3, 1.6);
     this.composer.addPass(this.bloom);
@@ -60,22 +99,46 @@ export class Stage {
     const vig = new ShaderPass(VignetteShader);
     vig.uniforms.offset.value = 1.0; vig.uniforms.darkness.value = 1.15;
     this.composer.addPass(vig);
+    this.composer.addPass(new ShaderPass(GradeShader));
     this.composer.addPass(new OutputPass());
   }
 
   /** graphics preset from the settings: resolution, glow, floor mirror */
   applyQuality(q: 'high' | 'medium' | 'low') {
-    const P = { high: [1.75, true, 0.35], medium: [1.25, true, 0.25], low: [1, false, 0.15] } as const;
-    const [cap, bloom, mirror] = P[q];
+    // pixel ratio cap, glow, mirror resolution, MSAA samples, shadow map size (0 = off)
+    const P = { high: [1.75, true, 0.35, 4, 2048], medium: [1.25, true, 0.25, 2, 1024], low: [1, false, 0.15, 0, 0] } as const;
+    const [cap, bloom, mirror, samples, shadow] = P[q];
     this.settings.pixelRatioCap = cap;
     this.settings.bloom = bloom;
     this.bay.mirrorScale = mirror;
+    const spot = this.bay.keySpot;
+    spot.castShadow = shadow > 0;
+    if (shadow && spot.shadow.mapSize.x !== shadow) {
+      spot.shadow.mapSize.set(shadow, shadow);
+      spot.shadow.map?.dispose(); spot.shadow.map = null;
+    }
+    for (const rt of [this.composer.renderTarget1, this.composer.renderTarget2]) {
+      if (rt.samples !== samples) { rt.samples = samples; rt.dispose(); }
+    }
     this.pr = Math.min(devicePixelRatio || 1, cap);
     this.renderer.setPixelRatio(this.pr);
     if (this.size) this.resize(this.size[0], this.size[1]);
   }
 
+  /** the car / robot reflect the bay (neon in the chrome), not the generic studio */
+  useSubjectEnv(root: THREE.Object3D, intensity = 1.1) {
+    root.traverse((o) => {
+      const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
+      if (!m || !('envMap' in m)) return;
+      m.envMap = this.envs.bay;
+      m.envMapIntensity = intensity;
+      m.needsUpdate = true;
+    });
+  }
+
   private size?: [number, number];
+  /** studio and bay reflections (kept for tuning) */
+  envs!: { room: THREE.Texture; bay: THREE.Texture };
 
   resize(w: number, h: number) {
     this.size = [w, h];

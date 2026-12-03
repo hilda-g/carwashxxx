@@ -129,5 +129,24 @@ export function wetConcrete(repeat: [number, number]) {
     g.fillStyle = 'rgba(25,25,27,0.9)';
     g.fillRect(0, 0, S, 4); g.fillRect(0, 0, 4, S);
   });
-  return new THREE.MeshStandardMaterial({ map: tex(c, true, repeat), roughness: 0.4, metalness: 0.1, transparent: true, opacity: 0.88 });
+  // puddles: where it is wet the concrete layer thins out (the mirror below shows) and turns glossy
+  const P = 512;
+  const wet = canvas(P, P, (g) => {
+    g.fillStyle = '#ececec'; g.fillRect(0, 0, P, P);
+    for (let i = 0; i < 28; i++) {
+      const x = Math.random() * P, y = Math.random() * P, r = 30 + Math.random() * 110;
+      for (const [dx, dy] of [[0, 0], [P, 0], [-P, 0], [0, P], [0, -P]]) {
+        const gr = g.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, r);
+        gr.addColorStop(0, 'rgba(70,70,70,0.9)'); gr.addColorStop(0.6, 'rgba(110,110,110,0.5)'); gr.addColorStop(1, 'rgba(236,236,236,0)');
+        g.fillStyle = gr; g.fillRect(x + dx - r, y + dy - r, r * 2, r * 2);
+      }
+    }
+  });
+  const wetRepeat: [number, number] = [repeat[0] / 2.5, repeat[1] / 2.5];
+  const alpha = tex(wet, false, wetRepeat);
+  const rough = tex(wet, false, wetRepeat);
+  return new THREE.MeshStandardMaterial({
+    map: tex(c, true, repeat), roughness: 0.75, roughnessMap: rough, metalness: 0.1,
+    transparent: true, opacity: 1, alphaMap: alpha,
+  });
 }

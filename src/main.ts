@@ -136,6 +136,8 @@ async function showCar(index: number) {
     loadModel(def.car, def.length, def.rotY),
     def.robot ? loadModel(def.robot.url, def.robot.height, def.robot.rotY, 'height') : Promise.resolve(undefined),
   ]);
+  stage.useSubjectEnv(model.root);
+  if (robot) stage.useSubjectEnv(robot.root, 1.3);
   current.forEach(disposeModel);
   current = robot ? [model.root, robot.root] : [model.root];
   currentIndex = index;
@@ -175,4 +177,4 @@ function frame() {
 requestAnimationFrame(frame);
 
 showCar(0).catch((e) => { msg.textContent = t('load.fail'); console.error(e); });
-if (import.meta.env.DEV || new URLSearchParams(location.search).has('dev')) Object.assign(window, { game, orbit, __half: THREE.DataUtils.fromHalfFloat });
+if (import.meta.env.DEV || new URLSearchParams(location.search).has('dev')) Object.assign(window, { game, orbit, stage, __half: THREE.DataUtils.fromHalfFloat });

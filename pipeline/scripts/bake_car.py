@@ -89,7 +89,8 @@ sc.render.bake.max_ray_distance = 0.03
 sc.render.bake.margin = 16
 
 def target_image(name, color):
-    im = bpy.data.images.new(name, SIZE, SIZE, alpha=False, float_buffer=not color)
+    # float buffers only up to 2K: four 4K float images plus the HD mesh do not fit in 7 GB
+    im = bpy.data.images.new(name, SIZE, SIZE, alpha=False, float_buffer=(not color) and SIZE <= 2048)
     im.colorspace_settings.name = 'sRGB' if color else 'Non-Color'
     return im
 
@@ -114,19 +115,20 @@ def bake(kind, image, src_socket=None):
         bpy.ops.object.bake(type='NORMAL', normal_space='TANGENT')
     log('baked', image.name)
 
-B_COL = target_image('baked_color', True)
-B_NRM = target_image('baked_normal', False)
-B_RGH = target_image('baked_rough', False)
-B_MET = target_image('baked_metal', False)
-bake('EMIT', B_COL, SN['col'].outputs[0])
-bake('NORMAL', B_NRM)
-bake('EMIT', B_RGH, SN['rgh'].outputs[0])
-bake('EMIT', B_MET, SN['met'].outputs[0])
-
-def save(im, fn):
+def bake_one(name, color, fn, kind, socket=None):
+    # one map at a time: bake, save, free, then reload the PNG for the final material
+    im = target_image(name, color)
+    bake(kind, im, socket)
     im.filepath_raw = os.path.join(OUT, fn); im.file_format = 'PNG'; im.save()
-save(B_COL, 'color.png'); save(B_NRM, 'normal.png')
-save(B_RGH, 'rough.png'); save(B_MET, 'metal.png')
+    bpy.data.images.remove(im)
+    out = bpy.data.images.load(os.path.join(OUT, fn))
+    out.colorspace_settings.name = 'sRGB' if color else 'Non-Color'
+    return out
+
+B_COL = bake_one('baked_color', True, 'color.png', 'EMIT', SN['col'].outputs[0])
+B_NRM = bake_one('baked_normal', False, 'normal.png', 'NORMAL')
+B_RGH = bake_one('baked_rough', False, 'rough.png', 'EMIT', SN['rgh'].outputs[0])
+B_MET = bake_one('baked_metal', False, 'metal.png', 'EMIT', SN['met'].outputs[0])
 
 # --- final glTF material on LO
 m = bpy.data.materials.new('car'); m.use_nodes = True

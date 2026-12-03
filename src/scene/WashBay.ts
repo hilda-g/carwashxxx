@@ -70,6 +70,12 @@ export class WashBay {
   private reflector: Reflector;
   /** floor mirror resolution relative to the screen (graphics quality) */
   mirrorScale = 0.35;
+  /** the key light over the subject; its shadow falls on `shadowCatcher` */
+  keySpot!: THREE.SpotLight;
+  private shadowCatcher!: THREE.Mesh;
+  private dust?: THREE.Points;
+  private frame = 0;
+  private mirrorFrame = -1;
   private frontDoor!: THREE.Mesh;
   private frontDoorH = 5.2;
   /** brushes spin only when switched on (e.g. during washing) */
@@ -100,7 +106,14 @@ export class WashBay {
     floor.position.set(0, 0.004, Z_MID);
     floor.receiveShadow = true;
     this.group.add(floor);
-    const hideInMirror: THREE.Object3D[] = [floor];
+    // shadows only: the key light's shadow drawn straight onto the floor, whatever the rest of the lighting
+    this.shadowCatcher = new THREE.Mesh(new THREE.PlaneGeometry(W, 24), new THREE.ShadowMaterial({ color: 0x050103, opacity: 0.62 }));
+    this.shadowCatcher.rotation.x = -Math.PI / 2;
+    this.shadowCatcher.position.set(0, 0.012, 0);
+    this.shadowCatcher.receiveShadow = true;
+    this.shadowCatcher.renderOrder = 1;
+    this.group.add(this.shadowCatcher);
+    const hideInMirror: THREE.Object3D[] = [floor, this.shadowCatcher];
 
     // drain grate across the floor in front of the car
     {
@@ -118,6 +131,9 @@ export class WashBay {
     // the mirror must not see the layers lying on top of it
     const before = this.reflector.onBeforeRender;
     this.reflector.onBeforeRender = (...args) => {
+      // once per frame: extra passes (ambient occlusion) reuse this frame's reflection
+      if (this.mirrorFrame === this.frame) return;
+      this.mirrorFrame = this.frame;
       for (const o of hideInMirror) { o.userData.v = o.visible; o.visible = false; }
       before.apply(this.reflector, args);
       for (const o of hideInMirror) o.visible = o.userData.v;
@@ -439,10 +455,46 @@ export class WashBay {
     spot.position.set(0.5, H - 0.3, 2.6);
     spot.target.position.set(0, 0.6, 0);
     spot.castShadow = true;
-    spot.shadow.mapSize.set(1024, 1024);
-    spot.shadow.bias = -0.0005;
-    spot.shadow.normalBias = 0.02;
+    spot.shadow.mapSize.set(2048, 2048);
+    spot.shadow.bias = -0.0004;
+    spot.shadow.normalBias = 0.03;
+    spot.shadow.radius = 4;
+    spot.shadow.camera.near = 1;
+    spot.shadow.camera.far = 14;
     this.group.add(spot, spot.target);
+    this.keySpot = spot;
+    // a soft shaft of light under the spot, and dust drifting in it
+    {
+      const hgt = H - 0.3, rad = Math.tan(0.42) * hgt * 1.05;
+      const g = canvasTex(4, 128, (c, w, h) => {
+        const gr = c.createLinearGradient(0, 0, 0, h);
+        gr.addColorStop(0, 'rgba(255,240,244,0.9)'); gr.addColorStop(0.5, 'rgba(255,230,236,0.35)'); gr.addColorStop(1, 'rgba(255,220,230,0)');
+        c.fillStyle = gr; c.fillRect(0, 0, w, h);
+      });
+      const shaft = new THREE.Mesh(new THREE.ConeGeometry(rad, hgt, 48, 1, true),
+        new THREE.MeshBasicMaterial({ map: g, transparent: true, opacity: 0.07, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false }));
+      // aim the cone from the spot to its target
+      const from = spot.position.clone(), to = spot.target.position.clone().setY(0);
+      shaft.position.copy(from).lerp(to, 0.5);
+      shaft.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), to.clone().sub(from).normalize());
+      shaft.renderOrder = 3;
+      this.group.add(shaft);
+      hideInMirror.push(shaft);
+      const N = 260, pos = new Float32Array(N * 3);
+      for (let i = 0; i < N; i++) {
+        const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * rad * 0.8, y = Math.random() * hgt;
+        pos[i * 3] = to.x + Math.cos(a) * r * (1 - y / hgt * 0.7); pos[i * 3 + 1] = y; pos[i * 3 + 2] = to.z + Math.sin(a) * r * (1 - y / hgt * 0.7);
+      }
+      const dg = new THREE.BufferGeometry(); dg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      const dot = canvasTex(32, 32, (c, w) => {
+        const gr = c.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2);
+        gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+        c.fillStyle = gr; c.fillRect(0, 0, w, w);
+      });
+      this.dust = new THREE.Points(dg, new THREE.PointsMaterial({ map: dot, size: 0.035, transparent: true, opacity: 0.45, depthWrite: false, blending: THREE.AdditiveBlending, color: 0xffe8ee }));
+      this.group.add(this.dust);
+      hideInMirror.push(this.dust);
+    }
     const back = new THREE.PointLight(0xff2340, 5, 5, 1.6);
     back.position.set(0, 2.6, -2.8);
     const warm = new THREE.PointLight(0xffd4dc, 3, 6, 1.8);
@@ -480,7 +532,9 @@ export class WashBay {
   }
 
   update(dt: number) {
+    this.frame++;
     this.stepRain(dt);
+    if (this.dust) { this.dust.rotation.y += dt * 0.03; this.dust.position.y = Math.sin(this.frame * 0.004) * 0.15; }
     if (!this.brushesOn) return;
     for (const b of this.brushes) b.g.rotation.y += b.speed * dt * 4;
   }
