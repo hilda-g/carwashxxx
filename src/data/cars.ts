@@ -113,6 +113,35 @@ export const CARS: CarDef[] = [
     },
   },
   {
+    id: 'bmw',
+    name: { ru: 'Бимма', en: 'Bimma' }, // placeholder name: a cool business lady, time is money
+    car: 'assets/cars/bmw/car.glb',
+    robot: { url: 'assets/cars/bmw/robot.glb', height: 3.6, rotY: 0 },
+    zones: [
+      { id: 'face', at: 'head', r: 0.08, rude: ['hose'], lines: {
+        hose: [{ ru: 'Вода в лицо? Это расторжение контракта!', en: "Water in my face? That's breach of contract!" }],
+        cloth: [{ ru: 'Ммм… вы приняты на работу.', en: "Mmm… you're hired." }, { ru: 'Продолжайте, у вас испытательный срок.', en: "Carry on, you're on probation." }] } },
+      { id: 'grille', at: [0, 0.6, 0.2], r: 0.13, lines: {
+        any: [{ ru: 'Моя решётка. Нравится дизайн?', en: 'My grille. Like the design?' }, { ru: 'Протри каждую ламель. Я замечу каждую пылинку.', en: "Wipe every slat. I'll notice every speck." }, { ru: 'Хватит. Это уже сверхурочные.', en: "Enough. That's overtime now." }] } },
+      { id: 'thighs', at: [0, 0.3, 0.12], r: 0.13, lines: {
+        any: [{ ru: 'Смело. Обсудим это на совещании.', en: "Bold. We'll discuss it at the meeting." }, { ru: 'Ладно… можно без протокола.', en: 'Fine… off the record.' }] } },
+      { id: 'hair', at: [0, 0.6, -0.15], r: 0.1, secret: true, lines: {
+        any: [{ ru: 'Мои волосы?.. Ну ты и романтик.', en: "My hair?.. Aren't you a romantic." }, { ru: 'Только в офисе никому ни слова.', en: 'Not a word to anyone at the office.' }] } },
+    ],
+    tooMuch: [{ ru: 'Вы превышаете бюджет, молодой человек.', en: "You're over budget, young man." }, { ru: 'Стоп. Это не входит в тариф.', en: "Stop. That's not included in the plan." }, { ru: 'Ещё раз — и вызову охрану.', en: "Once more and I'm calling security." }],
+    art: 'assets/cars/bmw/art.webp',
+    rotY: -Math.PI / 2,
+    length: 2.7,
+    orbit: { yaw: 0.6, pitch: 0.14, dist: 4.4 },
+    demo: false,
+    lines: {
+      start: { ru: 'Время — деньги, дорогой. Намыль меня быстро… и дорого.', en: 'Time is money, darling. Lather me up fast… and expensively.' },
+      rinse: { ru: 'Моя решётка сама себя не вымоет. Давай напор — я плачу за премиум.', en: "My grille won't wash itself. Give me pressure — I'm paying for premium." },
+      polish: { ru: 'Полируй как в автосалоне. Я привыкла, что на меня смотрят с открытым ртом.', en: "Polish me like a showroom. I'm used to people staring with their mouths open." },
+      finish: { ru: 'Сделка закрыта. Твой бонус — мой номер. Не звони в рабочее время.', en: "Deal closed. Your bonus is my number. Don't call during business hours." },
+    },
+  },
+  {
     id: 'pagani',
     name: { ru: 'Паола', en: 'Paola' }, // placeholder name: an Italian diva
     car: 'assets/cars/pagani/car.glb',

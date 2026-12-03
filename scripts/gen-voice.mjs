@@ -15,6 +15,7 @@ const VOICE = {
   impala: 'bossy, impatient, bratty and playful; mid-pitch, fast',
   wendora: 'low, confident, lazy drawl; teasing, laughs easily',
   pagani: 'Italian diva: capricious, theatrical, savours the Italian words',
+  bmw: 'cool business lady: crisp, low, ironic, a purr under the politeness',
   chevrolet: 'cool samurai beauty: low, calm, measured, a dangerous smile in the voice',
   dodge: 'racer: fast, breathless, cocky, adrenaline',
   toyota: 'cheerful sporty girl: bright, bubbly, polite, giggles',
