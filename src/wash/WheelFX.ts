@@ -18,7 +18,9 @@ export interface WheelDef {
  * speed and is gone when the car stands still, so up close the real wheel is what you see.
  */
 export class WheelFX {
+  /** follows the car's root (position + body pitch); `inner` puts the discs back in rest coordinates */
   private group = new THREE.Group();
+  private inner = new THREE.Group();
   private discs: THREE.Mesh[] = [];
   private mat: THREE.MeshStandardMaterial;
   private def: WheelDef | null = null;
@@ -32,11 +34,12 @@ export class WheelFX {
       opacity: 0,
     });
     this.group.visible = false;
+    this.group.add(this.inner);
     scene.add(this.group);
   }
 
   setup(def: WheelDef | undefined) {
-    for (const d of this.discs) { this.group.remove(d); d.geometry.dispose(); }
+    for (const d of this.discs) { this.inner.remove(d); d.geometry.dispose(); }
     this.discs = [];
     this.def = def ?? null;
     this.lastZ = null;
@@ -48,19 +51,21 @@ export class WheelFX {
       m.rotation.y = side * Math.PI / 2;  // faces outwards
       m.userData.side = side;
       m.renderOrder = 3;
-      this.group.add(m);
+      this.inner.add(m);
       this.discs.push(m);
     }
   }
 
-  /** @param offset where the car is now relative to its rest position */
-  update(dt: number, offset: THREE.Vector3) {
+  /** @param root the car's root (moving, pitching) @param rest its position at rest */
+  update(dt: number, root: THREE.Object3D, rest: THREE.Vector3) {
     if (!this.def || dt <= 0) { this.group.visible = false; return; }
-    const z = offset.z;
+    const z = root.position.z - rest.z;
     const v = this.lastZ === null ? 0 : (z - this.lastZ) / dt;
     this.lastZ = z;
     this.speed += (v - this.speed) * Math.min(1, dt * 12);
-    this.group.position.copy(offset);
+    this.group.position.copy(root.position);
+    this.group.quaternion.copy(root.quaternion);
+    this.inner.position.copy(rest).negate();
     // rolling without slip: ω = v / r; the disc on the left side spins the other way in its own frame
     this.angle += (this.speed / this.def.y) * dt;
     for (const d of this.discs) d.rotation.z = this.angle * d.userData.side;

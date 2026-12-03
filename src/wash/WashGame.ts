@@ -118,7 +118,8 @@ export class WashGame implements PointerClaim {
   private lift: Lift;
   private drips: DripFX;
   private wheels: WheelFX;
-  private tmpOff = new THREE.Vector3();
+  private pitch = 0;
+  private pitchV = 0;
   private steam: SteamFX;
   private hero: HeroLights;
   private reactions = new Reactions();
@@ -291,7 +292,7 @@ export class WashGame implements PointerClaim {
     this.active = 'car';
     this.car?.mask.reset();
     this.robot?.mask.reset();
-    if (this.car) { this.car.model.root.visible = true; this.car.model.root.position.copy(this.carRest); this.orbit.target.copy(this.car.target); }
+    if (this.car) { this.car.model.root.visible = true; this.car.model.root.position.copy(this.carRest); this.car.model.root.rotation.x = this.pitch = this.pitchV = 0; this.orbit.target.copy(this.car.target); }
     if (this.robot) { this.robot.model.root.visible = false; this.robot.model.root.position.copy(this.robotRest); this.robot.model.root.scale.setScalar(this.robotScale); }
     this.auto = null;
     this.tool = null;
@@ -693,13 +694,21 @@ export class WashGame implements PointerClaim {
       const smooth = (x: number) => { x = clamp01(x); return x * x * (3 - 2 * x); };
       const stopT = START + DRIVE;
       this.stage.bay.setFrontDoor(k < DOOR ? smooth(k / DOOR) : k < stopT + PAUSE ? 1 : 1 - smooth((k - stopT - PAUSE) / 0.9));
-      // the car rolls in already moving and brakes smoothly to a stop (ease-out-quad, no pivot tricks)
+      // the car rolls in at a steady speed, then brakes hard to a stop: the nose dips while braking and
+      // springs back with a little rebound once she stands (the body motion also draws the eye off the wheels)
       const n = clamp01((k - START) / DRIVE);
+      const B = 0.42;                                   // last part of the run spent braking
+      const travel = Math.min(1, n < 1 - B ? n / (1 - B / 2) : (1 - B + (B * B - (1 - n) * (1 - n)) / (2 * B)) / (1 - B / 2));
       const z0 = WashBay.entranceZ;
       car.position.copy(this.carRest);
-      car.position.z += z0 * (1 - n) * (1 - n);
-      car.position.y += Math.sin(n * 26) * 0.003 * (1 - n);   // a light suspension wobble that settles
-      this.wheels.update(dt, this.tmpOff.copy(car.position).sub(this.carRest));
+      car.position.z += z0 * (1 - travel);
+      const braking = k > START && n > 1 - B && n < 1;
+      const aim = braking ? -0.024 * Math.min(1, (n - (1 - B)) / 0.08) : 0;   // ~1.4° nose-down
+      this.pitchV += ((aim - this.pitch) * 90 - this.pitchV * 7) * Math.min(dt, 1 / 30);
+      this.pitch += this.pitchV * Math.min(dt, 1 / 30);
+      car.rotation.x = this.pitch;
+      car.position.y += Math.sin(k * 23) * 0.0025 * (n < 1 ? 1 : 0);   // a light road shimmer while rolling
+      this.wheels.update(dt, car, this.carRest);
       audio.engine(k < START ? k / START : k < stopT ? 1 - n * 0.6 : Math.max(0, 0.4 - (k - stopT) * 0.8));
       // camera: faces the entrance while she rolls in, then, after a beat, swings round to the washing angle
       const yawIn = 2.35, yawOut = this.def?.orbit.yaw ?? 0.6;
@@ -708,6 +717,7 @@ export class WashGame implements PointerClaim {
       this.orbit.target.z = Math.min(car.position.z, 1.4);
       if (k > stopT + PAUSE + SWING) {
         car.position.copy(this.carRest);
+        car.rotation.x = this.pitch = this.pitchV = 0;
         this.orbit.target.copy(this.car.target);
         this.stage.bay.setFrontDoor(0);
         this.wheels.hide();
