@@ -46,9 +46,14 @@ export function recordWash(id: string, seconds: number) {
   platform.save('progress', progress);
 }
 
-/** the first car is always open; every next one opens once the previous one has been washed */
+/**
+ * true: every car open from the start (testing). false (release): the first car is open and each
+ * next one opens once the previous one has been washed.
+ */
+export const UNLOCK_ALL = false;
+
 export function isUnlocked(ids: string[], index: number) {
-  return index === 0 || !!progress.washed[ids[index - 1]];
+  return UNLOCK_ALL || index === 0 || !!progress.washed[ids[index - 1]];
 }
 
 export function resetProgress() {

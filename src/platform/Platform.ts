@@ -13,8 +13,8 @@ export interface Platform {
 
 class WebPlatform implements Platform {
   readonly kind = 'web' as const;
-  // ?full in the address shows every car while developing (the published demo build keeps only its two)
-  readonly demo = import.meta.env.VITE_DEMO !== '0' && !(import.meta.env.DEV && location.search.includes('full'));
+  // full game by default; the Web demo (2 cars) is built with `npm run build:demo` (VITE_DEMO=1)
+  readonly demo = import.meta.env.VITE_DEMO === '1';
   load<T>(key: string): T | null {
     try {
       const v = localStorage.getItem('rw_' + key);
