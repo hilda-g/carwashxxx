@@ -233,7 +233,7 @@ export class WashGame implements PointerClaim {
     // drip points on the robot at rest (restart put her back to full size at her spot)
     if (this.robot) {
       this.drips.setSubject(this.robot.model.mesh, this.robot.model.height);
-      this.reactions.setup(def.zones, this.robot.model.height, new THREE.Vector3(0, 0, 0), this.robot.head ?? null);
+      this.reactions.setup(def.zones, this.robot.model.height, new THREE.Vector3(0, 0, 0), this.robot.head ?? null, def.tooMuch);
     } else this.reactions.setup(undefined, 1, new THREE.Vector3(), null);
   }
 

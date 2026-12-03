@@ -36,11 +36,13 @@ export class Reactions {
   hearts = 0;
   secretsFound = new Set<string>();
   secretsTotal = 0;
-  /** the line used once a zone has been overdone */
-  tooMuch: L = { ru: 'Эй, не наглей!', en: "Hey, don't push your luck!" };
+  /** lines for an overdone spot, taken in turn (set per robot) */
+  tooMuch: L[] = [{ ru: 'Эй, не наглей!', en: "Hey, don't push your luck!" }];
+  private tooMuchN = 0;
 
   /** zones in world space for a robot standing at her rest pose */
-  setup(zones: Zone[] | undefined, height: number, base: THREE.Vector3, head: THREE.Vector3 | null) {
+  setup(zones: Zone[] | undefined, height: number, base: THREE.Vector3, head: THREE.Vector3 | null, tooMuch?: L[]) {
+    if (tooMuch?.length) this.tooMuch = tooMuch;
     this.zones = (zones ?? []).map((z) => {
       const c = z.at === 'head' ? (head ?? base.clone().setY(height * 0.85)).clone()
         : new THREE.Vector3(base.x + z.at[0] * height, z.at[1] * height, base.z + z.at[2] * height);
@@ -55,6 +57,7 @@ export class Reactions {
     this.hearts = 0;
     this.secretsFound.clear();
     this.lastAny = this.lastRude = -99;
+    this.tooMuchN = 0;
     for (const q of this.zones) { q.dwell = 0; q.last = -99; q.n = 0; }
   }
 
@@ -87,7 +90,7 @@ export class Reactions {
     let line: L, hearts: number, voice: string;
     if (rude) {
       this.lastRude = time;
-      line = list[Math.min(level, list.length - 1)] ?? this.tooMuch;
+      line = list[Math.min(level, list.length - 1)] ?? this.tooMuch[0];
       hearts = -1;
       voice = `react_${z.id}_${tool}`;
     } else if (level < list.length) {
@@ -96,9 +99,10 @@ export class Reactions {
       voice = `react_${z.id}_${z.lines[tool] ? tool + '_' : ''}${level + 1}`;
     } else {
       // overdone: she tells you off
-      line = this.tooMuch;
+      const k = this.tooMuchN++ % this.tooMuch.length;
+      line = this.tooMuch[k];
       hearts = -1;
-      voice = 'react_toomuch';
+      voice = `react_toomuch_${k + 1}`;
     }
     let secret = false;
     if (z.secret && !this.secretsFound.has(z.id)) { this.secretsFound.add(z.id); secret = true; hearts += 1; }

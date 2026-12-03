@@ -47,4 +47,4 @@ Stage 2 (wash mechanics) works on both cars: keys 1/2/3 pick sponge / hose / clo
 Effects are synthesised in `src/audio/Audio.ts` (no files). Music and voices are files, picked up when present:
 
 - `public/assets/music/theme.mp3` — looped background track
-- `public/assets/voice/<ru|en>/<car>_<start|rinse|polish|finish>.mp3` — character lines; the script with delivery notes is `docs/voice_lines.csv`
+- `public/assets/voice/<ru|en>/<car>_<start|rinse|polish|finish>.mp3` — character lines; the script with delivery notes is `docs/voice_lines.csv`, generated from the car data by `node scripts/gen-voice.mjs`

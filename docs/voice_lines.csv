@@ -1,105 +1,117 @@
-﻿file,character,lang,when,line,voice / delivery,status
-impala_start.mp3,Impy (Импи),ru,"car arrives, foam step","Эй, начинай мыть быстрее! Я тороплюсь.","bossy, impatient, a little playful; mid-pitch, fast",in game
-impala_start.mp3,Impy (Импи),en,"car arrives, foam step","Hey, start washing already! I'm in a hurry.","bossy, impatient, a little playful; mid-pitch, fast",in game
-impala_rinse.mp3,Impy (Импи),ru,"robot appears, hose step",Чего открыл рот? Бери шланг — я всё ещё тороплюсь!,"teasing, amused, from above (she is a giant)",in game
-impala_rinse.mp3,Impy (Импи),en,"robot appears, hose step",What are you gaping at? Grab the hose — I'm still in a hurry!,"teasing, amused, from above (she is a giant)",in game
-impala_polish.mp3,Impy (Импи),ru,"dripping wet, cloth step",А теперь скорее протри меня — только очень нежно!,"softer, flirty, slower on «очень нежно»",in game
-impala_polish.mp3,Impy (Импи),en,"dripping wet, cloth step","Now wipe me down, quick — but really gently!","softer, flirty, slower on 'really gently'",in game
-impala_finish.mp3,Impy (Импи),ru,after the wash (hero card),"Ммм, блестяще. Я опаздываю… но к тебе ещё заеду.","pleased, purring, a wink at the end",proposal
-impala_finish.mp3,Impy (Импи),en,after the wash (hero card),"Mmm, brilliant. I'm late… but I'll be back for you.","pleased, purring, a wink at the end",proposal
-wendora_start.mp3,Wanda (Ванда),ru,"car arrives, foam step",Ну наконец-то! Я вся в пыли — займись мной.,"low, confident, lazy drawl",proposal
-wendora_start.mp3,Wanda (Ванда),en,"car arrives, foam step",Finally! I'm covered in dust — take care of me.,"low, confident, lazy drawl",proposal
-wendora_rinse.mp3,Wanda (Ванда),ru,"robot appears, hose step","Эй, красавчик! Бери скорее в руки свой длинный шланг!","bold, teasing, laughing",in game
-wendora_rinse.mp3,Wanda (Ванда),en,"robot appears, hose step","Hey, handsome! Grab that long hose of yours!","bold, teasing, laughing",in game
-wendora_polish.mp3,Wanda (Ванда),ru,"dripping wet, cloth step","Ну-ка, отполируй мою корму хорошенько!","commanding, playful",in game
-wendora_polish.mp3,Wanda (Ванда),en,"dripping wet, cloth step","Come on, give my rear a proper polish!","commanding, playful",in game
-wendora_finish.mp3,Wanda (Ванда),ru,after the wash (hero card),Вот это сервис! Я снова сияю.,"satisfied, warm, slow",proposal
-wendora_finish.mp3,Wanda (Ванда),en,after the wash (hero card),Now that's service! I'm shining again.,"satisfied, warm, slow",proposal
-impala_react_face_hose.mp3,Impy (Импи),ru,"touch: face, hose (rude, −1 ♥)",Ай! В лицо-то зачем?!,"reaction: short, breathy, in character",in game
-impala_react_face_hose.mp3,Impy (Импи),en,"touch: face, hose (rude, −1 ♥)",Ow! Why my face?!,"reaction: short, breathy, in character",in game
-impala_react_face_cloth_1.mp3,Impy (Импи),ru,"touch: face, cloth, visit 1",Ммм… нежнее.,"reaction: short, breathy, in character",in game
-impala_react_face_cloth_1.mp3,Impy (Импи),en,"touch: face, cloth, visit 1",Mmm… gentler.,"reaction: short, breathy, in character",in game
-impala_react_face_cloth_2.mp3,Impy (Импи),ru,"touch: face, cloth, visit 2",Вот так… хорошо.,"reaction: short, breathy, in character",in game
-impala_react_face_cloth_2.mp3,Impy (Импи),en,"touch: face, cloth, visit 2",Like that… nice.,"reaction: short, breathy, in character",in game
-impala_react_face_cloth_3.mp3,Impy (Импи),ru,"touch: face, cloth, visit 3","Хватит, я уже сияю, как витрина.","reaction: short, breathy, in character",in game
-impala_react_face_cloth_3.mp3,Impy (Импи),en,"touch: face, cloth, visit 3","Enough, I'm shining like a shop window.","reaction: short, breathy, in character",in game
-impala_react_lights_1.mp3,Impy (Импи),ru,"touch: lights, any, visit 1","Эй, это мои фары! Аккуратнее.","reaction: short, breathy, in character",in game
-impala_react_lights_1.mp3,Impy (Импи),en,"touch: lights, any, visit 1","Hey, those are my headlights! Careful.","reaction: short, breathy, in character",in game
-impala_react_lights_2.mp3,Impy (Импи),ru,"touch: lights, any, visit 2",Ну… раз начал — протри как следует.,"reaction: short, breathy, in character",in game
-impala_react_lights_2.mp3,Impy (Импи),en,"touch: lights, any, visit 2","Well… since you started, do it properly.","reaction: short, breathy, in character",in game
-impala_react_lights_3.mp3,Impy (Импи),ru,"touch: lights, any, visit 3","Всё-всё, они уже сияют!","reaction: short, breathy, in character",in game
-impala_react_lights_3.mp3,Impy (Импи),en,"touch: lights, any, visit 3","Okay, okay, they're shining already!","reaction: short, breathy, in character",in game
-impala_react_thighs_sponge_1.mp3,Impy (Импи),ru,"touch: thighs, sponge, visit 1",Хи-хи! Щекотно!,"reaction: short, breathy, in character",in game
-impala_react_thighs_sponge_1.mp3,Impy (Импи),en,"touch: thighs, sponge, visit 1",Hee-hee! That tickles!,"reaction: short, breathy, in character",in game
-impala_react_thighs_sponge_2.mp3,Impy (Импи),ru,"touch: thighs, sponge, visit 2","Я же тороплюсь… ну ладно, ещё чуть-чуть.","reaction: short, breathy, in character",in game
-impala_react_thighs_sponge_2.mp3,Impy (Импи),en,"touch: thighs, sponge, visit 2","I'm in a hurry… oh fine, a little more.","reaction: short, breathy, in character",in game
-impala_react_thighs_hose_1.mp3,Impy (Импи),ru,"touch: thighs, hose, visit 1",Ай! Холодная!,"reaction: short, breathy, in character",in game
-impala_react_thighs_hose_1.mp3,Impy (Импи),en,"touch: thighs, hose, visit 1",Eek! It's cold!,"reaction: short, breathy, in character",in game
-impala_react_thighs_hose_2.mp3,Impy (Импи),ru,"touch: thighs, hose, visit 2",Ну хоть бы подогрел…,"reaction: short, breathy, in character",in game
-impala_react_thighs_hose_2.mp3,Impy (Импи),en,"touch: thighs, hose, visit 2",You could at least warm it up…,"reaction: short, breathy, in character",in game
-impala_react_thighs_cloth_1.mp3,Impy (Импи),ru,"touch: thighs, cloth, visit 1",Ммм…,"reaction: short, breathy, in character",in game
-impala_react_thighs_cloth_1.mp3,Impy (Импи),en,"touch: thighs, cloth, visit 1",Mmm…,"reaction: short, breathy, in character",in game
-impala_react_thighs_cloth_2.mp3,Impy (Импи),ru,"touch: thighs, cloth, visit 2",Ты специально так медленно?,"reaction: short, breathy, in character",in game
-impala_react_thighs_cloth_2.mp3,Impy (Импи),en,"touch: thighs, cloth, visit 2",Are you going slow on purpose?,"reaction: short, breathy, in character",in game
-impala_react_rear_1.mp3,Impy (Импи),ru,"touch: rear, any, visit 1",Ой… там меня ещё никто не мыл.,"reaction: short, breathy, in character",in game
-impala_react_rear_1.mp3,Impy (Импи),en,"touch: rear, any, visit 1",Oh… nobody's ever washed me there.,"reaction: short, breathy, in character",in game
-impala_react_rear_2.mp3,Impy (Импи),ru,"touch: rear, any, visit 2",Ну ты и дотошный…,"reaction: short, breathy, in character",in game
-impala_react_rear_2.mp3,Impy (Импи),en,"touch: rear, any, visit 2",Aren't you thorough…,"reaction: short, breathy, in character",in game
-impala_react_toomuch.mp3,Impy (Импи),ru,same spot overdone (−1 ♥),"Эй, не наглей!","sharp, half-joking",in game
-impala_react_toomuch.mp3,Impy (Импи),en,same spot overdone (−1 ♥),"Hey, don't push your luck!","sharp, half-joking",in game
-wendora_react_face_hose.mp3,Wanda (Ванда),ru,"touch: face, hose (rude, −1 ♥)",Эй! Я не просила душ для лица!,"reaction: short, breathy, in character",in game
-wendora_react_face_hose.mp3,Wanda (Ванда),en,"touch: face, hose (rude, −1 ♥)",Hey! I didn't ask for a face shower!,"reaction: short, breathy, in character",in game
-wendora_react_face_cloth_1.mp3,Wanda (Ванда),ru,"touch: face, cloth, visit 1","Ммм, приятно.","reaction: short, breathy, in character",in game
-wendora_react_face_cloth_1.mp3,Wanda (Ванда),en,"touch: face, cloth, visit 1","Mmm, nice.","reaction: short, breathy, in character",in game
-wendora_react_face_cloth_2.mp3,Wanda (Ванда),ru,"touch: face, cloth, visit 2","Смотри мне в глаза, когда трёшь.","reaction: short, breathy, in character",in game
-wendora_react_face_cloth_2.mp3,Wanda (Ванда),en,"touch: face, cloth, visit 2",Look me in the eyes while you wipe.,"reaction: short, breathy, in character",in game
-wendora_react_rear_1.mp3,Wanda (Ванда),ru,"touch: rear, any, visit 1","Да-да, вот здесь! Не останавливайся.","reaction: short, breathy, in character",in game
-wendora_react_rear_1.mp3,Wanda (Ванда),en,"touch: rear, any, visit 1","Yes, right there! Don't stop.","reaction: short, breathy, in character",in game
-wendora_react_rear_2.mp3,Wanda (Ванда),ru,"touch: rear, any, visit 2","Мм, хороший мальчик.","reaction: short, breathy, in character",in game
-wendora_react_rear_2.mp3,Wanda (Ванда),en,"touch: rear, any, visit 2","Mmm, good boy.","reaction: short, breathy, in character",in game
-wendora_react_rear_3.mp3,Wanda (Ванда),ru,"touch: rear, any, visit 3",Смотри не засмотрись.,"reaction: short, breathy, in character",in game
-wendora_react_rear_3.mp3,Wanda (Ванда),en,"touch: rear, any, visit 3","Careful, don't stare.","reaction: short, breathy, in character",in game
-wendora_react_thighs_1.mp3,Wanda (Ванда),ru,"touch: thighs, any, visit 1",Смелый какой.,"reaction: short, breathy, in character",in game
-wendora_react_thighs_1.mp3,Wanda (Ванда),en,"touch: thighs, any, visit 1",Aren't you bold.,"reaction: short, breathy, in character",in game
-wendora_react_thighs_2.mp3,Wanda (Ванда),ru,"touch: thighs, any, visit 2","Ну-ну, не увлекайся.","reaction: short, breathy, in character",in game
-wendora_react_thighs_2.mp3,Wanda (Ванда),en,"touch: thighs, any, visit 2","Easy now, don't get carried away.","reaction: short, breathy, in character",in game
-wendora_react_feet_1.mp3,Wanda (Ванда),ru,"touch: feet, any, visit 1","О, нашёл моё местечко.","reaction: short, breathy, in character",in game
-wendora_react_feet_1.mp3,Wanda (Ванда),en,"touch: feet, any, visit 1","Oh, you found my spot.","reaction: short, breathy, in character",in game
-wendora_react_feet_2.mp3,Wanda (Ванда),ru,"touch: feet, any, visit 2","Ещё… ну ладно, хватит.","reaction: short, breathy, in character",in game
-wendora_react_feet_2.mp3,Wanda (Ванда),en,"touch: feet, any, visit 2","More… okay, that's enough.","reaction: short, breathy, in character",in game
-wendora_react_toomuch.mp3,Wanda (Ванда),ru,same spot overdone (−1 ♥),"Эй, не наглей!","sharp, half-joking",in game
-wendora_react_toomuch.mp3,Wanda (Ванда),en,same spot overdone (−1 ♥),"Hey, don't push your luck!","sharp, half-joking",in game
-pagani_start.mp3,Paola (Паола),ru,"car arrives, foam step","Осторожнее с моим карбоном, ragazzo! Пена — только итальянская.","Italian diva: capricious, theatrical, Italian words with relish",in game
-pagani_start.mp3,Paola (Паола),en,"car arrives, foam step","Careful with my carbon, ragazzo! Only Italian foam, please.","Italian diva: capricious, theatrical, Italian words with relish",in game
-pagani_rinse.mp3,Paola (Паола),ru,"robot appears, hose step","Mamma mia, какой ты маленький! Ну же, смывай — я не могу ждать вечно.","Italian diva: capricious, theatrical, Italian words with relish",in game
-pagani_rinse.mp3,Paola (Паола),en,"robot appears, hose step","Mamma mia, you're tiny! Come on, rinse — I can't wait forever.","Italian diva: capricious, theatrical, Italian words with relish",in game
-pagani_polish.mp3,Paola (Паола),ru,"dripping wet, cloth step","А теперь полируй, пока я не засияю, как на подиуме в Милане.","Italian diva: capricious, theatrical, Italian words with relish",in game
-pagani_polish.mp3,Paola (Паола),en,"dripping wet, cloth step",Now polish until I shine like on a runway in Milan.,"Italian diva: capricious, theatrical, Italian words with relish",in game
-pagani_react_face_hose.mp3,Paola (Паола),ru,"touch: face, hose",Ma che fai?! Мой макияж!,"reaction: short, breathy, in character",in game
-pagani_react_face_hose.mp3,Paola (Паола),en,"touch: face, hose",Ma che fai?! My makeup!,"reaction: short, breathy, in character",in game
-pagani_react_face_cloth_1.mp3,Paola (Паола),ru,"touch: face, cloth","Delicato… вот так, bello.","reaction: short, breathy, in character",in game
-pagani_react_face_cloth_1.mp3,Paola (Паола),en,"touch: face, cloth","Delicato… like that, bello.","reaction: short, breathy, in character",in game
-pagani_react_face_cloth_2.mp3,Paola (Паола),ru,"touch: face, cloth",Ещё немного — и я тебя поцелую. Шучу.,"reaction: short, breathy, in character",in game
-pagani_react_face_cloth_2.mp3,Paola (Паола),en,"touch: face, cloth",A little more and I'll kiss you. Kidding.,"reaction: short, breathy, in character",in game
-pagani_react_spoiler_1.mp3,Paola (Паола),ru,"touch: spoiler, any",Это мой знаменитый спойлер. Можешь любоваться.,"reaction: short, breathy, in character",in game
-pagani_react_spoiler_1.mp3,Paola (Паола),en,"touch: spoiler, any",That's my famous spoiler. You may admire it.,"reaction: short, breathy, in character",in game
-pagani_react_spoiler_2.mp3,Paola (Паола),ru,"touch: spoiler, any","Bravo… ты знаешь, что делаешь.","reaction: short, breathy, in character",in game
-pagani_react_spoiler_2.mp3,Paola (Паола),en,"touch: spoiler, any",Bravo… you know what you're doing.,"reaction: short, breathy, in character",in game
-pagani_react_spoiler_3.mp3,Paola (Паола),ru,"touch: spoiler, any",Basta! Хватит пялиться.,"reaction: short, breathy, in character",in game
-pagani_react_spoiler_3.mp3,Paola (Паола),en,"touch: spoiler, any",Basta! Stop staring.,"reaction: short, breathy, in character",in game
-pagani_react_thighs_sponge_1.mp3,Paola (Паола),ru,"touch: thighs, sponge","Ах! Щекотно, cretino!","reaction: short, breathy, in character",in game
-pagani_react_thighs_sponge_1.mp3,Paola (Паола),en,"touch: thighs, sponge","Ah! That tickles, cretino!","reaction: short, breathy, in character",in game
-pagani_react_thighs_sponge_2.mp3,Paola (Паола),ru,"touch: thighs, sponge",Ладно-ладно… ещё чуть-чуть.,"reaction: short, breathy, in character",in game
-pagani_react_thighs_sponge_2.mp3,Paola (Паола),en,"touch: thighs, sponge","Fine, fine… a little more.","reaction: short, breathy, in character",in game
-pagani_react_thighs_hose_1.mp3,Paola (Паола),ru,"touch: thighs, hose","Холодно! Ты что, не итальянец?","reaction: short, breathy, in character",in game
-pagani_react_thighs_hose_1.mp3,Paola (Паола),en,"touch: thighs, hose",Cold! Aren't you Italian at all?,"reaction: short, breathy, in character",in game
-pagani_react_thighs_cloth_1.mp3,Paola (Паола),ru,"touch: thighs, cloth",Ммм… molto bene.,"reaction: short, breathy, in character",in game
-pagani_react_thighs_cloth_1.mp3,Paola (Паола),en,"touch: thighs, cloth",Mmm… molto bene.,"reaction: short, breathy, in character",in game
-pagani_react_thighs_cloth_2.mp3,Paola (Паола),ru,"touch: thighs, cloth",Ты нарочно так медленно?,"reaction: short, breathy, in character",in game
-pagani_react_thighs_cloth_2.mp3,Paola (Паола),en,"touch: thighs, cloth","Slow on purpose, aren't you?","reaction: short, breathy, in character",in game
-pagani_react_soles_1.mp3,Paola (Паола),ru,"touch: soles, any","Мои ступни?.. Ох, это так интимно…","reaction: short, breathy, in character",in game
-pagani_react_soles_1.mp3,Paola (Паола),en,"touch: soles, any","My soles?.. Oh, that's so intimate…","reaction: short, breathy, in character",in game
-pagani_react_soles_2.mp3,Paola (Паола),ru,"touch: soles, any",Никому не рассказывай.,"reaction: short, breathy, in character",in game
-pagani_react_soles_2.mp3,Paola (Паола),en,"touch: soles, any",Don't tell anyone.,"reaction: short, breathy, in character",in game
-pagani_react_toomuch.mp3,Paola (Паола),ru,same spot overdone (−1 ♥),"Эй, не наглей!","sharp, half-joking",in game
-pagani_react_toomuch.mp3,Paola (Паола),en,same spot overdone (−1 ♥),"Hey, don't push your luck!","sharp, half-joking",in game
+﻿"file","character","lang","when","line","voice / delivery"
+"impala_start.mp3","Impy (Импи)","ru","car arrives, foam step","Ну же, намыль меня скорее — я вся в пыли и ужасно нетерпеливая.","bossy, impatient, bratty and playful; mid-pitch, fast"
+"impala_start.mp3","Impy (Импи)","en","car arrives, foam step","Come on, lather me up — I'm all dusty and terribly impatient.","bossy, impatient, bratty and playful; mid-pitch, fast"
+"impala_rinse.mp3","Impy (Импи)","ru","robot appears, hose step","Что, язык проглотил? Бери шланг и окати меня как следует — я вся горю.","bossy, impatient, bratty and playful; mid-pitch, fast"
+"impala_rinse.mp3","Impy (Импи)","en","robot appears, hose step","Cat got your tongue? Grab the hose and drench me properly — I'm burning up.","bossy, impatient, bratty and playful; mid-pitch, fast"
+"impala_polish.mp3","Impy (Импи)","ru","dripping wet, cloth step","А теперь протри меня насухо… медленно. Да, я передумала торопиться.","bossy, impatient, bratty and playful; mid-pitch, fast"
+"impala_polish.mp3","Impy (Импи)","en","dripping wet, cloth step","Now wipe me dry… slowly. Yes, I've changed my mind about hurrying.","bossy, impatient, bratty and playful; mid-pitch, fast"
+"impala_finish.mp3","Impy (Импи)","ru","after the wash (hero card)","Ммм, блестяще. Я опаздываю… но ради тебя заеду ещё. И не раз.","bossy, impatient, bratty and playful; mid-pitch, fast"
+"impala_finish.mp3","Impy (Импи)","en","after the wash (hero card)","Mmm, brilliant. I'm late… but I'll come back for you. More than once.","bossy, impatient, bratty and playful; mid-pitch, fast"
+"impala_react_face_hose.mp3","Impy (Импи)","ru","touch: face, hose (rude, −1 ♥)","Ай! Не в лицо, нахал! Целься ниже.","reaction: short, breathy · bossy, impatient, bratty and playful; mid-pitch, fast"
+"impala_react_face_hose.mp3","Impy (Импи)","en","touch: face, hose (rude, −1 ♥)","Ow! Not in the face, cheeky! Aim lower.","reaction: short, breathy · bossy, impatient, bratty and playful; mid-pitch, fast"
+"impala_react_face_cloth_1.mp3","Impy (Импи)","ru","touch: face, cloth, visit 1","Ммм… нежнее, сладкий.","reaction: short, breathy · bossy, impatient, bratty and playful; mid-pitch, fast"
+"impala_react_face_cloth_1.mp3","Impy (Импи)","en","touch: face, cloth, visit 1","Mmm… gentler, sweetie.","reaction: short, breathy · bossy, impatient, bratty and playful; mid-pitch, fast"
+"impala_react_face_cloth_2.mp3","Impy (Импи)","ru","touch: face, cloth, visit 2","Вот так… не останавливайся.","reaction: short, breathy · bossy, impatient, bratty and playful; mid-pitch, fast"
+"impala_react_face_cloth_2.mp3","Impy (Импи)","en","touch: face, cloth, visit 2","Like that… don't stop.","reaction: short, breathy · bossy, impatient, bratty and playful; mid-pitch, fast"
+"impala_react_face_cloth_3.mp3","Impy (Импи)","ru","touch: face, cloth, visit 3","Хватит, а то растаю прямо тут.","reaction: short, breathy · bossy, impatient, bratty and playful; mid-pitch, fast"
+"impala_react_face_cloth_3.mp3","Impy (Импи)","en","touch: face, cloth, visit 3","Stop, or I'll melt right here.","reaction: short, breathy · bossy, impatient, bratty and playful; mid-pitch, fast"
+"impala_react_lights_1.mp3","Impy (Импи)","ru","touch: lights, any, visit 1","Нравятся мои фары, да?","reaction: short, breathy · bossy, impatient, bratty and playful; mid-pitch, fast"
+"impala_react_lights_1.mp3","Impy (Импи)","en","touch: lights, any, visit 1","Like my headlights, huh?","reaction: short, breathy · bossy, impatient, bratty and playful; mid-pitch, fast"
+"impala_react_lights_2.mp3","Impy (Импи)","ru","touch: lights, any, visit 2","Раз уж положил на них руку — протри как следует.","reaction: short, breathy · bossy, impatient, bratty and playful; mid-pitch, fast"
+"impala_react_lights_2.mp3","Impy (Импи)","en","touch: lights, any, visit 2","Since you've got your hand on them — polish them properly.","reaction: short, breathy · bossy, impatient, bratty and playful; mid-pitch, fast"
+"impala_react_lights_3.mp3","Impy (Импи)","ru","touch: lights, any, visit 3","Всё, сияют… а ты покраснел.","reaction: short, breathy · bossy, impatient, bratty and playful; mid-pitch, fast"
+"impala_react_lights_3.mp3","Impy (Импи)","en","touch: lights, any, visit 3","There, they're shining… and you're blushing.","reaction: short, breathy · bossy, impatient, bratty and playful; mid-pitch, fast"
+"impala_react_thighs_sponge_1.mp3","Impy (Импи)","ru","touch: thighs, sponge, visit 1","Хи-хи! Щекотно… ещё!","reaction: short, breathy · bossy, impatient, bratty and playful; mid-pitch, fast"
+"impala_react_thighs_sponge_1.mp3","Impy (Импи)","en","touch: thighs, sponge, visit 1","Hee-hee! That tickles… more!","reaction: short, breathy · bossy, impatient, bratty and playful; mid-pitch, fast"
+"impala_react_thighs_sponge_2.mp3","Impy (Импи)","ru","touch: thighs, sponge, visit 2","Ладно… ещё чуть-чуть выше.","reaction: short, breathy · bossy, impatient, bratty and playful; mid-pitch, fast"
+"impala_react_thighs_sponge_2.mp3","Impy (Импи)","en","touch: thighs, sponge, visit 2","Okay… a little higher.","reaction: short, breathy · bossy, impatient, bratty and playful; mid-pitch, fast"
+"impala_react_thighs_hose_1.mp3","Impy (Импи)","ru","touch: thighs, hose, visit 1","Ах! Холодная!.. А теперь горячо.","reaction: short, breathy · bossy, impatient, bratty and playful; mid-pitch, fast"
+"impala_react_thighs_hose_1.mp3","Impy (Импи)","en","touch: thighs, hose, visit 1","Ah! Cold!.. and now it's hot.","reaction: short, breathy · bossy, impatient, bratty and playful; mid-pitch, fast"
+"impala_react_thighs_hose_2.mp3","Impy (Импи)","ru","touch: thighs, hose, visit 2","Мурашки по всему кузову…","reaction: short, breathy · bossy, impatient, bratty and playful; mid-pitch, fast"
+"impala_react_thighs_hose_2.mp3","Impy (Импи)","en","touch: thighs, hose, visit 2","Goosebumps all over my body…","reaction: short, breathy · bossy, impatient, bratty and playful; mid-pitch, fast"
+"impala_react_thighs_cloth_1.mp3","Impy (Импи)","ru","touch: thighs, cloth, visit 1","Ммм…","reaction: short, breathy · bossy, impatient, bratty and playful; mid-pitch, fast"
+"impala_react_thighs_cloth_1.mp3","Impy (Импи)","en","touch: thighs, cloth, visit 1","Mmm…","reaction: short, breathy · bossy, impatient, bratty and playful; mid-pitch, fast"
+"impala_react_thighs_cloth_2.mp3","Impy (Импи)","ru","touch: thighs, cloth, visit 2","Ты специально так медленно? Мне нравится.","reaction: short, breathy · bossy, impatient, bratty and playful; mid-pitch, fast"
+"impala_react_thighs_cloth_2.mp3","Impy (Импи)","en","touch: thighs, cloth, visit 2","Going slow on purpose? I like it.","reaction: short, breathy · bossy, impatient, bratty and playful; mid-pitch, fast"
+"impala_react_rear_1.mp3","Impy (Импи)","ru","touch: rear (secret), any, visit 1","Ой… туда меня ещё никто не мыл.","reaction: short, breathy · bossy, impatient, bratty and playful; mid-pitch, fast"
+"impala_react_rear_1.mp3","Impy (Импи)","en","touch: rear (secret), any, visit 1","Oh… nobody's ever washed me there.","reaction: short, breathy · bossy, impatient, bratty and playful; mid-pitch, fast"
+"impala_react_rear_2.mp3","Impy (Импи)","ru","touch: rear (secret), any, visit 2","Ну ты и дотошный… продолжай.","reaction: short, breathy · bossy, impatient, bratty and playful; mid-pitch, fast"
+"impala_react_rear_2.mp3","Impy (Импи)","en","touch: rear (secret), any, visit 2","Aren't you thorough… keep going.","reaction: short, breathy · bossy, impatient, bratty and playful; mid-pitch, fast"
+"impala_react_toomuch_1.mp3","Impy (Импи)","ru","one spot overdone (−1 ♥)","Эй, не наглей! Я ещё не решила, нравишься ли ты мне.","sharp, half-joking · bossy, impatient, bratty and playful; mid-pitch, fast"
+"impala_react_toomuch_1.mp3","Impy (Импи)","en","one spot overdone (−1 ♥)","Hey, slow down! I haven't decided if I like you yet.","sharp, half-joking · bossy, impatient, bratty and playful; mid-pitch, fast"
+"impala_react_toomuch_2.mp3","Impy (Импи)","ru","one spot overdone (−1 ♥)","Хватит тереть одно место — у меня ещё целый кузов!","sharp, half-joking · bossy, impatient, bratty and playful; mid-pitch, fast"
+"impala_react_toomuch_2.mp3","Impy (Импи)","en","one spot overdone (−1 ♥)","Stop rubbing one spot — I've got a whole body here!","sharp, half-joking · bossy, impatient, bratty and playful; mid-pitch, fast"
+"impala_react_toomuch_3.mp3","Impy (Импи)","ru","one spot overdone (−1 ♥)","Ну всё, нахал, остынь.","sharp, half-joking · bossy, impatient, bratty and playful; mid-pitch, fast"
+"impala_react_toomuch_3.mp3","Impy (Импи)","en","one spot overdone (−1 ♥)","That's it, cheeky, cool off.","sharp, half-joking · bossy, impatient, bratty and playful; mid-pitch, fast"
+"wendora_start.mp3","Wanda (Ванда)","ru","car arrives, foam step","Наконец-то. Я вся пыльная и очень соскучилась по крепким рукам.","low, confident, lazy drawl; teasing, laughs easily"
+"wendora_start.mp3","Wanda (Ванда)","en","car arrives, foam step","Finally. I'm all dusty and I've missed strong hands.","low, confident, lazy drawl; teasing, laughs easily"
+"wendora_rinse.mp3","Wanda (Ванда)","ru","robot appears, hose step","Эй, красавчик! Бери свой длинный шланг — и не жалей напора.","low, confident, lazy drawl; teasing, laughs easily"
+"wendora_rinse.mp3","Wanda (Ванда)","en","robot appears, hose step","Hey, handsome! Grab that long hose of yours — and don't spare the pressure.","low, confident, lazy drawl; teasing, laughs easily"
+"wendora_polish.mp3","Wanda (Ванда)","ru","dripping wet, cloth step","Отполируй мою корму хорошенько. Я люблю, когда стараются.","low, confident, lazy drawl; teasing, laughs easily"
+"wendora_polish.mp3","Wanda (Ванда)","en","dripping wet, cloth step","Polish my rear nice and good. I like it when someone tries hard.","low, confident, lazy drawl; teasing, laughs easily"
+"wendora_finish.mp3","Wanda (Ванда)","ru","after the wash (hero card)","Вот это сервис… Я снова сияю, а ты весь мокрый. Мило.","low, confident, lazy drawl; teasing, laughs easily"
+"wendora_finish.mp3","Wanda (Ванда)","en","after the wash (hero card)","Now that's service… I'm shining again and you're soaking wet. Cute.","low, confident, lazy drawl; teasing, laughs easily"
+"wendora_react_face_hose.mp3","Wanda (Ванда)","ru","touch: face, hose (rude, −1 ♥)","Душ для лица я не заказывала!","reaction: short, breathy · low, confident, lazy drawl; teasing, laughs easily"
+"wendora_react_face_hose.mp3","Wanda (Ванда)","en","touch: face, hose (rude, −1 ♥)","I didn't order a face shower!","reaction: short, breathy · low, confident, lazy drawl; teasing, laughs easily"
+"wendora_react_face_cloth_1.mp3","Wanda (Ванда)","ru","touch: face, cloth, visit 1","Ммм, приятно.","reaction: short, breathy · low, confident, lazy drawl; teasing, laughs easily"
+"wendora_react_face_cloth_1.mp3","Wanda (Ванда)","en","touch: face, cloth, visit 1","Mmm, nice.","reaction: short, breathy · low, confident, lazy drawl; teasing, laughs easily"
+"wendora_react_face_cloth_2.mp3","Wanda (Ванда)","ru","touch: face, cloth, visit 2","Смотри мне в глаза, когда трёшь.","reaction: short, breathy · low, confident, lazy drawl; teasing, laughs easily"
+"wendora_react_face_cloth_2.mp3","Wanda (Ванда)","en","touch: face, cloth, visit 2","Look me in the eyes while you wipe.","reaction: short, breathy · low, confident, lazy drawl; teasing, laughs easily"
+"wendora_react_rear_1.mp3","Wanda (Ванда)","ru","touch: rear, any, visit 1","Да-да, вот здесь! Не останавливайся.","reaction: short, breathy · low, confident, lazy drawl; teasing, laughs easily"
+"wendora_react_rear_1.mp3","Wanda (Ванда)","en","touch: rear, any, visit 1","Yes, right there! Don't stop.","reaction: short, breathy · low, confident, lazy drawl; teasing, laughs easily"
+"wendora_react_rear_2.mp3","Wanda (Ванда)","ru","touch: rear, any, visit 2","Мм, хороший мальчик… сильнее.","reaction: short, breathy · low, confident, lazy drawl; teasing, laughs easily"
+"wendora_react_rear_2.mp3","Wanda (Ванда)","en","touch: rear, any, visit 2","Mmm, good boy… harder.","reaction: short, breathy · low, confident, lazy drawl; teasing, laughs easily"
+"wendora_react_rear_3.mp3","Wanda (Ванда)","ru","touch: rear, any, visit 3","Ещё чуть-чуть — и я вся твоя. Шучу. Наверное.","reaction: short, breathy · low, confident, lazy drawl; teasing, laughs easily"
+"wendora_react_rear_3.mp3","Wanda (Ванда)","en","touch: rear, any, visit 3","A little more and I'm all yours. Kidding. Probably.","reaction: short, breathy · low, confident, lazy drawl; teasing, laughs easily"
+"wendora_react_thighs_1.mp3","Wanda (Ванда)","ru","touch: thighs, any, visit 1","Смелый какой. Мне нравится.","reaction: short, breathy · low, confident, lazy drawl; teasing, laughs easily"
+"wendora_react_thighs_1.mp3","Wanda (Ванда)","en","touch: thighs, any, visit 1","Aren't you bold. I like it.","reaction: short, breathy · low, confident, lazy drawl; teasing, laughs easily"
+"wendora_react_thighs_2.mp3","Wanda (Ванда)","ru","touch: thighs, any, visit 2","Руки выше не задирай… пока.","reaction: short, breathy · low, confident, lazy drawl; teasing, laughs easily"
+"wendora_react_thighs_2.mp3","Wanda (Ванда)","en","touch: thighs, any, visit 2","Keep those hands low… for now.","reaction: short, breathy · low, confident, lazy drawl; teasing, laughs easily"
+"wendora_react_feet_1.mp3","Wanda (Ванда)","ru","touch: feet (secret), any, visit 1","О, нашёл моё местечко…","reaction: short, breathy · low, confident, lazy drawl; teasing, laughs easily"
+"wendora_react_feet_1.mp3","Wanda (Ванда)","en","touch: feet (secret), any, visit 1","Oh, you found my spot…","reaction: short, breathy · low, confident, lazy drawl; teasing, laughs easily"
+"wendora_react_feet_2.mp3","Wanda (Ванда)","ru","touch: feet (secret), any, visit 2","Ах… хватит, а то влюблюсь.","reaction: short, breathy · low, confident, lazy drawl; teasing, laughs easily"
+"wendora_react_feet_2.mp3","Wanda (Ванда)","en","touch: feet (secret), any, visit 2","Ah… stop, or I'll fall in love.","reaction: short, breathy · low, confident, lazy drawl; teasing, laughs easily"
+"wendora_react_toomuch_1.mp3","Wanda (Ванда)","ru","one spot overdone (−1 ♥)","Полегче, жеребец. Я не железная… хотя да, железная.","sharp, half-joking · low, confident, lazy drawl; teasing, laughs easily"
+"wendora_react_toomuch_1.mp3","Wanda (Ванда)","en","one spot overdone (−1 ♥)","Easy, stallion. I'm not made of steel… oh wait, I am.","sharp, half-joking · low, confident, lazy drawl; teasing, laughs easily"
+"wendora_react_toomuch_2.mp3","Wanda (Ванда)","ru","one spot overdone (−1 ♥)","Эй, ты меня так до дыр протрёшь.","sharp, half-joking · low, confident, lazy drawl; teasing, laughs easily"
+"wendora_react_toomuch_2.mp3","Wanda (Ванда)","en","one spot overdone (−1 ♥)","Hey, you'll rub a hole in me.","sharp, half-joking · low, confident, lazy drawl; teasing, laughs easily"
+"wendora_react_toomuch_3.mp3","Wanda (Ванда)","ru","one spot overdone (−1 ♥)","Не наглей — я тебе не бесплатная мойка.","sharp, half-joking · low, confident, lazy drawl; teasing, laughs easily"
+"wendora_react_toomuch_3.mp3","Wanda (Ванда)","en","one spot overdone (−1 ♥)","Don't push it — I'm not a free car wash.","sharp, half-joking · low, confident, lazy drawl; teasing, laughs easily"
+"pagani_start.mp3","Paola (Паола)","ru","car arrives, foam step","Осторожнее с моим карбоном, ragazzo… хотя нет — трогай смелее.","Italian diva: capricious, theatrical, savours the Italian words"
+"pagani_start.mp3","Paola (Паола)","en","car arrives, foam step","Careful with my carbon, ragazzo… actually, no — touch me bolder.","Italian diva: capricious, theatrical, savours the Italian words"
+"pagani_rinse.mp3","Paola (Паола)","ru","robot appears, hose step","Mamma mia, какой ты маленький! Ну же, облей меня с головы до шин.","Italian diva: capricious, theatrical, savours the Italian words"
+"pagani_rinse.mp3","Paola (Паола)","en","robot appears, hose step","Mamma mia, you're tiny! Come on, soak me from head to tyres.","Italian diva: capricious, theatrical, savours the Italian words"
+"pagani_polish.mp3","Paola (Паола)","ru","dripping wet, cloth step","Полируй, пока не засияю, как на подиуме в Милане… и не спеши, amore.","Italian diva: capricious, theatrical, savours the Italian words"
+"pagani_polish.mp3","Paola (Паола)","en","dripping wet, cloth step","Polish until I shine like a Milan runway… and don't rush, amore.","Italian diva: capricious, theatrical, savours the Italian words"
+"pagani_react_face_hose.mp3","Paola (Паола)","ru","touch: face, hose (rude, −1 ♥)","Ma che fai?! Мой макияж!","reaction: short, breathy · Italian diva: capricious, theatrical, savours the Italian words"
+"pagani_react_face_hose.mp3","Paola (Паола)","en","touch: face, hose (rude, −1 ♥)","Ma che fai?! My makeup!","reaction: short, breathy · Italian diva: capricious, theatrical, savours the Italian words"
+"pagani_react_face_cloth_1.mp3","Paola (Паола)","ru","touch: face, cloth, visit 1","Delicato… вот так, bello.","reaction: short, breathy · Italian diva: capricious, theatrical, savours the Italian words"
+"pagani_react_face_cloth_1.mp3","Paola (Паола)","en","touch: face, cloth, visit 1","Delicato… like that, bello.","reaction: short, breathy · Italian diva: capricious, theatrical, savours the Italian words"
+"pagani_react_face_cloth_2.mp3","Paola (Паола)","ru","touch: face, cloth, visit 2","Ещё немного — и я тебя поцелую. Не шучу.","reaction: short, breathy · Italian diva: capricious, theatrical, savours the Italian words"
+"pagani_react_face_cloth_2.mp3","Paola (Паола)","en","touch: face, cloth, visit 2","A little more and I'll kiss you. Not kidding.","reaction: short, breathy · Italian diva: capricious, theatrical, savours the Italian words"
+"pagani_react_spoiler_1.mp3","Paola (Паола)","ru","touch: spoiler, any, visit 1","Мой знаменитый спойлер. Можешь любоваться… и трогать.","reaction: short, breathy · Italian diva: capricious, theatrical, savours the Italian words"
+"pagani_react_spoiler_1.mp3","Paola (Паола)","en","touch: spoiler, any, visit 1","My famous spoiler. You may admire it… and touch.","reaction: short, breathy · Italian diva: capricious, theatrical, savours the Italian words"
+"pagani_react_spoiler_2.mp3","Paola (Паола)","ru","touch: spoiler, any, visit 2","Bravo… ты знаешь, что делаешь.","reaction: short, breathy · Italian diva: capricious, theatrical, savours the Italian words"
+"pagani_react_spoiler_2.mp3","Paola (Паола)","en","touch: spoiler, any, visit 2","Bravo… you know what you're doing.","reaction: short, breathy · Italian diva: capricious, theatrical, savours the Italian words"
+"pagani_react_spoiler_3.mp3","Paola (Паола)","ru","touch: spoiler, any, visit 3","Basta! А то мотор перегреется.","reaction: short, breathy · Italian diva: capricious, theatrical, savours the Italian words"
+"pagani_react_spoiler_3.mp3","Paola (Паола)","en","touch: spoiler, any, visit 3","Basta! Or my engine will overheat.","reaction: short, breathy · Italian diva: capricious, theatrical, savours the Italian words"
+"pagani_react_thighs_sponge_1.mp3","Paola (Паола)","ru","touch: thighs, sponge, visit 1","Ах! Щекотно, cretino… ещё!","reaction: short, breathy · Italian diva: capricious, theatrical, savours the Italian words"
+"pagani_react_thighs_sponge_1.mp3","Paola (Паола)","en","touch: thighs, sponge, visit 1","Ah! That tickles, cretino… more!","reaction: short, breathy · Italian diva: capricious, theatrical, savours the Italian words"
+"pagani_react_thighs_sponge_2.mp3","Paola (Паола)","ru","touch: thighs, sponge, visit 2","Ладно-ладно… чуть выше.","reaction: short, breathy · Italian diva: capricious, theatrical, savours the Italian words"
+"pagani_react_thighs_sponge_2.mp3","Paola (Паола)","en","touch: thighs, sponge, visit 2","Fine, fine… a little higher.","reaction: short, breathy · Italian diva: capricious, theatrical, savours the Italian words"
+"pagani_react_thighs_hose_1.mp3","Paola (Паола)","ru","touch: thighs, hose, visit 1","Холодно! Согрей меня взглядом.","reaction: short, breathy · Italian diva: capricious, theatrical, savours the Italian words"
+"pagani_react_thighs_hose_1.mp3","Paola (Паола)","en","touch: thighs, hose, visit 1","Cold! Warm me up with your eyes.","reaction: short, breathy · Italian diva: capricious, theatrical, savours the Italian words"
+"pagani_react_thighs_cloth_1.mp3","Paola (Паола)","ru","touch: thighs, cloth, visit 1","Ммм… molto bene.","reaction: short, breathy · Italian diva: capricious, theatrical, savours the Italian words"
+"pagani_react_thighs_cloth_1.mp3","Paola (Паола)","en","touch: thighs, cloth, visit 1","Mmm… molto bene.","reaction: short, breathy · Italian diva: capricious, theatrical, savours the Italian words"
+"pagani_react_thighs_cloth_2.mp3","Paola (Паола)","ru","touch: thighs, cloth, visit 2","Нарочно так медленно? Perfetto.","reaction: short, breathy · Italian diva: capricious, theatrical, savours the Italian words"
+"pagani_react_thighs_cloth_2.mp3","Paola (Паола)","en","touch: thighs, cloth, visit 2","Slow on purpose? Perfetto.","reaction: short, breathy · Italian diva: capricious, theatrical, savours the Italian words"
+"pagani_react_soles_1.mp3","Paola (Паола)","ru","touch: soles (secret), any, visit 1","Мои ступни?.. Ох, это так интимно…","reaction: short, breathy · Italian diva: capricious, theatrical, savours the Italian words"
+"pagani_react_soles_1.mp3","Paola (Паола)","en","touch: soles (secret), any, visit 1","My soles?.. Oh, that's so intimate…","reaction: short, breathy · Italian diva: capricious, theatrical, savours the Italian words"
+"pagani_react_soles_2.mp3","Paola (Паола)","ru","touch: soles (secret), any, visit 2","Никому не рассказывай, amore.","reaction: short, breathy · Italian diva: capricious, theatrical, savours the Italian words"
+"pagani_react_soles_2.mp3","Paola (Паола)","en","touch: soles (secret), any, visit 2","Don't tell anyone, amore.","reaction: short, breathy · Italian diva: capricious, theatrical, savours the Italian words"
+"pagani_react_toomuch_1.mp3","Paola (Паола)","ru","one spot overdone (−1 ♥)","Basta! Сначала цветы, потом всё остальное.","sharp, half-joking · Italian diva: capricious, theatrical, savours the Italian words"
+"pagani_react_toomuch_1.mp3","Paola (Паола)","en","one spot overdone (−1 ♥)","Basta! Flowers first, then everything else.","sharp, half-joking · Italian diva: capricious, theatrical, savours the Italian words"
+"pagani_react_toomuch_2.mp3","Paola (Паола)","ru","one spot overdone (−1 ♥)","Ma dai! Ты слишком увлёкся, ragazzo.","sharp, half-joking · Italian diva: capricious, theatrical, savours the Italian words"
+"pagani_react_toomuch_2.mp3","Paola (Паола)","en","one spot overdone (−1 ♥)","Ma dai! You're getting carried away, ragazzo.","sharp, half-joking · Italian diva: capricious, theatrical, savours the Italian words"
+"pagani_react_toomuch_3.mp3","Paola (Паола)","ru","one spot overdone (−1 ♥)","Ещё раз — и я позвоню своему адвокату в Модену.","sharp, half-joking · Italian diva: capricious, theatrical, savours the Italian words"
+"pagani_react_toomuch_3.mp3","Paola (Паола)","en","one spot overdone (−1 ♥)","Once more and I'm calling my lawyer in Modena.","sharp, half-joking · Italian diva: capricious, theatrical, savours the Italian words"
