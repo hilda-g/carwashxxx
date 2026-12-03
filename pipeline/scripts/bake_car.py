@@ -1,5 +1,5 @@
 """Meshy HD FBX -> low-poly + new UV + baked 2K textures -> GLB.
-Usage: python3 bake_car.py -- <src_dir> <out_dir> <target_tris> <tex_size>
+Usage: python3 -P bake_car.py -- <src_dir> <out_dir> <target_tris> <tex_size> [max_source_faces]
 src_dir must contain car.fbx, car.png, car_normal.png, car_roughness.png, car_metallic.png
 """
 import bpy, sys, os, time, math
@@ -18,6 +18,13 @@ bpy.context.view_layer.objects.active = hi
 hi.select_set(True)
 bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
 log('imported', len(hi.data.polygons), 'faces')
+
+# optional 5th arg: cap the HD source (a 4K bake of a 2.8M-face source does not fit in 7 GB of RAM)
+HI_MAX = int(args[4]) if len(args) > 4 else 0
+if HI_MAX and len(hi.data.polygons) > HI_MAX:
+    md = hi.modifiers.new('cap', 'DECIMATE'); md.ratio = HI_MAX / len(hi.data.polygons)
+    bpy.ops.object.modifier_apply(modifier=md.name)
+    log('source capped to', len(hi.data.polygons), 'faces')
 
 # --- source material built from Meshy maps (ignore whatever the FBX made)
 def img(name, color):
