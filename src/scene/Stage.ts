@@ -98,8 +98,12 @@ export class Stage {
     this.composer.addPass(new RenderPass(this.scene, this.camera));
 
     // soft background blur when standing next to the giant (focus set every frame by the game)
-    this.bokeh = new BokehPass(this.scene, this.camera, { focus: 3, aperture: 0.0012, maxblur: 0.005 });
+    this.bokeh = new BokehPass(this.scene, this.camera, { focus: 3, aperture: 0.0016, maxblur: 0.006 });
     this.bokeh.enabled = false;
+    // far-only: everything nearer than the focus (the whole subject) stays sharp; blur grows behind it
+    const mb = (this.bokeh as unknown as { materialBokeh: THREE.ShaderMaterial }).materialBokeh;
+    mb.fragmentShader = mb.fragmentShader.replace('float factor = ( focus + viewZ );', 'float factor = min( focus + viewZ, 0.0 );');
+    mb.needsUpdate = true;
     this.composer.addPass(this.bokeh);
     // threshold 1.6: only the HDR neon (colours > 1, toneMapped:false) blooms, not the car paint
     this.bloom = new UnrealBloomPass(new THREE.Vector2(1280, 720), 0.35, 0.3, 1.6);
