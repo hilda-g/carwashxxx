@@ -105,4 +105,33 @@ export const CARS: CarDef[] = [
       polish: { ru: 'Ну-ка, отполируй мою корму хорошенько!', en: 'Come on, give my rear a proper polish!' },
     },
   },
+  {
+    id: 'pagani',
+    name: { ru: 'Паола', en: 'Paola' }, // placeholder name: an Italian diva
+    car: 'assets/cars/pagani/car.glb',
+    robot: { url: 'assets/cars/pagani/robot.glb', height: 3.7, rotY: 0 },
+    zones: [
+      { id: 'face', at: 'head', r: 0.09, rude: ['hose'], lines: {
+        hose: [{ ru: 'Ma che fai?! Мой макияж!', en: 'Ma che fai?! My makeup!' }],
+        cloth: [{ ru: 'Delicato… вот так, bello.', en: 'Delicato… like that, bello.' }, { ru: 'Ещё немного — и я тебя поцелую. Шучу.', en: "A little more and I'll kiss you. Kidding." }] } },
+      { id: 'spoiler', at: [-0.3, 0.4, 0.03], r: 0.14, lines: {
+        any: [{ ru: 'Это мой знаменитый спойлер. Можешь любоваться.', en: "That's my famous spoiler. You may admire it." }, { ru: 'Bravo… ты знаешь, что делаешь.', en: "Bravo… you know what you're doing." }, { ru: 'Basta! Хватит пялиться.', en: 'Basta! Stop staring.' }] } },
+      { id: 'thighs', at: [0.08, 0.32, 0.13], r: 0.13, lines: {
+        sponge: [{ ru: 'Ах! Щекотно, cretino!', en: 'Ah! That tickles, cretino!' }, { ru: 'Ладно-ладно… ещё чуть-чуть.', en: 'Fine, fine… a little more.' }],
+        hose: [{ ru: 'Холодно! Ты что, не итальянец?', en: "Cold! Aren't you Italian at all?" }],
+        cloth: [{ ru: 'Ммм… molto bene.', en: 'Mmm… molto bene.' }, { ru: 'Ты нарочно так медленно?', en: "Slow on purpose, aren't you?" }] } },
+      { id: 'soles', at: [-0.1, 0.08, -0.12], r: 0.13, secret: true, lines: {
+        any: [{ ru: 'Мои ступни?.. Ох, это так интимно…', en: "My soles?.. Oh, that's so intimate…" }, { ru: 'Никому не рассказывай.', en: "Don't tell anyone." }] } },
+    ],
+    art: 'assets/cars/pagani/art.webp',
+    rotY: -Math.PI / 2,
+    length: 2.6, // a low hypercar
+    orbit: { yaw: 0.6, pitch: 0.14, dist: 4.2 },
+    demo: false,
+    lines: {
+      start: { ru: 'Осторожнее с моим карбоном, ragazzo! Пена — только итальянская.', en: 'Careful with my carbon, ragazzo! Only Italian foam, please.' },
+      rinse: { ru: 'Mamma mia, какой ты маленький! Ну же, смывай — я не могу ждать вечно.', en: "Mamma mia, you're tiny! Come on, rinse — I can't wait forever." },
+      polish: { ru: 'А теперь полируй, пока я не засияю, как на подиуме в Милане.', en: 'Now polish until I shine like on a runway in Milan.' },
+    },
+  },
 ];

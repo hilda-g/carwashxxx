@@ -69,3 +69,37 @@ wendora_react_feet_2.mp3,Wanda (Ванда),ru,"touch: feet, any, visit 2","Ещ
 wendora_react_feet_2.mp3,Wanda (Ванда),en,"touch: feet, any, visit 2","More… okay, that's enough.","reaction: short, breathy, in character",in game
 wendora_react_toomuch.mp3,Wanda (Ванда),ru,same spot overdone (−1 ♥),"Эй, не наглей!","sharp, half-joking",in game
 wendora_react_toomuch.mp3,Wanda (Ванда),en,same spot overdone (−1 ♥),"Hey, don't push your luck!","sharp, half-joking",in game
+pagani_start.mp3,Paola (Паола),ru,"car arrives, foam step","Осторожнее с моим карбоном, ragazzo! Пена — только итальянская.","Italian diva: capricious, theatrical, Italian words with relish",in game
+pagani_start.mp3,Paola (Паола),en,"car arrives, foam step","Careful with my carbon, ragazzo! Only Italian foam, please.","Italian diva: capricious, theatrical, Italian words with relish",in game
+pagani_rinse.mp3,Paola (Паола),ru,"robot appears, hose step","Mamma mia, какой ты маленький! Ну же, смывай — я не могу ждать вечно.","Italian diva: capricious, theatrical, Italian words with relish",in game
+pagani_rinse.mp3,Paola (Паола),en,"robot appears, hose step","Mamma mia, you're tiny! Come on, rinse — I can't wait forever.","Italian diva: capricious, theatrical, Italian words with relish",in game
+pagani_polish.mp3,Paola (Паола),ru,"dripping wet, cloth step","А теперь полируй, пока я не засияю, как на подиуме в Милане.","Italian diva: capricious, theatrical, Italian words with relish",in game
+pagani_polish.mp3,Paola (Паола),en,"dripping wet, cloth step",Now polish until I shine like on a runway in Milan.,"Italian diva: capricious, theatrical, Italian words with relish",in game
+pagani_react_face_hose.mp3,Paola (Паола),ru,"touch: face, hose",Ma che fai?! Мой макияж!,"reaction: short, breathy, in character",in game
+pagani_react_face_hose.mp3,Paola (Паола),en,"touch: face, hose",Ma che fai?! My makeup!,"reaction: short, breathy, in character",in game
+pagani_react_face_cloth_1.mp3,Paola (Паола),ru,"touch: face, cloth","Delicato… вот так, bello.","reaction: short, breathy, in character",in game
+pagani_react_face_cloth_1.mp3,Paola (Паола),en,"touch: face, cloth","Delicato… like that, bello.","reaction: short, breathy, in character",in game
+pagani_react_face_cloth_2.mp3,Paola (Паола),ru,"touch: face, cloth",Ещё немного — и я тебя поцелую. Шучу.,"reaction: short, breathy, in character",in game
+pagani_react_face_cloth_2.mp3,Paola (Паола),en,"touch: face, cloth",A little more and I'll kiss you. Kidding.,"reaction: short, breathy, in character",in game
+pagani_react_spoiler_1.mp3,Paola (Паола),ru,"touch: spoiler, any",Это мой знаменитый спойлер. Можешь любоваться.,"reaction: short, breathy, in character",in game
+pagani_react_spoiler_1.mp3,Paola (Паола),en,"touch: spoiler, any",That's my famous spoiler. You may admire it.,"reaction: short, breathy, in character",in game
+pagani_react_spoiler_2.mp3,Paola (Паола),ru,"touch: spoiler, any","Bravo… ты знаешь, что делаешь.","reaction: short, breathy, in character",in game
+pagani_react_spoiler_2.mp3,Paola (Паола),en,"touch: spoiler, any",Bravo… you know what you're doing.,"reaction: short, breathy, in character",in game
+pagani_react_spoiler_3.mp3,Paola (Паола),ru,"touch: spoiler, any",Basta! Хватит пялиться.,"reaction: short, breathy, in character",in game
+pagani_react_spoiler_3.mp3,Paola (Паола),en,"touch: spoiler, any",Basta! Stop staring.,"reaction: short, breathy, in character",in game
+pagani_react_thighs_sponge_1.mp3,Paola (Паола),ru,"touch: thighs, sponge","Ах! Щекотно, cretino!","reaction: short, breathy, in character",in game
+pagani_react_thighs_sponge_1.mp3,Paola (Паола),en,"touch: thighs, sponge","Ah! That tickles, cretino!","reaction: short, breathy, in character",in game
+pagani_react_thighs_sponge_2.mp3,Paola (Паола),ru,"touch: thighs, sponge",Ладно-ладно… ещё чуть-чуть.,"reaction: short, breathy, in character",in game
+pagani_react_thighs_sponge_2.mp3,Paola (Паола),en,"touch: thighs, sponge","Fine, fine… a little more.","reaction: short, breathy, in character",in game
+pagani_react_thighs_hose_1.mp3,Paola (Паола),ru,"touch: thighs, hose","Холодно! Ты что, не итальянец?","reaction: short, breathy, in character",in game
+pagani_react_thighs_hose_1.mp3,Paola (Паола),en,"touch: thighs, hose",Cold! Aren't you Italian at all?,"reaction: short, breathy, in character",in game
+pagani_react_thighs_cloth_1.mp3,Paola (Паола),ru,"touch: thighs, cloth",Ммм… molto bene.,"reaction: short, breathy, in character",in game
+pagani_react_thighs_cloth_1.mp3,Paola (Паола),en,"touch: thighs, cloth",Mmm… molto bene.,"reaction: short, breathy, in character",in game
+pagani_react_thighs_cloth_2.mp3,Paola (Паола),ru,"touch: thighs, cloth",Ты нарочно так медленно?,"reaction: short, breathy, in character",in game
+pagani_react_thighs_cloth_2.mp3,Paola (Паола),en,"touch: thighs, cloth","Slow on purpose, aren't you?","reaction: short, breathy, in character",in game
+pagani_react_soles_1.mp3,Paola (Паола),ru,"touch: soles, any","Мои ступни?.. Ох, это так интимно…","reaction: short, breathy, in character",in game
+pagani_react_soles_1.mp3,Paola (Паола),en,"touch: soles, any","My soles?.. Oh, that's so intimate…","reaction: short, breathy, in character",in game
+pagani_react_soles_2.mp3,Paola (Паола),ru,"touch: soles, any",Никому не рассказывай.,"reaction: short, breathy, in character",in game
+pagani_react_soles_2.mp3,Paola (Паола),en,"touch: soles, any",Don't tell anyone.,"reaction: short, breathy, in character",in game
+pagani_react_toomuch.mp3,Paola (Паола),ru,same spot overdone (−1 ♥),"Эй, не наглей!","sharp, half-joking",in game
+pagani_react_toomuch.mp3,Paola (Паола),en,same spot overdone (−1 ♥),"Hey, don't push your luck!","sharp, half-joking",in game
