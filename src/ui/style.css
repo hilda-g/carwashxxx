@@ -64,6 +64,8 @@ h1 b{color:var(--red);font-weight:400}
 /* title (prototype neon sign) */
 #title{background:radial-gradient(ellipse at 50% 120%,#ff1a3c33,transparent 60%),#000;align-items:center;justify-content:center}
 .tcard{display:flex;flex-direction:column;align-items:center;gap:40px;padding:20px;text-align:center}
+/* the label is in the HTML and the width fixed, so the button does not grow when the script and the font arrive */
+#start{min-width:220px}
 .neon{font:clamp(48px,11vw,120px)/1 Lobster,cursive;color:#fff;margin:0;text-shadow:0 0 6px #fff,0 0 18px #ffd9e0,0 0 40px #ff3b5c,0 0 80px #ff1f45;animation:flick 6s infinite}
 .neon span{font:clamp(34px,7vw,76px)/1 "Russo One",sans-serif;color:#ff2a3d;margin-left:.25em;vertical-align:.18em;text-shadow:0 0 6px #ff8a94,0 0 20px #ff2a3d,0 0 50px #ff0018,0 0 90px #ff0018}
 @keyframes flick{0%,18%,22%,62%,64%,100%{opacity:1}20%,63%{opacity:.55}}
