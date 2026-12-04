@@ -167,7 +167,9 @@ if (import.meta.env.DEV || new URLSearchParams(location.search).has('dev')) {
   });
 }
 
-// dev stats: FPS, triangles, draw calls
+// dev stats: FPS, triangles, draw calls; hidden until the logo in the header is double-clicked (shown at once with ?dev)
+stats.classList.toggle('show', location.search.includes('dev'));
+document.querySelector('header h1')!.addEventListener('dblclick', () => stats.classList.toggle('show'));
 let frames = 0, acc = 0;
 const clock = new THREE.Clock();
 function frame() {

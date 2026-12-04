@@ -104,7 +104,7 @@ export const CARS: CarDef[] = [
     demo: true,
     lines: {
       start: { ru: 'Ну же, намыль меня скорее — я вся в пыли и ужасно нетерпеливая.', en: "Come on, lather me up — I'm all dusty and terribly impatient." },
-      rinse: { ru: 'Что, язык проглотил? Бери шланг и окати меня как следует — я вся горю.', en: "Cat got your tongue? Grab the hose and drench me properly — I'm burning up." },
+      rinse: { ru: 'Что, язык проглотил? Бери шланг и окати меня как следует.', en: "Cat got your tongue? Grab the hose and drench me properly." },
       polish: { ru: 'А теперь протри меня насухо… медленно. Да, я передумала торопиться.', en: "Now wipe me dry… slowly. Yes, I've changed my mind about hurrying." },
       finish: { ru: 'Ммм, блестяще. Я опаздываю… но ради тебя заеду ещё. И не раз.', en: "Mmm, brilliant. I'm late… but I'll come back for you. More than once." },
     },
