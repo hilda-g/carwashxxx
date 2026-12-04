@@ -4,7 +4,7 @@ import type { Stage } from '../scene/Stage';
 import { WashBay } from '../scene/WashBay';
 import type { OrbitCamera, PointerClaim } from '../scene/OrbitCamera';
 import type { LoadedModel } from '../assets/loadModel';
-import type { CarDef } from '../data/cars';
+import type { CarDef, Pressure } from '../data/cars';
 import { PaintMask, type BrushMode } from './PaintMask';
 import { applyWashShader, makeWashUniforms, type WashUniforms } from './surfaceShader';
 import { markExterior } from './exterior';
@@ -57,6 +57,10 @@ export interface WashUI {
   reach: HTMLElement;
   /** short notes (secret found) */
   toast: HTMLElement;
+  /** hose pressure selector (buttons with data-p="1|2|3") */
+  pressure: HTMLElement;
+  /** her hose wishes during the rinse (a <p> for the text, .cnt for the count) */
+  wish: HTMLElement;
 }
 
 /**
@@ -64,6 +68,13 @@ export interface WashUI {
  * distance. Hand tools need the lift at the right level; the hose throws farther.
  */
 const REACH = { band: { sponge: 1.1, cloth: 1.1, hose: 1.6 }, dist: { sponge: 3.4, cloth: 3.4, hose: 5.2 } };
+/**
+ * Hose pressure 1 soft · 2 medium · 3 strong: how fast it rinses, how wide the spot is, how far it throws.
+ * Medium is the old hose; soft is a wide gentle fan, strong a tight hard jet.
+ */
+const PRESSURE = { rate: [0.55, 1, 1.6], spot: [1.18, 1, 0.85], dist: [4.2, 5.2, 6.4] };
+/** movement keys by physical position (works on any layout, e.g. ЦФЫВ on a Russian keyboard) */
+const MOVE_KEYS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
 
 /** Something the player washes: the car, then (after the transformation) the robot. */
 interface Subject {
@@ -113,7 +124,7 @@ export class WashGame implements PointerClaim {
   /** a comic to show right after the transformation (behind the flash); null = none */
   transformComic: (def: CarDef) => Promise<void> | null = () => null;
   /** the wash is complete; return true if a screen was shown instead of the done panel */
-  finished: (def: CarDef, result: { seconds: number; hearts: number; secrets: number; secretsTotal: number }) => boolean = () => false;
+  finished: (def: CarDef, result: { seconds: number; hearts: number; secrets: number; secretsTotal: number; wishes: number; wishesTotal: number }) => boolean = () => false;
   private washStart = 0;
   private lift: Lift;
   private drips: DripFX;
@@ -134,6 +145,13 @@ export class WashGame implements PointerClaim {
   private outOfReach = false;
   private msgKey: Key = 'step.foam';
   private line: L | undefined;
+  /** hose pressure */
+  private pressure: Pressure = 2;
+  /** movement keys held right now (KeyboardEvent.code) */
+  private keys = new Set<string>();
+  /** when she says her wish aloud after the rinse line (game time; 0 = not pending) */
+  private wishSayAt = 0;
+  private liftUIKey = '';
 
   constructor(private stage: Stage, private orbit: OrbitCamera, private canvas: HTMLCanvasElement, private ui: WashUI) {
     this.ray.firstHitOnly = true;
@@ -174,12 +192,23 @@ export class WashGame implements PointerClaim {
     for (const [k, b] of Object.entries(ui.tools) as [Tool, HTMLButtonElement][]) {
       b.addEventListener('click', () => { if (!b.disabled) { audio.click(); this.tool = k; this.updateTools(); } });
     }
+    for (const b of ui.pressure.querySelectorAll<HTMLButtonElement>('[data-p]')) {
+      b.addEventListener('click', () => this.setPressure(Number(b.dataset.p) as Pressure));
+    }
+    // W/S (↑/↓) hold to raise/lower the lift, A/D (←/→) hold to walk/drive round her; Q/E hose pressure
     addEventListener('keydown', (e) => {
-      const k = ({ '1': 'sponge', '2': 'hose', '3': 'cloth' } as Record<string, Tool>)[e.key];
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement || e.ctrlKey || e.metaKey || e.altKey) return;
+      const k = ({ Digit1: 'sponge', Digit2: 'hose', Digit3: 'cloth', Numpad1: 'sponge', Numpad2: 'hose', Numpad3: 'cloth' } as Record<string, Tool>)[e.code];
       if (k && !ui.tools[k].disabled) { this.tool = k; this.updateTools(); }
-      if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); this.liftGo(1); }
-      if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); this.liftGo(-1); }
+      if (MOVE_KEYS.has(e.code)) { e.preventDefault(); this.keys.add(e.code); }
+      if (e.repeat) return;
+      if (e.code === 'PageUp') { e.preventDefault(); this.liftGo(1); }
+      if (e.code === 'PageDown') { e.preventDefault(); this.liftGo(-1); }
+      if (e.code === 'KeyQ') this.setPressure(Math.max(1, this.pressure - 1) as Pressure);
+      if (e.code === 'KeyE') this.setPressure(Math.min(3, this.pressure + 1) as Pressure);
     });
+    addEventListener('keyup', (e) => this.keys.delete(e.code));
+    addEventListener('blur', () => this.keys.clear());
     ui.done.querySelector<HTMLButtonElement>('[data-act=again]')!.addEventListener('click', () => this.restart());
     ui.done.querySelector<HTMLButtonElement>('[data-act=next]')!.addEventListener('click', () => this.onNext());
   }
@@ -241,7 +270,7 @@ export class WashGame implements PointerClaim {
     // drip points on the robot at rest (restart put her back to full size at her spot)
     if (this.robot) {
       this.drips.setSubject(this.robot.model.mesh, this.robot.model.height);
-      this.reactions.setup(def.zones, this.robot.model.height, new THREE.Vector3(0, 0, 0), this.robot.head ?? null, def.tooMuch);
+      this.reactions.setup(def.zones, this.robot.model.height, new THREE.Vector3(0, 0, 0), this.robot.head ?? null, def.tooMuch, def.wishes);
     } else this.reactions.setup(undefined, 1, new THREE.Vector3(), null);
   }
 
@@ -329,11 +358,45 @@ export class WashGame implements PointerClaim {
     this.orbit.auto = s === 'final' ? 0.6 : 0;
     this.tool = STEPS[s].tool; // the step's tool is in hand right away
     let handled = false;
-    if (s === 'done' && this.def) handled = this.finished(this.def, { seconds: (performance.now() - this.washStart) / 1000, hearts: this.reactions.hearts, secrets: this.reactions.secretsFound.size, secretsTotal: this.reactions.secretsTotal });
+    if (s === 'done' && this.def) handled = this.finished(this.def, { seconds: (performance.now() - this.washStart) / 1000, hearts: this.reactions.hearts, secrets: this.reactions.secretsFound.size, secretsTotal: this.reactions.secretsTotal, wishes: this.reactions.wishesMet.size, wishesTotal: this.reactions.wishesTotal });
+    // her wish comes a beat after the rinse line
+    this.wishSayAt = s === 'rinse' && this.def?.wishes ? this.time + 4.5 : 0;
     this.ui.done.classList.toggle('show', s === 'done' && !handled);
     this.setProgress(s === 'final' || s === 'done' || s === 'trans' ? 1 : 0);
     this.updateTools();
     this.updateLiftUI();
+    this.updateWishUI();
+  }
+
+  // ---------- hose pressure and her wishes ----------
+  private setPressure(p: Pressure) {
+    if (p === this.pressure) return;
+    this.pressure = p;
+    audio.click();
+    this.updateTools();
+  }
+
+  private pressureUsable() { return this.tool === 'hose' && this.step === 'rinse'; }
+
+  private updatePressureUI(want = 0) {
+    const el = this.ui.pressure;
+    el.classList.toggle('show', this.pressureUsable());
+    el.querySelectorAll<HTMLButtonElement>('[data-p]').forEach((b) => {
+      const p = Number(b.dataset.p);
+      b.classList.toggle('on', p === this.pressure);
+      b.classList.toggle('want', p === want && p !== this.pressure);
+    });
+  }
+
+  private updateWishUI() {
+    const el = this.ui.wish, w = this.def?.wishes;
+    const on = !!w && this.active === 'robot' && this.step === 'rinse';
+    el.classList.toggle('show', on);
+    if (!w) return;
+    el.querySelector('p')!.textContent = tr(w.text);
+    const n = this.reactions.wishesMet.size, m = this.reactions.wishesTotal;
+    el.querySelector('.cnt')!.textContent = m ? `${'✓'.repeat(n)}${'○'.repeat(Math.max(0, m - n))} ${n}/${m}` : '';
+    el.classList.toggle('met', !!m && n >= m);
   }
 
   /** she reacts to where the working tool rests on her */
@@ -342,11 +405,12 @@ export class WashGame implements PointerClaim {
     if (this.sayUntil && t > this.sayUntil) { this.sayUntil = 0; this.say(); }
     if (this.toastUntil && t > this.toastUntil) { this.toastUntil = 0; this.ui.toast.classList.remove('show'); }
     const touching = this.active === 'robot' && this.painting && this.tool && this.lastHit && (this.step === 'rinse' || this.step === 'polish');
-    const out = this.reactions.update(dt, t, touching ? this.lastHit : null, touching ? this.tool : null);
+    const out = this.reactions.update(dt, t, touching ? this.lastHit : null, touching ? this.tool : null, this.pressure);
     if (!out || !this.robot || !this.def) return;
     this.say(out.line);
     this.sayUntil = t + 3;
     audio.say(this.def.id, out.voice);
+    if (out.hearts === 0) return; // a grumble (pressure too weak): no hearts either way
     audio.react(out.hearts > 0, out.tool);
     const H = this.robot.model.height, cam = this.stage.camera.position;
     this.heartFx.burst(out.at, cam, out.hearts > 0, out.hearts > 0 ? 4 + out.hearts * 2 : 2, H / 3.6);
@@ -354,12 +418,15 @@ export class WashGame implements PointerClaim {
       const u = this.robot.uniforms;
       u.uBlushPos.value.copy(out.at); u.uBlushR.value = H * 0.14; u.uBlushT.value = t;
     } else this.orbit.shake(0.008);
-    if (out.secret) {
+    if (out.secret || out.wish) {
       audio.secret();
-      this.ui.toast.textContent = tx('react.secret', { n: this.reactions.secretsFound.size, m: this.reactions.secretsTotal });
+      this.ui.toast.textContent = out.secret
+        ? tx('react.secret', { n: this.reactions.secretsFound.size, m: this.reactions.secretsTotal })
+        : tx('react.wish', { n: this.reactions.wishesMet.size, m: this.reactions.wishesTotal });
       this.ui.toast.classList.add('show');
       this.toastUntil = t + 2.5;
     }
+    if (out.wish) this.updateWishUI();
   }
 
   /** dev: show the touch zones as wire spheres */
@@ -377,6 +444,7 @@ export class WashGame implements PointerClaim {
   /** language switched: rewrite the step text and the speech bubble in place */
   relocalize() {
     this.ui.msg.textContent = tx(this.msgKey);
+    this.updateWishUI();
     if (this.ui.say.classList.contains('show') && this.line) this.ui.say.textContent = tr(this.line);
   }
 
@@ -390,11 +458,22 @@ export class WashGame implements PointerClaim {
   private liftUsable() { return this.active === 'robot' && (this.step === 'rinse' || this.step === 'polish'); }
 
   private updateLiftUI() {
-    const el = this.ui.lift;
+    const el = this.ui.lift, L = this.lift;
+    const key = `${this.liftUsable()}|${L.level}|${L.atTop}|${L.atBottom}`;
+    if (key === this.liftUIKey) return;
+    this.liftUIKey = key;
     el.classList.toggle('show', this.liftUsable());
-    el.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('on', i === this.lift.level));
-    el.querySelector<HTMLButtonElement>('[data-dir="1"]')!.disabled = this.lift.level >= this.lift.levels.length - 1;
-    el.querySelector<HTMLButtonElement>('[data-dir="-1"]')!.disabled = this.lift.level <= 0;
+    el.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('on', i === L.level));
+    el.querySelector<HTMLButtonElement>('[data-dir="1"]')!.disabled = L.atTop;
+    el.querySelector<HTMLButtonElement>('[data-dir="-1"]')!.disabled = L.atBottom;
+  }
+
+  /** held keys: the lift (only while it is in use) and walking round the subject (while washing) */
+  private applyKeys() {
+    const k = this.keys, has = (a: string, b: string) => k.has(a) || k.has(b);
+    this.lift.hold = this.liftUsable() ? (has('KeyW', 'ArrowUp') ? 1 : 0) - (has('KeyS', 'ArrowDown') ? 1 : 0) : 0;
+    const washing = this.step === 'foam' || this.step === 'rinse' || this.step === 'polish';
+    this.orbit.spin = washing ? (has('KeyD', 'ArrowRight') ? 1 : 0) - (has('KeyA', 'ArrowLeft') ? 1 : 0) : 0;
   }
 
   /** 0 = reachable; 1 too high, -1 too low (move the lift), 2 too far (step closer) */
@@ -404,7 +483,8 @@ export class WashGame implements PointerClaim {
     const dy = p.y - this.orbit.eyeY, band = REACH.band[tool];
     if (dy > band) return 1;
     if (dy < -band) return -1;
-    if (this.stage.camera.position.distanceTo(p) > REACH.dist[tool]) return 2;
+    const dist = tool === 'hose' ? PRESSURE.dist[this.pressure - 1] : REACH.dist[tool];
+    if (this.stage.camera.position.distanceTo(p) > dist) return 2;
     return 0;
   }
 
@@ -484,6 +564,7 @@ export class WashGame implements PointerClaim {
       b.classList.toggle('want', k === want && this.tool !== k);
     }
     this.canvas.style.cursor = this.tool ? 'none' : 'grab';
+    this.updatePressureUI();
   }
 
   private setProgress(p: number) {
@@ -505,7 +586,8 @@ export class WashGame implements PointerClaim {
     const cam = this.stage.camera;
     const progress = tool === 'hose' ? this.lastStats.rinse : tool === 'cloth' ? this.lastStats.polish : this.lastStats.foam;
     const boost = tool === 'hose' ? (progress > 0.6 ? 1.5 : 1.15) : tool === 'cloth' ? (progress > 0.6 ? 1.35 : 1) : 1.1;
-    return BRUSH[tool] * 2 * cam.position.distanceTo(hit) * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * boost;
+    const spot = tool === 'hose' ? PRESSURE.spot[this.pressure - 1] : 1;
+    return BRUSH[tool] * 2 * cam.position.distanceTo(hit) * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * boost * spot;
   }
 
   down(e: PointerEvent) {
@@ -617,8 +699,10 @@ export class WashGame implements PointerClaim {
     if (!this.subject || !this.model) return; // nothing loaded yet
     this.placeSay();
     u.uMask.value = this.mask.texture;
+    this.applyKeys();
     if (this.active === 'robot') {
       this.lift.update(dt, t);
+      this.updateLiftUI();
       // up on the platform it sways a little
       const lv = this.lift.level;
       this.orbit.eyeY = this.lift.eye + (lv > 0 && !this.lift.moving ? Math.sin(t * 0.9) * 0.006 * lv + Math.sin(t * 2.3 + 1) * 0.002 * lv : 0);
@@ -636,7 +720,7 @@ export class WashGame implements PointerClaim {
       if (this.pending.length) {
         const viewDir = this.stage.camera.getWorldDirection(new THREE.Vector3());
         const r = this.radius(this.pending[0], this.tool);
-        const amount = this.tool === 'cloth' ? this.moved * 3.2 : dt * (this.tool === 'sponge' ? 4.5 : 3.6);
+        const amount = this.tool === 'cloth' ? this.moved * 3.2 : dt * (this.tool === 'sponge' ? 4.5 : 3.6 * PRESSURE.rate[this.pressure - 1]);
         this.mask.brush(this.pending, r, this.tool, amount, viewDir);
       }
     }
@@ -658,6 +742,15 @@ export class WashGame implements PointerClaim {
       while (this.sparkleT > 1) { this.sparkleT -= 1; const q = this.randomVisiblePoint(); if (q) this.cloth.sparkle(q, 0.08 + Math.random() * 0.12); if (Math.random() < 0.15) audio.twinkle(); }
     }
     const hoseInHand = this.tool === 'hose' && this.step === 'rinse';
+    this.hose.pressure = this.pressure;
+    if (hoseInHand) this.updatePressureUI(this.aimPoint && this.active === 'robot' ? this.reactions.wantAt(this.aimPoint) : 0);
+    if (this.wishSayAt && t > this.wishSayAt) {
+      this.wishSayAt = 0;
+      if (this.step === 'rinse' && this.def?.wishes) {
+        audio.say(this.def.id, 'wish');
+        if (!this.painting) { this.say(tr(this.def.wishes.text)); this.sayUntil = t + 4; }
+      }
+    }
     this.hose.update(dt, t, hoseInHand, this.aimPoint, hoseInHand && this.painting, this.aimNormal);
     this.touchReactions(dt, t);
     // mist where the jet lands, and low over the floor around a wet robot
@@ -666,7 +759,7 @@ export class WashGame implements PointerClaim {
       wetFloor && this.robot ? { c: this.robot.target, r: this.robot.model.height * 0.45 } : null);
     // tool sounds follow the hand
     const speed = Math.min(1.5, movedNow / Math.max(dt, 1e-3) / 1.2);
-    audio.hose(hoseInHand && this.painting ? 1 : 0, !!this.lastHit);
+    audio.hose(hoseInHand && this.painting ? 1 : 0, !!this.lastHit, this.pressure);
     audio.scrub(spongeInHand && this.painting && this.lastHit ? Math.max(0.15, speed) : 0);
     audio.rub(rubbing ? Math.max(0.1, speed) : 0);
     audio.lift(this.active === 'robot' && this.lift.moving);

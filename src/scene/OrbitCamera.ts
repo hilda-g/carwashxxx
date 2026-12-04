@@ -11,6 +11,9 @@ export class OrbitCamera {
   dist = 5.2;
   /** auto-rotation speed, rad/s (used on the final screen) */
   auto = 0;
+  /** held A/D (←/→): −1 walks/drives left round the subject, +1 right */
+  spin = 0;
+  private spinV = 0;
   readonly target = new THREE.Vector3(0, 0.6, 0);
   /** the camera stays this far (x) from the room centre line */
   maxX = Infinity;
@@ -55,7 +58,9 @@ export class OrbitCamera {
   }
 
   update(dt: number) {
-    this.yaw += dt * this.auto + this.vy;
+    // keys walk round the subject at a steady pace with a short ease in and out
+    this.spinV += (this.spin * 1.1 - this.spinV) * Math.min(1, dt * 8);
+    this.yaw += dt * (this.auto + this.spinV) + this.vy;
     this.shakeT += dt;
     this.shakeA *= Math.pow(0.02, dt);
     const sh = this.shakeA, sx = sh * Math.sin(this.shakeT * 53), sy = sh * Math.sin(this.shakeT * 71 + 1);

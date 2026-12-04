@@ -35,6 +35,9 @@ export class HoseFX {
   private aim = new THREE.Vector3();
   private aimSmooth = new THREE.Vector3();
   private on = 0; // jet strength 0..1, eased
+  /** nozzle setting 1 soft (wide, lazy fan) · 2 medium · 3 strong (tight, hard, fast jet); eased in `pw` */
+  pressure = 2;
+  private pw = 2;
 
   constructor(camera: THREE.Camera, scene: THREE.Scene) {
     // --- spray lance: grip, trigger guard, long steel lance, brass nozzle; built along +z
@@ -73,7 +76,7 @@ export class HoseFX {
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
       uniforms: {
         uP0: { value: new THREE.Vector3() }, uP1: { value: new THREE.Vector3() }, uP2: { value: new THREE.Vector3() },
-        uR0: { value: 0.01 }, uR1: { value: 0.05 }, uTime: { value: 0 }, uOn: { value: 0 },
+        uR0: { value: 0.01 }, uR1: { value: 0.05 }, uTime: { value: 0 }, uOn: { value: 0 }, uFlow: { value: 1 },
       },
       vertexShader: /* glsl */ `
         uniform vec3 uP0, uP1, uP2; uniform float uR0, uR1, uTime;
@@ -94,13 +97,14 @@ export class HoseFX {
           gl_Position = projectionMatrix * mv;
         }`,
       fragmentShader: /* glsl */ `
-        uniform float uTime, uOn; varying float vT; varying vec2 vRing; varying float vFacing;
+        uniform float uTime, uOn, uFlow; varying float vT; varying vec2 vRing; varying float vFacing;
         float h(float n){ return fract(sin(n) * 43758.5453); }
         void main(){
           // streaks running down the jet
           float ang = atan(vRing.y, vRing.x);
-          float streak = 0.55 + 0.45 * sin(ang * 7.0 + vT * 18.0 - uTime * 42.0) * sin(ang * 3.0 - uTime * 11.0);
-          float breakup = smoothstep(0.55, 1.0, vT) * (0.5 + 0.5 * sin(vT * 90.0 - uTime * 55.0 + ang * 4.0));
+          float streak = 0.55 + 0.45 * sin(ang * 7.0 + vT * 18.0 - uTime * 42.0 * uFlow) * sin(ang * 3.0 - uTime * 11.0);
+          // a soft fan breaks up early, a strong jet stays solid almost to the hit
+          float breakup = smoothstep(0.75 - 0.35 / uFlow, 1.0, vT) * (0.5 + 0.5 * sin(vT * 90.0 - uTime * 55.0 * uFlow + ang * 4.0));
           float a = (0.45 + 0.7 * vFacing) * (0.6 + 0.4 * streak) * (1.0 - breakup * 0.6) * uOn;
           a *= smoothstep(0.0, 0.03, vT) * (1.0 - smoothstep(0.92, 1.0, vT));
           gl_FragColor = vec4(vec3(0.85, 0.94, 1.0) * a * 1.3, a);
@@ -149,25 +153,29 @@ export class HoseFX {
     this.jet.visible = show;
     this.jetMat.uniforms.uOn.value = this.on;
     this.jetMat.uniforms.uTime.value = time;
+    this.pw += (this.pressure - this.pw) * (1 - Math.pow(0.002, dt));
+    const flow = 0.45 + 0.4 * (this.pw - 1); // 0.45 · 0.85 · 1.25
+    this.jetMat.uniforms.uFlow.value = flow;
 
     if (show) {
       const p0 = this.tip.getWorldPosition(new THREE.Vector3());
       const p2 = this.aimSmooth;
       // the arc sags a little under gravity, more for longer throws
       const p1 = p0.clone().lerp(p2, 0.5);
-      p1.y += p0.distanceTo(p2) * 0.06;
+      p1.y += p0.distanceTo(p2) * (0.12 - 0.035 * this.pw); // a weak stream arcs more
       const u = this.jetMat.uniforms;
       u.uP0.value.copy(p0); u.uP1.value.copy(p1); u.uP2.value.copy(p2);
-      u.uR1.value = 0.03 + p0.distanceTo(p2) * 0.02;
+      u.uR0.value = 0.008 + 0.002 * (3 - this.pw);
+      u.uR1.value = (0.03 + p0.distanceTo(p2) * 0.02) * (1.6 - 0.3 * this.pw); // soft = wide fan, strong = tight jet
     }
 
     // splashes: spawn at the hit, thrown out along the normal and sideways, fall under gravity
     if (show && this.on > 0.5 && target && normal) {
-      const spawn = Math.min(60, Math.floor(dt * 1500));
+      const spawn = Math.min(80, Math.floor(dt * 1500 * flow));
       for (let k = 0; k < spawn; k++) {
         const i = this.next; this.next = (this.next + 1) % SPLASH;
         this.pPos[i * 3] = this.aimSmooth.x; this.pPos[i * 3 + 1] = this.aimSmooth.y; this.pPos[i * 3 + 2] = this.aimSmooth.z;
-        const sp = 0.6 + Math.random() * 1.6;
+        const sp = (0.6 + Math.random() * 1.6) * (0.5 + 0.55 * flow);
         const rx = Math.random() - 0.5, ry = Math.random() - 0.3, rz = Math.random() - 0.5;
         this.pVel[i * 3] = (normal.x * 0.8 + rx) * sp;
         this.pVel[i * 3 + 1] = (normal.y * 0.8 + ry + 0.3) * sp;
@@ -175,7 +183,7 @@ export class HoseFX {
         this.pLife[i] = 0.35 + Math.random() * 0.4;
       }
       this.mist.position.copy(this.aimSmooth).addScaledVector(normal, 0.04);
-      const s = 0.32 + 0.06 * Math.sin(time * 25);
+      const s = (0.32 + 0.06 * Math.sin(time * 25)) * (1.35 - 0.3 * flow);
       this.mist.scale.set(s, s, s);
     }
     (this.mist.material as THREE.SpriteMaterial).opacity = this.on * 0.55;

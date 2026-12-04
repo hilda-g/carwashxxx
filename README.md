@@ -48,3 +48,20 @@ Effects are synthesised in `src/audio/Audio.ts` (no files). Music and voices are
 
 - `public/assets/music/theme.mp3` — looped background track
 - `public/assets/voice/<ru|en>/<car>_<start|rinse|polish|finish>.mp3` — character lines; the script with delivery notes is `docs/voice_lines.csv`, generated from the car data by `node scripts/gen-voice.mjs`
+
+## Controls
+
+| Input | Action |
+|---|---|
+| 1 / 2 / 3 | sponge / hose / cloth |
+| left drag | wash with the tool in hand |
+| right drag, two fingers | look around · wheel / pinch: step closer or back |
+| A / D (← / →), hold | walk (or drive the lift) round her |
+| W / S (↑ / ↓), hold | raise / lower the scissor lift (stops where released); ▲/▼ buttons and PgUp/PgDn ride to the next stop |
+| Q / E | hose pressure: soft · medium · strong |
+
+Keys go by physical position, so WASD also works on a Russian layout.
+
+## Hose pressure and wishes
+
+Soft is a wide gentle fan (slower rinse, shorter throw), strong a tight hard jet (faster, reaches farther), medium the old hose. Each robot has `wishes` in `src/data/cars.ts`: a line shown on a card during the rinse, and `want: 1|2|3` on two of her zones. The right pressure there counts as a normal touch and the first time as a wish granted (+1 ♥); too weak gets a grumble (no heart), too strong a telling-off (−1 ♥). Wishes granted show on the hero card. Voice files: `<car>_wish`, `<car>_react_wish_soft_N`, `<car>_react_wish_hard_N` (in `docs/voice_lines.csv`).

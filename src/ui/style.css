@@ -175,3 +175,20 @@ h1 b{color:var(--red);font-weight:400}
 /* short notes over the scene (secret found, dev picker) */
 #toast{position:absolute;left:50%;top:70px;transform:translate(-50%,-8px);padding:8px 18px;border-radius:14px;background:linear-gradient(90deg,#ff2d6a,#ff7aa8);color:#fff;font:600 16px Rubik,sans-serif;box-shadow:0 6px 20px #ff2d6a66;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;z-index:6}
 #toast.show{opacity:1;transform:translate(-50%,0)}
+/* hose pressure (rinse step) */
+#pressure{position:absolute;left:14px;bottom:14px;display:none;align-items:center;gap:6px;padding:8px;background:#0d1a22d9;border:2px solid #7fd8ff;border-radius:14px;box-shadow:0 6px 24px #000a;z-index:5}
+#pressure.show{display:flex}
+#pressure>span{font:11px Rubik,sans-serif;color:#9cc9dc;letter-spacing:.08em;text-transform:uppercase;padding:0 4px}
+#pressure button{position:relative;min-width:76px;height:44px;padding:0 10px;border-radius:10px;border:2px solid #3d7a94;background:#132733;color:#bfe9ff;font:600 14px Rubik,sans-serif;cursor:pointer}
+#pressure button b{position:absolute;top:2px;left:5px;font:9px "Russo One",sans-serif;color:#6ea6bd}
+#pressure button.on{background:#2a9fd6;border-color:#bfe9ff;color:#fff;transform:translateY(-2px)}
+#pressure button.want{border-color:#ff7aa8;animation:pulse 1.2s infinite}
+@media(max-width:600px){#pressure button{min-width:58px;font-size:12px}#pressure>span{display:none}}
+/* her hose wishes (rinse step) */
+#wish{position:absolute;left:14px;top:50%;transform:translateY(-50%);display:none;flex-direction:column;gap:6px;max-width:min(260px,34vw);padding:12px 14px;background:#1b0f16e0;border:2px solid #ff7aa8;border-radius:14px;box-shadow:0 6px 24px #000a;z-index:5;pointer-events:none}
+#wish.show{display:flex}
+#wish b{font:11px "Russo One",sans-serif;color:#ff9cc0;letter-spacing:.08em;text-transform:uppercase}
+#wish p{margin:0;font:16px/1.25 Pangolin,"Comic Sans MS",Rubik,sans-serif;color:#fff}
+#wish .cnt{font:600 13px Rubik,sans-serif;color:#ffc2d8}
+#wish.met{border-color:#7dffb0}#wish.met .cnt{color:#7dffb0}
+@media(max-width:600px){#wish{top:auto;bottom:84px;transform:none;max-width:60vw}#wish p{font-size:13px}}

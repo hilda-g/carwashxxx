@@ -72,13 +72,14 @@ export class GameAudio {
     l.gain.gain.setTargetAtTime(level, this.ctx.currentTime, tc);
   }
 
-  /** pressure washer: a hiss with a body; louder and darker when it hits paint than the floor */
-  hose(level: number, onBody: boolean) {
+  /** pressure washer: a hiss with a body; louder and darker when it hits paint than the floor; `pressure` 1..3 */
+  hose(level: number, onBody: boolean, pressure = 2) {
     const l = this.loop('hose', (ctx, out) => [this.noiseSrc(ctx, out)], (ctx) => {
       const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 0.6; f.frequency.value = 1800; return f;
     });
-    if (l?.filter && this.ctx) l.filter.frequency.setTargetAtTime(onBody ? 1400 : 2600, this.ctx.currentTime, 0.1);
-    this.set(l, level * 0.5);
+    const k = 0.6 + 0.2 * (pressure - 1); // 0.6 · 0.8 · 1.0
+    if (l?.filter && this.ctx) l.filter.frequency.setTargetAtTime((onBody ? 1400 : 2600) * (0.7 + 0.3 * k), this.ctx.currentTime, 0.1);
+    this.set(l, level * 0.5 * (0.55 + 0.45 * k));
   }
 
   /** sponge in foam: a soft wet squish that follows the hand */

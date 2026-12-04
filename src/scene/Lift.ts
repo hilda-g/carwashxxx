@@ -24,6 +24,7 @@ function hazardTex() {
  */
 export class Lift {
   readonly group = new THREE.Group();
+  /** nearest level stop to the deck (0 floor, 1 chest, 2 face) */
   level = 0;
   /** deck heights for the current giant */
   levels = [...LIFT_LEVELS];
@@ -109,7 +110,7 @@ export class Lift {
 
   /** standing by the wall while a car is washed (a scale cue, not in use) */
   park() {
-    this.level = 0; this.h = LIFT_LEVELS[0]; this.v = 0; this.moving = false;
+    this.level = 0; this.h = LIFT_LEVELS[0]; this.v = 0; this.hold = 0; this.target = null; this.moving = false;
     this.group.position.set(-3.5, 0, 1.6);
     this.group.rotation.y = Math.PI / 2 + 0.25;
     this.build();
@@ -120,31 +121,65 @@ export class Lift {
     this.levels = [LIFT_LEVELS[0], Math.max(0.6, h * 0.55 - LIFT_EYE), Math.max(1.4, h * 0.86 - LIFT_EYE)];
   }
 
-  /** move one level up (+1) or down (-1); returns false at the end stops */
+  /** lowest / highest deck height for this giant */
+  get bottom() { return this.levels[0]; }
+  get top() { return this.levels[this.levels.length - 1]; }
+  get atBottom() { return this.h <= this.bottom + 0.01; }
+  get atTop() { return this.h >= this.top - 0.01; }
+
+  /**
+   * Held control (W/S, ↑/↓): +1 rises, −1 lowers, 0 = released. The deck moves freely between the bottom
+   * and the top while held and eases to a stop where it is let go; the levels are only stops for ▲/▼.
+   */
+  hold = 0;
+  /** where the deck is easing to (a level from ▲/▼, or the stopping point after a release); null = parked */
+  private target: number | null = null;
+
+  /** ▲/▼: ride to the next level stop above (+1) or below (−1); returns false at the end stops */
   go(dir: number) {
-    const l = THREE.MathUtils.clamp(this.level + dir, 0, this.levels.length - 1);
-    if (l === this.level) return false;
-    this.level = l;
+    const lv = this.levels;
+    const to = dir > 0 ? lv.find((v) => v > this.h + 0.05) : [...lv].reverse().find((v) => v < this.h - 0.05);
+    if (to === undefined) return false;
+    this.hold = 0;
+    this.target = to;
     return true;
   }
 
-  setLevel(l: number) { this.level = l; this.h = this.levels[l]; this.v = 0; this.moving = false; this.build(); }
+  setLevel(l: number) { this.level = l; this.h = this.levels[l]; this.v = 0; this.hold = 0; this.target = null; this.moving = false; this.build(); }
 
   get eye() { return this.h + LIFT_EYE; }
 
-  /** hydraulic motion towards the chosen level: accelerate, cruise, ease in */
+  /** hydraulic motion: accelerate, cruise, ease in (towards a stop, or for as long as the control is held) */
   update(dt: number, time: number) {
-    const target = this.levels[this.level], d = target - this.h;
-    if (Math.abs(d) < 0.002 && Math.abs(this.v) < 0.01) {
-      if (this.moving) { this.moving = false; this.onArrive(); }
-      this.h = target; this.v = 0;
-    } else {
-      this.moving = true;
-      const want = Math.sign(d) * Math.min(0.85, Math.sqrt(2 * 1.6 * Math.abs(d)));
-      this.v += THREE.MathUtils.clamp(want - this.v, -1.6 * dt * 2, 1.6 * dt * 2);
+    const ACC = 1.6, MAX = 0.85, lo = this.bottom, hi = this.top;
+    const was = this.moving;
+    if (this.hold) {
+      this.target = null;
+      const want = this.hold * MAX;
+      this.v += THREE.MathUtils.clamp(want - this.v, -ACC * dt * 2, ACC * dt * 2);
       this.h += this.v * dt;
-      if (Math.sign(target - this.h) !== Math.sign(d)) { this.h = target; this.v = 0; }
+      if (this.h <= lo || this.h >= hi) { this.h = THREE.MathUtils.clamp(this.h, lo, hi); this.v = 0; }
+    } else if (this.target === null && Math.abs(this.v) > 0.01) {
+      // just released: glide to where the current speed brakes to zero
+      this.target = THREE.MathUtils.clamp(this.h + Math.sign(this.v) * (this.v * this.v) / (2 * ACC), lo, hi);
     }
+    if (!this.hold && this.target !== null) {
+      const d = this.target - this.h;
+      if (Math.abs(d) < 0.002 && Math.abs(this.v) < 0.01) { this.h = this.target; this.v = 0; this.target = null; }
+      else {
+        const want = Math.sign(d) * Math.min(MAX, Math.sqrt(2 * ACC * Math.abs(d)));
+        this.v += THREE.MathUtils.clamp(want - this.v, -ACC * dt * 2, ACC * dt * 2);
+        this.h += this.v * dt;
+        if (Math.sign(this.target - this.h) !== Math.sign(d)) { this.h = this.target; this.v = 0; this.target = null; }
+      }
+    }
+    if (!this.hold && this.target === null) this.v = 0;
+    this.moving = this.hold !== 0 ? Math.abs(this.v) > 0.01 : this.target !== null;
+    if (was && !this.moving) this.onArrive();
+    // nearest stop (for the level dots and the sway on the platform)
+    let best = 0;
+    this.levels.forEach((v, i) => { if (Math.abs(v - this.h) < Math.abs(this.levels[best] - this.h)) best = i; });
+    this.level = best;
     this.lamp.color.setRGB(this.moving && Math.sin(time * 14) > 0 ? 1.6 : 0.2, this.moving ? 0.9 : 1.4, 0.2);
     this.build();
   }

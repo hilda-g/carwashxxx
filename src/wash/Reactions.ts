@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { Zone } from '../data/cars';
+import type { Zone, Pressure, Wishes } from '../data/cars';
 import { tr, type L } from '../i18n';
 
 type Tool = 'sponge' | 'hose' | 'cloth';
@@ -16,6 +16,8 @@ export interface ReactionOut {
   hearts: number;
   /** a secret found for the first time */
   secret: boolean;
+  /** her hose wish for this spot met for the first time */
+  wish: boolean;
   tool: Tool;
 }
 
@@ -23,11 +25,15 @@ const DWELL = 0.6;      // seconds of contact before she reacts
 const ZONE_CD = 8;      // seconds before the same spot reacts again
 const GLOBAL_CD = 3;    // seconds between any two reactions
 const RUDE_CD = 4;
+const WISH_CD = 3.5;  // seconds between two "wrong pressure" complaints
 
 /**
  * Touch reactions: each zone counts how long a tool rests on it; past DWELL she says something. Repeat visits
  * walk down the zone's lines; past the last one she tells you off and it costs a heart. Hearts and secrets
  * found are counted per wash.
+ *
+ * Hose wishes: a zone with `want` asks for one pressure. The right one counts as a normal touch (and the first
+ * time also as a wish met, +1 ♥); too weak gets a grumble (no heart), too strong a telling-off (−1 ♥).
  */
 export class Reactions {
   private zones: { z: Zone; c: THREE.Vector3; r: number; dwell: number; last: number; n: number }[] = [];
@@ -39,16 +45,25 @@ export class Reactions {
   /** lines for an overdone spot, taken in turn (set per robot) */
   tooMuch: L[] = [{ ru: 'Эй, не наглей!', en: "Hey, don't push your luck!" }];
   private tooMuchN = 0;
+  /** hose wishes of the current robot (null = none) */
+  wishes: Wishes | null = null;
+  wishesMet = new Set<string>();
+  wishesTotal = 0;
+  private lastWish = -99;
+  private softN = 0;
+  private hardN = 0;
 
   /** zones in world space for a robot standing at her rest pose */
-  setup(zones: Zone[] | undefined, height: number, base: THREE.Vector3, head: THREE.Vector3 | null, tooMuch?: L[]) {
+  setup(zones: Zone[] | undefined, height: number, base: THREE.Vector3, head: THREE.Vector3 | null, tooMuch?: L[], wishes?: Wishes) {
     if (tooMuch?.length) this.tooMuch = tooMuch;
+    this.wishes = wishes ?? null;
     this.zones = (zones ?? []).map((z) => {
       const c = z.at === 'head' ? (head ?? base.clone().setY(height * 0.85)).clone()
         : new THREE.Vector3(base.x + z.at[0] * height, z.at[1] * height, base.z + z.at[2] * height);
       return { z, c, r: z.r * height, dwell: 0, last: -99, n: 0 };
     });
     this.secretsTotal = this.zones.filter((q) => q.z.secret).length;
+    this.wishesTotal = this.wishes ? this.zones.filter((q) => q.z.want).length : 0;
     this.reset();
   }
 
@@ -56,16 +71,24 @@ export class Reactions {
   reset() {
     this.hearts = 0;
     this.secretsFound.clear();
-    this.lastAny = this.lastRude = -99;
-    this.tooMuchN = 0;
+    this.wishesMet.clear();
+    this.lastAny = this.lastRude = this.lastWish = -99;
+    this.tooMuchN = this.softN = this.hardN = 0;
     for (const q of this.zones) { q.dwell = 0; q.last = -99; q.n = 0; }
   }
 
   /** zone centres and radii (dev view) */
   debugZones() { return this.zones.map((q) => ({ id: q.z.id, c: q.c, r: q.r, secret: !!q.z.secret })); }
 
-  /** call every frame; `hit` = where the working tool touches her, or null */
-  update(dt: number, time: number, hit: THREE.Vector3 | null, tool: Tool | null): ReactionOut | null {
+  /** the pressure she wants where `hit` is (0 = no wish there) */
+  wantAt(hit: THREE.Vector3) {
+    if (!this.wishes) return 0;
+    for (const q of this.zones) if (q.z.want && q.c.distanceTo(hit) < q.r) return q.z.want;
+    return 0;
+  }
+
+  /** call every frame; `hit` = where the working tool touches her, or null; `pressure` = hose setting */
+  update(dt: number, time: number, hit: THREE.Vector3 | null, tool: Tool | null, pressure: Pressure = 2): ReactionOut | null {
     let inside: (typeof this.zones)[number] | null = null;
     if (hit && tool) {
       let best = Infinity;
@@ -80,6 +103,18 @@ export class Reactions {
     q.dwell += dt;
     const rude = !!z.rude?.includes(tool);
     if (q.dwell < (rude ? 0.35 : DWELL)) return null;
+    // a hose wish here and the wrong pressure: she says so instead of reacting
+    const want = tool === 'hose' && !rude && this.wishes ? z.want : undefined;
+    if (want && pressure !== want) {
+      if (time - this.lastWish < WISH_CD) return null;
+      q.dwell = 0;
+      this.lastWish = this.lastAny = time;
+      const weak = pressure < want, list = weak ? this.wishes!.soft : this.wishes!.hard;
+      const k = (weak ? this.softN++ : this.hardN++) % Math.max(1, list.length);
+      const hearts = weak ? 0 : -1;
+      this.hearts = Math.max(0, this.hearts + hearts);
+      return { line: tr(list[k] ?? this.tooMuch[0]), voice: `react_wish_${weak ? 'soft' : 'hard'}_${k + 1}`, at: hit!.clone(), hearts, secret: false, wish: false, tool };
+    }
     if (rude) {
       if (time - this.lastRude < RUDE_CD) return null;
     } else if (time - q.last < ZONE_CD || time - this.lastAny < GLOBAL_CD) return null;
@@ -104,9 +139,10 @@ export class Reactions {
       hearts = -1;
       voice = `react_toomuch_${k + 1}`;
     }
-    let secret = false;
+    let secret = false, wish = false;
     if (z.secret && !this.secretsFound.has(z.id)) { this.secretsFound.add(z.id); secret = true; hearts += 1; }
+    if (want && hearts > 0 && !this.wishesMet.has(z.id)) { this.wishesMet.add(z.id); wish = true; hearts += 1; }
     this.hearts = Math.max(0, this.hearts + hearts);
-    return { line: tr(line), voice, at: hit!.clone(), hearts, secret, tool };
+    return { line: tr(line), voice, at: hit!.clone(), hearts, secret, wish, tool };
   }
 }

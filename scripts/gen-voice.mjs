@@ -43,6 +43,11 @@ for (const car of CARS) {
       });
     }
   }
+  if (car.wishes) {
+    add(`${car.id}_wish.mp3`, car, 'hose step, a few seconds after the rinse line: her pressure wishes', car.wishes.text, v);
+    car.wishes.soft.forEach((l, n) => add(`${car.id}_react_wish_soft_${n + 1}.mp3`, car, 'hose too weak where she wants more (no ♥)', l, `impatient, demanding · ${v}`));
+    car.wishes.hard.forEach((l, n) => add(`${car.id}_react_wish_hard_${n + 1}.mp3`, car, 'hose too strong where she wants it gentle (−1 ♥)', l, `startled, scolding · ${v}`));
+  }
   (car.tooMuch ?? []).forEach((l, n) => add(`${car.id}_react_toomuch_${n + 1}.mp3`, car, 'one spot overdone (−1 ♥)', l, `sharp, half-joking · ${v}`));
 }
 writeFileSync('docs/voice_lines.csv', '﻿' + rows.map((r) => r.map(q).join(',')).join('\r\n') + '\r\n');
