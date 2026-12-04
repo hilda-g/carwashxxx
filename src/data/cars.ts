@@ -90,7 +90,7 @@ export const CARS: CarDef[] = [
         any: [{ ru: 'Ой… туда меня ещё никто не мыл.', en: "Oh… nobody's ever washed me there." }, { ru: 'Ну ты и дотошный… продолжай.', en: "Aren't you thorough… keep going." }] } },
     ],
     wishes: {
-      text: { ru: 'Фары — на полную мощность! А бёдра нежненько — я щекотная.', en: "Headlights — full blast! Thighs gently — I'm ticklish." },
+      text: { ru: 'Фары — на полную мощность! А бёдра нежненько — я боюсь щекотки.', en: "Headlights — full blast! Thighs gently — I'm ticklish." },
       soft: [{ ru: 'Это что, лейка? Сильнее давай!', en: 'What is this, a watering can? Harder!' }, { ru: 'Слабо… я же сказала — на полную!', en: 'Weak… I said full blast!' }],
       hard: [{ ru: 'Ай! Я же просила нежнее!', en: 'Ow! I asked you to be gentle!' }, { ru: 'Полегче, это не фары!', en: "Easy, those aren't my headlights!" }],
     },

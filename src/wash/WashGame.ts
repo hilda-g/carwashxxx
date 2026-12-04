@@ -535,21 +535,29 @@ export class WashGame implements PointerClaim {
     if (text) { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); this.placeSay(); }
   }
 
-  /** keep the bubble beside the character: to the right of her head, or to the left near the screen edge */
+  /**
+   * Keep the bubble beside the character's face, never over it: the face's size on screen is measured
+   * (it is huge up close to a giant), the bubble goes to the side that has room, its bottom level with
+   * the upper half of the face so the tail points at her.
+   */
   private placeSay() {
     const el = this.ui.say, sub = this.subject;
     if (!sub || !el.classList.contains('show')) return;
-    const anchor = sub.head ? sub.head.clone() : sub.target.clone().setY(sub.model.height * 0.85);
-    if (sub.head) anchor.y += sub.model.height * 0.05;
-    anchor.project(this.stage.camera);
+    const cam = this.stage.camera, Hm = sub.model.height;
+    const head = sub.head ? sub.head.clone() : sub.target.clone().setY(Hm * 0.85);
+    // face radius on screen: project a point one head-radius to the camera's right
+    const side = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0).multiplyScalar(Hm * 0.1);
+    const a = head.clone().project(cam), b = head.clone().add(side).project(cam);
     const W = this.canvas.clientWidth, H = this.canvas.clientHeight;
-    const ax = (anchor.x * 0.5 + 0.5) * W, ay = (-anchor.y * 0.5 + 0.5) * H;
-    const bw = el.offsetWidth, bh = el.offsetHeight, gap = 34;
-    const right = ax + gap + bw < W - 12 || ax < W * 0.5;
+    const ax = (a.x * 0.5 + 0.5) * W, ay = (-a.y * 0.5 + 0.5) * H;
+    const r = Math.min(W * 0.4, Math.max(24, Math.abs(b.x - a.x) * 0.5 * W));
+    const bw = el.offsetWidth, bh = el.offsetHeight, gap = r + 14;
+    const roomR = W - 8 - (ax + gap), roomL = ax - gap - 8;
+    const right = roomR >= bw || (roomL < bw && roomR >= roomL);
     el.classList.toggle('right', right);
     el.classList.toggle('left', !right);
     let x = right ? ax + gap : ax - gap - bw;
-    let y = ay - bh - 34;
+    let y = ay - r * 0.25 - bh;
     x = Math.max(8, Math.min(W - bw - 8, x));
     y = Math.max(8, Math.min(H - bh - 40, y));
     el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
