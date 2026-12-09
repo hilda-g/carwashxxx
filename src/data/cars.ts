@@ -1,6 +1,7 @@
 // Every car is data: adding a car = a new entry + its GLB files, no code changes.
 import type { WheelDef } from '../wash/WheelFX';
 import type { L } from '../i18n';
+import type { LifeDef } from '../wash/RobotLife';
 
 /**
  * A spot on the robot that reacts to touch. Position and radius are fractions of her height, relative to
@@ -68,6 +69,8 @@ export interface CarDef {
   tooMuch?: L[];
   /** hose pressure wishes (zones with `want`) */
   wishes?: Wishes;
+  /** idle life of the robot: head/body pivots and eyes for blinking, in the robot GLB's own coordinates */
+  life?: LifeDef;
 }
 
 export const CARS: CarDef[] = [
@@ -76,6 +79,15 @@ export const CARS: CarDef[] = [
     name: { ru: 'Импи', en: 'Impy' }, // placeholder name
     car: 'assets/cars/impala/car.glb',
     robot: { url: 'assets/cars/impala/robot.glb', height: 3.6, rotY: 0 },
+    life: {
+      neck: [0.13, 0.47, 0.06], neckBand: [0.43, 0.53], neckR: [0.25, 0.32], headBand: [0.555, 0.62],
+      look: [0.25, 0.25, 1], hip: [0, -0.4, 0.05], hipBand: [-0.5, 0.05],
+      eyes: [
+        { c: [0.0893, 0.6905, 0.215], tilt: 6.5, a: 0.058, up: 0.0185, down: 0.0185 },
+        { c: [0.241, 0.724, 0.178], tilt: 14.9, a: 0.035, up: 0.018, down: 0.011 },
+      ],
+      lidSkin: '#dbc1bc', lidShadow: '#b28c8e',
+    },
     zones: [
       { id: 'face', at: 'head', r: 0.09, rude: ['hose'], lines: {
         hose: [{ ru: 'Ай! Не в лицо, нахал! Целься ниже.', en: 'Ow! Not in the face, cheeky! Aim lower.' }],

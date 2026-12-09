@@ -6,6 +6,7 @@ import type { OrbitCamera, PointerClaim } from '../scene/OrbitCamera';
 import type { LoadedModel } from '../assets/loadModel';
 import type { CarDef, Pressure } from '../data/cars';
 import { PaintMask, type BrushMode } from './PaintMask';
+import { RobotLife } from './RobotLife';
 import { applyWashShader, makeWashUniforms, type WashUniforms } from './surfaceShader';
 import { markExterior } from './exterior';
 import { HoseFX } from './HoseFX';
@@ -90,6 +91,8 @@ interface Subject {
 export class WashGame implements PointerClaim {
   private car: Subject | null = null;
   private robot: Subject | null = null;
+  /** idle head/body motion and blinking of the robot (robots with `life` data) */
+  private life: RobotLife | null = null;
   private active: 'car' | 'robot' = 'car';
   /** a car is attached (its drive-in can be replayed) */
   get loaded() { return !!this.car; }
@@ -220,6 +223,7 @@ export class WashGame implements PointerClaim {
   setCar(carModel: LoadedModel, def: CarDef, robotModel?: LoadedModel) {
     this.car?.mask.dispose();
     this.robot?.mask.dispose();
+    this.life = null;
     this.def = def;
     this.wheels.setup(def.wheels);
     const make = (model: LoadedModel, cabin: boolean): Subject => {
@@ -272,6 +276,8 @@ export class WashGame implements PointerClaim {
       this.drips.setSubject(this.robot.model.mesh, this.robot.model.height);
       this.reactions.setup(def.zones, this.robot.model.height, new THREE.Vector3(0, 0, 0), this.robot.head ?? null, def.tooMuch, def.wishes);
     } else this.reactions.setup(undefined, 1, new THREE.Vector3(), null);
+    // last: everything above was measured on the rest pose
+    if (this.robot && def.life) this.life = new RobotLife(this.robot.model.mesh, def.life);
   }
 
   /** camera positions the player can reach, for the visibility bake */
@@ -331,6 +337,7 @@ export class WashGame implements PointerClaim {
     this.drips.clear();
     this.steam.clear();
     this.reactions.reset();
+    this.life?.reset();
     audio.stopLoops();
     this.ui.done.classList.remove('show');
     this.washStart = performance.now();
@@ -410,6 +417,7 @@ export class WashGame implements PointerClaim {
     this.say(out.line);
     this.sayUntil = t + 3;
     audio.say(this.def.id, out.voice);
+    if (out.hearts !== 0) this.life?.reactTo(out.hearts > 0, t);
     if (out.hearts === 0) return; // a grumble (pressure too weak): no hearts either way
     audio.react(out.hearts > 0, out.tool);
     const H = this.robot.model.height, cam = this.stage.camera.position;
@@ -587,7 +595,13 @@ export class WashGame implements PointerClaim {
     const r = this.canvas.getBoundingClientRect();
     this.ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     this.ray.setFromCamera(this.ndc, this.stage.camera);
+    if (this.life && this.active === 'robot') this.life.sync();
     return this.ray.intersectObject(this.model.mesh, false)[0] ?? null;
+  }
+
+  /** where a hit lands on the paint mask: the same spot of the rest pose (she moves, the mask is baked still) */
+  private paintAt(hit: THREE.Intersection) {
+    return this.life && this.active === 'robot' ? this.life.restPoint(hit) : hit.point.clone();
   }
 
   private radius(hit: THREE.Vector3, tool: Tool) {
@@ -602,7 +616,7 @@ export class WashGame implements PointerClaim {
     if (e.altKey && location.search.includes('dev') && this.active === 'robot' && this.robot) {
       const hit = this.pick(e);
       if (hit) {
-        const H = this.robot.model.height, p = hit.point;
+        const H = this.robot.model.height, p = this.paintAt(hit);
         const s = `[${(p.x / H).toFixed(2)}, ${(p.y / H).toFixed(2)}, ${(p.z / H).toFixed(2)}]`;
         console.info('[zone] at:', s);
         this.ui.toast.textContent = `at: ${s}`; this.ui.toast.classList.add('show'); this.toastUntil = this.time + 4;
@@ -619,8 +633,9 @@ export class WashGame implements PointerClaim {
     if (!hit) { this.lastHit = null; return true; }
     const r = this.reachOf(hit.point);
     this.reachHint(r);
-    this.lastHit = r ? null : hit.point.clone();
-    if (!r) this.pending.push(hit.point.clone());
+    const pp = this.paintAt(hit);
+    this.lastHit = r ? null : pp;
+    if (!r) this.pending.push(pp.clone());
     return true;
   }
 
@@ -628,7 +643,7 @@ export class WashGame implements PointerClaim {
     const hit = this.pick(e);
     this.placeCursor(hit, e);
     if (!this.painting || !hit) { this.lastHit = null; return; }
-    const p = hit.point;
+    const p = this.paintAt(hit);
     const r = this.reachOf(p);
     if (r) { this.reachHint(r); this.lastHit = null; return; }
     if (this.lastHit) {
@@ -881,6 +896,11 @@ export class WashGame implements PointerClaim {
     // robot idles: a slow breath — the chest rises, the feet stay on the floor
     if (this.robot && this.active === 'robot' && this.step !== 'trans') {
       this.setRobotScale(1, 1 + Math.sin(t * 1.6) * 0.004);
+    }
+    // she looks at the player, sways, blinks (never during the transformation)
+    if (this.life) {
+      if (this.robot && this.active === 'robot' && this.step !== 'trans') this.life.update(dt, t, this.stage.camera.position);
+      else this.life.reset();
     }
 
     if (this.step === 'final') {
