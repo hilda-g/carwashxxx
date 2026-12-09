@@ -29,6 +29,8 @@ export interface WashUniforms {
   /** where the hose jet hits and how hard it is running (0..1): foamy water runs down below it */
   uHosePos: { value: THREE.Vector3 };
   uHoseOn: { value: number };
+  /** extra road dust (the dirty car on arrival = 1; the robot keeps the light grime = 0) */
+  uDirtK: { value: number };
 }
 
 const NOISE = /* glsl */ `
@@ -85,7 +87,7 @@ export function applyWashShader(material: THREE.MeshStandardMaterial, u: WashUni
 
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>
-        uniform sampler2D uMask, uReach; uniform float uCarH, uTime, uHint, uSweep, uSweepOn, uBuffOn, uWater, uBlushR, uBlushT, uHoseOn; uniform vec3 uBlushPos, uHosePos; uniform int uHintMode; uniform vec3 uBuffPos;
+        uniform sampler2D uMask, uReach; uniform float uCarH, uTime, uHint, uSweep, uSweepOn, uBuffOn, uWater, uBlushR, uBlushT, uHoseOn, uDirtK; uniform vec3 uBlushPos, uHosePos; uniform int uHintMode; uniform vec3 uBuffPos;
         varying vec2 vWashUv; varying vec3 vWashPos; varying vec3 vWashN;
         ${NOISE}
         vec4 wM; float wDirt; float wBubbles; float wFoamA; float wWater; float wGlint;
@@ -100,9 +102,13 @@ export function applyWashShader(material: THREE.MeshStandardMaterial, u: WashUni
         float streak = wNoise(vWashPos * vec3(18.0, 1.5, 18.0));          // vertical run-off streaks
         float splash = smoothstep(0.6, 0.85, wNoise(vWashPos * 20.0)) * smoothstep(0.55, 0.0, h);
         float amount = mix(0.25, 1.0, smoothstep(0.85, 0.1, h));          // road grime sits low
-        wDirt = clamp(amount * (0.45 + 0.4 * blot + 0.25 * streak) + splash * 0.5, 0.0, 1.0) * (1.0 - wM.a) * washable; // cabin and underside stay as they are
+        // the car arrives really dusty: a dry film everywhere, thicker on top where dust settles, mud splashed low
+        float up = smoothstep(0.25, 0.85, normalize(vWashN).y);
+        float film = uDirtK * (0.12 + 0.38 * up + 0.25 * wFbm(vWashPos * vec3(3.0, 1.2, 3.0)));
+        wDirt = clamp(amount * (0.45 + 0.4 * blot + 0.25 * streak) + splash * (0.5 + 0.4 * uDirtK) + film, 0.0, 1.0) * (1.0 - wM.a) * washable; // cabin and underside stay as they are
         vec3 dust = mix(vec3(0.42, 0.36, 0.28), vec3(0.24, 0.19, 0.13), smoothstep(0.6, 0.0, h));
-        diffuseColor.rgb = mix(diffuseColor.rgb, dust, wDirt * 0.62);
+        dust = mix(dust, vec3(0.55, 0.5, 0.42), uDirtK * up * 0.6);   // pale dry dust on the roof and bonnet
+        diffuseColor.rgb = mix(diffuseColor.rgb, dust, wDirt * mix(0.62, 0.78, uDirtK));
         // foam: uneven — thick caps, thinner patches where the paint shows through, and where it is
         // nearly gone only a lace of bubble walls is left; three sizes of bubbles, domed (see normals)
         float sideF = 1.0 - abs(normalize(vWashN).y);
@@ -239,7 +245,7 @@ export function applyWashShader(material: THREE.MeshStandardMaterial, u: WashUni
         float buff = 1.0 - smoothstep(0.05, 0.35, distance(vWashPos, uBuffPos));
         totalEmissiveRadiance += vec3(1.0, 0.97, 0.92) * buff * wM.b * uBuffOn * 0.22;`);
   };
-  material.customProgramCacheKey = () => 'wash-v15';
+  material.customProgramCacheKey = () => 'wash-v15b';
   material.needsUpdate = true;
 }
 
@@ -249,6 +255,6 @@ export function makeWashUniforms(): WashUniforms {
     uTime: { value: 0 }, uHint: { value: 0 }, uHintMode: { value: 0 }, uSweep: { value: -9 }, uSweepOn: { value: 0 },
     uBuffPos: { value: new THREE.Vector3() }, uBuffOn: { value: 0 }, uWater: { value: 1 },
     uBlushPos: { value: new THREE.Vector3() }, uBlushR: { value: 0.3 }, uBlushT: { value: -99 },
-    uHosePos: { value: new THREE.Vector3(0, -99, 0) }, uHoseOn: { value: 0 },
+    uHosePos: { value: new THREE.Vector3(0, -99, 0) }, uHoseOn: { value: 0 }, uDirtK: { value: 0 },
   };
 }

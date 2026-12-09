@@ -98,7 +98,7 @@ export class Stage {
     this.composer.addPass(new RenderPass(this.scene, this.camera));
 
     // soft background blur when standing next to the giant (focus set every frame by the game)
-    this.bokeh = new BokehPass(this.scene, this.camera, { focus: 3, aperture: 0.0016, maxblur: 0.006 });
+    this.bokeh = new BokehPass(this.scene, this.camera, { focus: 3, aperture: 0.003, maxblur: 0.009 });
     this.bokeh.enabled = false;
     // far-only: everything nearer than the focus (the whole subject) stays sharp; blur grows behind it
     const mb = (this.bokeh as unknown as { materialBokeh: THREE.ShaderMaterial }).materialBokeh;
@@ -167,7 +167,7 @@ export class Stage {
   render(dt: number) {
     this.bay.update(dt);
     this.bloom.enabled = this.settings.bloom;
-    this.bokeh.enabled = this.dofFocus > 0 && this.quality === 'high';
+    this.bokeh.enabled = this.dofFocus > 0 && this.quality !== 'low';
     if (this.bokeh.enabled) (this.bokeh.uniforms as Record<string, THREE.IUniform>).focus.value = this.dofFocus;
     this.renderer.info.reset();
     this.composer.render(dt);

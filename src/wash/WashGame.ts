@@ -249,6 +249,7 @@ export class WashGame implements PointerClaim {
       uniforms.uReach.value = mask.reachTexture;
       uniforms.uCarH.value = model.height;
       uniforms.uFoamH.value = Math.min(model.height * 0.035, 0.04);
+      uniforms.uDirtK.value = cabin ? 1 : 0; // the car comes in dusty
       // paint with a lacquer layer on top (clearcoat), driven by the wash state in the shader
       const std = mesh.material as THREE.MeshStandardMaterial;
       const phys = new THREE.MeshPhysicalMaterial();
@@ -568,7 +569,8 @@ export class WashGame implements PointerClaim {
     const W = this.canvas.clientWidth, H = this.canvas.clientHeight;
     const ax = (a.x * 0.5 + 0.5) * W, ay = (-a.y * 0.5 + 0.5) * H;
     const r = Math.min(W * 0.4, Math.max(24, Math.abs(b.x - a.x) * 0.5 * W));
-    const bw = el.offsetWidth, bh = el.offsetHeight, gap = r + 14;
+    // clear of the whole face, nose and cheek included
+    const bw = el.offsetWidth, bh = el.offsetHeight, gap = r * 2.2 + 18;
     const roomR = W - 8 - (ax + gap), roomL = ax - gap - 8;
     const right = roomR >= bw || (roomL < bw && roomR >= roomL);
     el.classList.toggle('right', right);
@@ -989,7 +991,7 @@ export class WashGame implements PointerClaim {
     // from here on the player is a person on the floor next to a giant: eye height, looking up at her
     this.orbit.mode = 'human';
     this.orbit.yaw = 0.25;
-    this.orbit.radius = 3.3;
+    this.orbit.radius = 3.9;
     this.orbit.look = 0.38;
     this.lift.setLevel(0);
     this.orbit.eyeY = this.lift.eye;
