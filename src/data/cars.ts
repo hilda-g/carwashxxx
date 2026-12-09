@@ -87,6 +87,8 @@ export const CARS: CarDef[] = [
         { c: [0.241, 0.724, 0.178], tilt: 14.9, a: 0.035, up: 0.018, down: 0.011 },
       ],
       lidSkin: '#dbc1bc', lidShadow: '#b28c8e',
+      hand: { wrist: [0.5, -0.04, 0.46], seed: [0.47, -0.2, 0.52], box: [[0.38, -0.45, 0.38], [0.555, -0.03, 0.62]] },
+      bounce: [-0.65, -0.35],
     },
     zones: [
       { id: 'face', at: 'head', r: 0.09, rude: ['hose'], lines: {

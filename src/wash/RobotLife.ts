@@ -42,6 +42,13 @@ export interface LifeDef {
   hip: V3;
   hipBand: [number, number];
   eyes?: EyeDef[];
+  /**
+   * a hand that hangs free: the mesh piece connected to `seed` inside `box` turns about `wrist`
+   * (fading in over the first few cm past the wrist), gently flexing and now and then flicking
+   */
+  hand?: { wrist: V3; seed: V3; box: [V3, V3] };
+  /** springy hips: everything above this y band bobs up and down (knees and feet stay put) */
+  bounce?: [number, number];
   /** closed eyelid colours (sRGB hex): skin and the eyeshadow near the lashes */
   lidSkin?: string;
   lidShadow?: string;
@@ -57,6 +64,14 @@ export class RobotLife {
   private restN: Float32Array;
   private wHead: Float32Array;
   private wBody: Float32Array;
+  private wHand: Float32Array | null = null;
+  private wBounce: Float32Array | null = null;
+  private wrist = new THREE.Vector3();
+  private mHand = new THREE.Matrix3();
+  /** hip spring: offset (mesh units) and velocity; kicked every few seconds */
+  private bob = { y: 0, v: 0, next: 1 };
+  /** hand: a quick flick now and then */
+  private flick = { a: 0, v: 0, next: 3 };
   private neck: THREE.Vector3;
   private hip: THREE.Vector3;
   private look: THREE.Vector3;
@@ -119,6 +134,13 @@ export class RobotLife {
       this.wBody[i] = ss(def.hipBand[0], def.hipBand[1], y);
     }
 
+    if (def.bounce) {
+      this.bounceBand = def.bounce;
+      this.wBounce = new Float32Array(n);
+      for (let i = 0; i < n; i++) this.wBounce[i] = ss(def.bounce[0], def.bounce[1], this.rest[i * 3 + 1]);
+    }
+    if (def.hand) this.wHand = this.handWeights(def.hand, g.index);
+
     const u = this.uniforms;
     if (def.lidSkin) u.uLidSkin.value.set(def.lidSkin);
     if (def.lidShadow) u.uLidShadow.value.set(def.lidShadow);
@@ -131,6 +153,55 @@ export class RobotLife {
     });
     u.uEyeN.value = Math.min(MAX_EYES, def.eyes?.length ?? 0);
     this.patchMaterial(mesh.material as THREE.MeshStandardMaterial);
+  }
+
+  /**
+   * The hand: flood-fill from the seed over triangles that lie inside the box (vertices welded by
+   * position, so UV seams don't cut it), then fade in past the wrist along the wrist→seed direction.
+   */
+  private handWeights(h: NonNullable<LifeDef['hand']>, index: THREE.BufferAttribute | null) {
+    const R = this.rest, n = R.length / 3, [lo, hi] = h.box;
+    const inBox = new Uint8Array(n);
+    for (let i = 0; i < n; i++) {
+      const x = R[i * 3], y = R[i * 3 + 1], z = R[i * 3 + 2];
+      inBox[i] = +(x >= lo[0] && x <= hi[0] && y >= lo[1] && y <= hi[1] && z >= lo[2] && z <= hi[2]);
+    }
+    // weld: same position -> same id
+    const weld = new Int32Array(n), ids = new Map<string, number>();
+    for (let i = 0; i < n; i++) {
+      if (!inBox[i]) { weld[i] = -1; continue; }
+      const k = `${Math.round(R[i * 3] * 1e4)},${Math.round(R[i * 3 + 1] * 1e4)},${Math.round(R[i * 3 + 2] * 1e4)}`;
+      let id = ids.get(k);
+      if (id === undefined) { id = ids.size; ids.set(k, id); }
+      weld[i] = id;
+    }
+    const parent = Array.from({ length: ids.size }, (_, i) => i);
+    const find = (x: number): number => { while (parent[x] !== x) { parent[x] = parent[parent[x]]; x = parent[x]; } return x; };
+    const join = (a: number, b: number) => { parent[find(b)] = find(a); };
+    const tris = index ? index.count / 3 : n / 3;
+    for (let t = 0; t < tris; t++) {
+      const a = index ? index.getX(t * 3) : t * 3, b = index ? index.getX(t * 3 + 1) : t * 3 + 1, c = index ? index.getX(t * 3 + 2) : t * 3 + 2;
+      if (!inBox[a] || !inBox[b] || !inBox[c]) continue;
+      join(weld[a], weld[b]); join(weld[a], weld[c]);
+    }
+    // the seed: the nearest vertex in the box
+    let seed = -1, best = Infinity;
+    for (let i = 0; i < n; i++) {
+      if (!inBox[i]) continue;
+      const d = (R[i * 3] - h.seed[0]) ** 2 + (R[i * 3 + 1] - h.seed[1]) ** 2 + (R[i * 3 + 2] - h.seed[2]) ** 2;
+      if (d < best) { best = d; seed = i; }
+    }
+    const w = new Float32Array(n);
+    if (seed < 0) return w;
+    const root = find(weld[seed]);
+    this.wrist.set(...h.wrist);
+    const dir = new THREE.Vector3(...h.seed).sub(this.wrist).normalize();
+    for (let i = 0; i < n; i++) {
+      if (!inBox[i] || find(weld[i]) !== root) continue;
+      const along = (R[i * 3] - this.wrist.x) * dir.x + (R[i * 3 + 1] - this.wrist.y) * dir.y + (R[i * 3 + 2] - this.wrist.z) * dir.z;
+      w[i] = ss(0, 0.035, along);
+    }
+    return w;
   }
 
   /** eyelids drawn over the map colour, before the wash layers (foam still covers them) */
@@ -189,6 +260,8 @@ export class RobotLife {
   private m4 = new THREE.Matrix4();
   private camL = new THREE.Vector3();
   private neckNow = new THREE.Vector3();
+  private wristNow = new THREE.Vector3();
+  private bounceBand: [number, number] = [0, 1];
 
   /** one frame of life; `cam` = camera world position */
   update(dt: number, t: number, cam: THREE.Vector3) {
@@ -217,6 +290,16 @@ export class RobotLife {
     // --- upper body: a slow sway about the hips
     this.tmpE.set(D(0.6) * Math.sin(t * 0.41 + 0.4), D(0.5) * Math.sin(t * 0.23 + 1.0), D(0.8) * Math.sin(t * 0.53 + 2.0));
     this.mBody.setFromMatrix4(this.m4.makeRotationFromEuler(this.tmpE));
+    // --- hips: a soft springy bob, kicked every 2–4 s
+    const bob = this.bob;
+    if (this.wBounce && t >= bob.next) { bob.v -= 0.055 + Math.random() * 0.025; bob.next = t + 2 + Math.random() * 2; }
+    bob.v += (-bob.y * 60 - bob.v * 4) * dt; bob.y += bob.v * dt;
+    // --- hand: a slow flex of the wrist, now and then a little flick of the fingers
+    const f = this.flick;
+    if (this.wHand && t >= f.next) { f.v += 2.2; f.next = t + 3 + Math.random() * 4; }
+    f.v += (-f.a * 90 - f.v * 8) * dt; f.a += f.v * dt;
+    this.tmpE.set(D(5) * Math.sin(t * 0.8) + D(2.5) * Math.sin(t * 1.9 + 1) + f.a, D(3) * Math.sin(t * 0.55 + 2), D(4) * Math.sin(t * 0.67 + 0.5));
+    this.mHand.setFromMatrix4(this.m4.makeRotationFromEuler(this.tmpE));
     this.deform();
 
     // --- blinks: every 2–5.5 s, now and then a double one; a pleased squint holds them half shut
@@ -239,6 +322,7 @@ export class RobotLife {
     this.uniforms.uBlink.value = 0;
     this.qHead.identity();
     this.react.pitch = this.react.roll = this.react.vPitch = this.react.vRoll = 0;
+    this.bob.y = this.bob.v = 0; this.flick.a = this.flick.v = 0;
     if (this.atRest) return;
     (this.pos.array as Float32Array).set(this.rest);
     (this.nrm.array as Float32Array).set(this.restN);
@@ -249,15 +333,20 @@ export class RobotLife {
 
   private deform() {
     const P = this.pos.array as Float32Array, N = this.nrm.array as Float32Array, R = this.rest, RN = this.restN;
-    const B = this.mBody.elements, H = this.mHead.elements; // column-major
-    const hx = this.hip.x, hy = this.hip.y, hz = this.hip.z;
-    // where the neck pivot is after the body sway (the neck moves fully with the body)
-    const n0x = this.neck.x - hx, n0y = this.neck.y - hy, n0z = this.neck.z - hz;
-    const nx = hx + B[0] * n0x + B[3] * n0y + B[6] * n0z, ny = hy + B[1] * n0x + B[4] * n0y + B[7] * n0z, nz = hz + B[2] * n0x + B[5] * n0y + B[8] * n0z;
-    this.neckNow.set(nx, ny, nz);
-    const wH = this.wHead, wB = this.wBody;
+    const B = this.mBody.elements, H = this.mHead.elements, K = this.mHand.elements; // column-major
+    // pivots ride along: the hip bob lifts what is above the knees, then the body sway turns it
+    const dy = this.bob.y, bw = (y: number) => (this.wBounce ? 1 : 0) * ss(this.bounceBand[0], this.bounceBand[1], y);
+    const hx = this.hip.x, hy = this.hip.y + dy * bw(this.hip.y), hz = this.hip.z;
+    const sway = (v: THREE.Vector3, out: THREE.Vector3) => {
+      const x0 = v.x - hx, y0 = v.y + dy * bw(v.y) - hy, z0 = v.z - hz;
+      return out.set(hx + B[0] * x0 + B[3] * y0 + B[6] * z0, hy + B[1] * x0 + B[4] * y0 + B[7] * z0, hz + B[2] * x0 + B[5] * y0 + B[8] * z0);
+    };
+    const { x: nx, y: ny, z: nz } = sway(this.neck, this.neckNow);
+    const { x: kx, y: ky, z: kz } = sway(this.wrist, this.wristNow);
+    const wH = this.wHead, wB = this.wBody, wK = this.wHand, wY = this.wBounce;
     for (let i = 0, j = 0; i < wH.length; i++, j += 3) {
       let x = R[j], y = R[j + 1], z = R[j + 2], a = RN[j], b = RN[j + 1], c = RN[j + 2];
+      if (wY) y += dy * wY[i];
       const wb = wB[i];
       if (wb > 0) {
         const dx = x - hx, dy = y - hy, dz = z - hz;
@@ -266,6 +355,15 @@ export class RobotLife {
         z += wb * (hz + B[2] * dx + B[5] * dy + B[8] * dz - z);
         const ra = B[0] * a + B[3] * b + B[6] * c, rb = B[1] * a + B[4] * b + B[7] * c, rc = B[2] * a + B[5] * b + B[8] * c;
         a += wb * (ra - a); b += wb * (rb - b); c += wb * (rc - c);
+      }
+      const wk = wK ? wK[i] : 0;
+      if (wk > 0) {
+        const dx = x - kx, dy2 = y - ky, dz = z - kz;
+        x += wk * (kx + K[0] * dx + K[3] * dy2 + K[6] * dz - x);
+        y += wk * (ky + K[1] * dx + K[4] * dy2 + K[7] * dz - y);
+        z += wk * (kz + K[2] * dx + K[5] * dy2 + K[8] * dz - z);
+        const ra = K[0] * a + K[3] * b + K[6] * c, rb = K[1] * a + K[4] * b + K[7] * c, rc = K[2] * a + K[5] * b + K[8] * c;
+        a += wk * (ra - a); b += wk * (rb - b); c += wk * (rc - c);
       }
       const wh = wH[i];
       if (wh > 0) {
