@@ -249,7 +249,6 @@ export class WashGame implements PointerClaim {
       uniforms.uReach.value = mask.reachTexture;
       uniforms.uCarH.value = model.height;
       uniforms.uFoamH.value = Math.min(model.height * 0.035, 0.04);
-      uniforms.uDirtK.value = cabin ? 1 : 0; // the car comes in dusty
       // paint with a lacquer layer on top (clearcoat), driven by the wash state in the shader
       const std = mesh.material as THREE.MeshStandardMaterial;
       const phys = new THREE.MeshPhysicalMaterial();
