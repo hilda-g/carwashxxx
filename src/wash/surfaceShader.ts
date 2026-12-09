@@ -26,6 +26,9 @@ export interface WashUniforms {
   uBlushPos: { value: THREE.Vector3 };
   uBlushR: { value: number };
   uBlushT: { value: number };
+  /** where the hose jet hits and how hard it is running (0..1): foamy water runs down below it */
+  uHosePos: { value: THREE.Vector3 };
+  uHoseOn: { value: number };
 }
 
 const NOISE = /* glsl */ `
@@ -52,6 +55,12 @@ const NOISE = /* glsl */ `
     return d;
   }
   float wFbm(vec3 p){ return 0.5 * wNoise(p) + 0.25 * wNoise(p * 2.03) + 0.125 * wNoise(p * 4.01); }
+  // how much foam piles up here (0 thin .. 1 a thick cap): clumpy; on steep sides the pattern is
+  // stretched into vertical streaks that creep slowly downwards, as if the foam were sagging
+  float wClump(vec3 p, float side, float t){
+    vec3 q = vec3(p.x * 2.6, p.y * mix(2.6, 0.9, side) + t * 0.06 * side, p.z * 2.6);
+    return smoothstep(0.3, 0.7, wFbm(q) * 0.8 + wNoise(p * 9.0) * 0.2 + 0.1);
+  }
 `;
 
 export function applyWashShader(material: THREE.MeshStandardMaterial, u: WashUniforms) {
@@ -59,7 +68,7 @@ export function applyWashShader(material: THREE.MeshStandardMaterial, u: WashUni
     Object.assign(shader.uniforms, u);
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>
-        uniform sampler2D uMask; uniform float uFoamH;
+        uniform sampler2D uMask; uniform float uFoamH, uTime;
         varying vec2 vWashUv; varying vec3 vWashPos; varying vec3 vWashN;
         ${NOISE}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -67,17 +76,20 @@ export function applyWashShader(material: THREE.MeshStandardMaterial, u: WashUni
         vWashN = normalize(mat3(modelMatrix) * objectNormal);
         vec3 vWashSeed = (modelMatrix * vec4(position, 1.0)).xyz;
         float wFoam = texture2D(uMask, uv).r;
-        // foam stands proud of the surface, lumpy
+        // foam stands proud of the surface: thick caps and thin patches, lumpy, a little slimmer on steep sides
+        float wSide = 1.0 - abs(vWashN.y);
+        float wThick = wFoam * (0.25 + 1.1 * wClump(vWashSeed, wSide, uTime));
         float lump = wNoise(vWashSeed * 6.0) * 0.65 + wNoise(vWashSeed * 15.0) * 0.35;
-        transformed += objectNormal * smoothstep(0.0, 0.6, wFoam) * uFoamH * (0.25 + 1.3 * lump * lump);
+        transformed += objectNormal * smoothstep(0.15, 0.8, wThick) * uFoamH * (0.2 + 1.6 * lump * lump) * (1.0 - 0.3 * wSide);
         vWashPos = (modelMatrix * vec4(transformed, 1.0)).xyz;`);
 
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>
-        uniform sampler2D uMask, uReach; uniform float uCarH, uTime, uHint, uSweep, uSweepOn, uBuffOn, uWater, uBlushR, uBlushT; uniform vec3 uBlushPos; uniform int uHintMode; uniform vec3 uBuffPos;
+        uniform sampler2D uMask, uReach; uniform float uCarH, uTime, uHint, uSweep, uSweepOn, uBuffOn, uWater, uBlushR, uBlushT, uHoseOn; uniform vec3 uBlushPos, uHosePos; uniform int uHintMode; uniform vec3 uBuffPos;
         varying vec2 vWashUv; varying vec3 vWashPos; varying vec3 vWashN;
         ${NOISE}
-        vec4 wM; float wDirt; float wBubbles; float wFoamA; float wWater; float wGlint;`)
+        vec4 wM; float wDirt; float wBubbles; float wFoamA; float wWater; float wGlint;
+        float wBH; float wRun; float wSpark; vec3 wFoamCol;`)
       .replace('#include <map_fragment>', `#include <map_fragment>
         wM = texture2D(uMask, vWashUv);
         vec2 rc0 = texture2D(uReach, vWashUv).rg;
@@ -91,23 +103,50 @@ export function applyWashShader(material: THREE.MeshStandardMaterial, u: WashUni
         wDirt = clamp(amount * (0.45 + 0.4 * blot + 0.25 * streak) + splash * 0.5, 0.0, 1.0) * (1.0 - wM.a) * washable; // cabin and underside stay as they are
         vec3 dust = mix(vec3(0.42, 0.36, 0.28), vec3(0.24, 0.19, 0.13), smoothstep(0.6, 0.0, h));
         diffuseColor.rgb = mix(diffuseColor.rgb, dust, wDirt * 0.62);
-        // foam: white with soft blue-grey bubble shading
-        float c1 = wCell(vWashPos * 34.0), c2 = wCell(vWashPos * 13.0 + 3.1);
+        // foam: uneven — thick caps, thinner patches where the paint shows through, and where it is
+        // nearly gone only a lace of bubble walls is left; three sizes of bubbles, domed (see normals)
+        float sideF = 1.0 - abs(normalize(vWashN).y);
+        float thick = wM.r * (0.25 + 1.1 * wClump(vWashPos, sideF, uTime));
+        float c1 = wCell(vWashPos * 46.0), c2 = wCell(vWashPos * 17.0 + 3.1), c3 = wCell(vWashPos * 95.0 + 7.7);
         wBubbles = max(1.0 - smoothstep(0.0, 0.95, c1), 0.8 * (1.0 - smoothstep(0.0, 0.95, c2)));
-        float shade = 0.86 + 0.14 * wFbm(vWashPos * 6.0);
-        // bubble walls catch a little grey-blue; the gaps between bubbles are darker
-        vec3 foamCol = vec3(0.95, 0.96, 0.99) * shade * (0.82 + 0.18 * wBubbles);
+        // dome height of the bubbles under the light (0 in the gaps .. 1 on top)
+        float d1 = sqrt(max(0.0, 1.0 - c1 * c1 * 1.6)), d2 = sqrt(max(0.0, 1.0 - c2 * c2 * 1.3)), d3 = sqrt(max(0.0, 1.0 - c3 * c3 * 1.8));
         float edgeN = wNoise(vWashPos * 14.0);
-        float foamA = smoothstep(0.05 + 0.25 * edgeN, 0.3 + 0.25 * edgeN, wM.r);
+        float dense = smoothstep(0.2 + 0.15 * edgeN, 0.5 + 0.15 * edgeN, thick);
+        float lace = smoothstep(0.4, 0.62, min(c1 + 0.12, c2 * 1.6)) * smoothstep(0.03, 0.12, thick) * 0.9;   // walls between small bubbles
+        float foamA = max(dense, lace);
         wFoamA = foamA;
+        wBH = mix(d1 * 0.3 + d2 * 0.3 + d3 * 0.4, 1.0 - smoothstep(0.4, 0.62, c1), 1.0 - dense) * foamA;
+        float shade = 0.88 + 0.12 * wFbm(vWashPos * 6.0);
+        // white on the bubble tops, cool grey-blue down in the gaps; thin foam is a touch greyer
+        vec3 foamCol = mix(vec3(0.84, 0.87, 0.93), vec3(0.98, 0.985, 1.0), 0.4 + 0.6 * wBH) * shade * mix(0.9, 1.0, dense);
         // soap-film rainbow on the bubble walls, stronger at grazing angles
+        float facing = abs(dot(normalize(cameraPosition - vWashPos), normalize(vWashN)));
         {
-          float facing = abs(dot(normalize(cameraPosition - vWashPos), normalize(vWashN)));
           float film = wBubbles * 0.9 + (1.0 - facing) * 1.4 + wNoise(vWashPos * 9.0) * 0.6;
           vec3 rainbow = 0.5 + 0.5 * cos(6.2832 * (film + vec3(0.0, 0.33, 0.67)));
-          foamCol = mix(foamCol, foamCol * (0.72 + 0.56 * rainbow), 0.4 * wBubbles);
+          foamCol = mix(foamCol, foamCol * (0.75 + 0.5 * rainbow), 0.35 * wBubbles);
+        }
+        wFoamCol = foamCol;
+        // tiny glints on wet bubble tops, each twinkling on its own
+        {
+          vec3 sc = vWashPos * 140.0; float hs = wHash(floor(sc));
+          float dot0 = 1.0 - smoothstep(0.08, 0.2, length(fract(sc) - 0.5));
+          float tw = pow(max(0.0, sin(uTime * (1.5 + 3.0 * hs) + hs * 40.0)), 16.0);
+          wSpark = step(0.94, hs) * dot0 * tw * smoothstep(0.55, 0.9, wBH) * dense * (0.5 + 0.5 * (1.0 - facing));
         }
         diffuseColor.rgb = mix(diffuseColor.rgb, foamCol, foamA);
+        // under the hose: foamy water runs down from the spot being rinsed, in streaks full of small bubbles
+        {
+          vec3 d = vWashPos - uHosePos;
+          float below = -d.y, horiz = length(d.xz);
+          float region = uHoseOn * smoothstep(-0.05, 0.12, below) * (1.0 - smoothstep(0.2, 1.5, below))
+                       * (1.0 - smoothstep(0.1, 0.24 + below * 0.12, horiz));
+          float str = wNoise(vec3(vWashPos.x * 24.0 + vWashPos.z * 9.0, (vWashPos.y + uTime * 0.6) * 2.0, vWashPos.z * 24.0 - vWashPos.x * 7.0));
+          float rb = 1.0 - smoothstep(0.0, 0.55, wCell(vWashPos * 70.0 + vec3(0.0, uTime * 40.0, 0.0)));
+          wRun = smoothstep(0.5, 0.7, str) * region * (0.4 + 0.6 * sideF) * (1.0 - foamA);
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.92, 0.94, 0.98), wRun * (0.5 + 0.4 * rb));
+        }
         // wet surfaces read darker
         diffuseColor.rgb *= 1.0 - 0.12 * wM.g * (1.0 - foamA);
         // running water on wet paint, slow and glossy: plump drops crawl down the sides leaving a shining trail,
@@ -150,10 +189,21 @@ export function applyWashShader(material: THREE.MeshStandardMaterial, u: WashUni
         roughnessFactor = mix(roughnessFactor, mix(0.08, 0.02, drops), wM.g * 0.85);
         roughnessFactor = mix(roughnessFactor, 0.015, wWater);
         roughnessFactor = mix(roughnessFactor, min(roughnessFactor, 0.16), wM.b);
-        roughnessFactor = mix(roughnessFactor, mix(0.55, 0.25, wBubbles), wFoamA); // wet bubble tops glint`)
+        roughnessFactor = mix(roughnessFactor, mix(0.6, 0.16, wBH), wFoamA); // wet bubble tops glint, the gaps are matt
+        roughnessFactor = mix(roughnessFactor, 0.1, wRun);`)
       .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
         metalnessFactor = mix(metalnessFactor, 0.0, wFoamA);
         metalnessFactor *= 1.0 - wDirt * 0.6;`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        // domed bubbles: bend the normal by the slope of the bubble height (screen-space bump)
+        {
+          vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition);
+          float h = wBH * 0.0055;
+          vec3 r1 = cross(sy, normal), r2 = cross(normal, sx);
+          float det = dot(sx, r1) * faceDirection;
+          vec3 grad = sign(det) * (dFdx(h) * r1 + dFdy(h) * r2);
+          normal = normalize(mix(normal, normalize(abs(det) * normal - grad), wFoamA));
+        }`)
       .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
         #ifdef USE_CLEARCOAT
           // the lacquer layer: dull under dirt and foam, a mirror when wet or freshly polished
@@ -173,6 +223,13 @@ export function applyWashShader(material: THREE.MeshStandardMaterial, u: WashUni
           float bf = (1.0 - smoothstep(0.0, 1.0, distance(vWashPos, uBlushPos) / uBlushR)) * smoothstep(0.0, 0.25, bt) * exp(-max(bt, 0.0) * 1.1);
           totalEmissiveRadiance += vec3(1.0, 0.22, 0.42) * 0.45 * bf;
         }
+        // foam lets light through: never dead grey in the shade, edges and thin foam glow a little
+        {
+          float facingE = abs(dot(normalize(cameraPosition - vWashPos), normalize(vWashN)));
+          totalEmissiveRadiance += wFoamCol * wFoamA * (0.06 + 0.07 * pow(1.0 - facingE, 2.0));
+          totalEmissiveRadiance += vec3(1.6) * wSpark;
+          totalEmissiveRadiance += vec3(0.05) * wRun;
+        }
         // water catches a little light
         totalEmissiveRadiance += vec3(0.04, 0.04, 0.05) * wWater + vec3(0.42, 0.38, 0.44) * wGlint;
         // final light sweep across the polished body
@@ -182,7 +239,7 @@ export function applyWashShader(material: THREE.MeshStandardMaterial, u: WashUni
         float buff = 1.0 - smoothstep(0.05, 0.35, distance(vWashPos, uBuffPos));
         totalEmissiveRadiance += vec3(1.0, 0.97, 0.92) * buff * wM.b * uBuffOn * 0.22;`);
   };
-  material.customProgramCacheKey = () => 'wash-v14';
+  material.customProgramCacheKey = () => 'wash-v15';
   material.needsUpdate = true;
 }
 
@@ -192,5 +249,6 @@ export function makeWashUniforms(): WashUniforms {
     uTime: { value: 0 }, uHint: { value: 0 }, uHintMode: { value: 0 }, uSweep: { value: -9 }, uSweepOn: { value: 0 },
     uBuffPos: { value: new THREE.Vector3() }, uBuffOn: { value: 0 }, uWater: { value: 1 },
     uBlushPos: { value: new THREE.Vector3() }, uBlushR: { value: 0.3 }, uBlushT: { value: -99 },
+    uHosePos: { value: new THREE.Vector3(0, -99, 0) }, uHoseOn: { value: 0 },
   };
 }

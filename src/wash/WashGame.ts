@@ -7,6 +7,7 @@ import type { LoadedModel } from '../assets/loadModel';
 import type { CarDef, Pressure } from '../data/cars';
 import { PaintMask, type BrushMode } from './PaintMask';
 import { RobotLife } from './RobotLife';
+import { FoamFX } from './FoamFX';
 import { applyWashShader, makeWashUniforms, type WashUniforms } from './surfaceShader';
 import { markExterior } from './exterior';
 import { HoseFX } from './HoseFX';
@@ -131,6 +132,12 @@ export class WashGame implements PointerClaim {
   private washStart = 0;
   private lift: Lift;
   private drips: DripFX;
+  /** foam clumps falling off the robot and patches of it on the floor */
+  private foam: FoamFX;
+  private foamAcc = 0;
+  private slideAcc = 0;
+  /** UV of the body spot under the tool (to ask the mask whether there is foam there) */
+  private aimUv: THREE.Vector2 | null = null;
   private wheels: WheelFX;
   private pitch = 0;
   private pitchV = 0;
@@ -171,6 +178,7 @@ export class WashGame implements PointerClaim {
     this.sponge = new SpongeFX(stage.scene);
     this.lift = new Lift(stage.scene);
     this.drips = new DripFX(stage.scene);
+    this.foam = new FoamFX(stage.scene);
     this.wheels = new WheelFX(stage.scene);
     this.steam = new SteamFX(stage.scene);
     this.hero = new HeroLights(stage.scene);
@@ -335,6 +343,7 @@ export class WashGame implements PointerClaim {
     this.lift.park();
     if (this.car) this.setBlob(this.car.model);
     this.drips.clear();
+    this.foam.clear();
     this.steam.clear();
     this.reactions.reset();
     this.life?.reset();
@@ -668,6 +677,7 @@ export class WashGame implements PointerClaim {
     const t = this.tool;
     const cam = this.stage.camera.position;
     this.outOfReach = false;
+    this.aimUv = hit?.uv ? hit.uv.clone() : null;
     if (hit?.face) {
       this.aimNormal.copy(hit.face.normal).transformDirection(this.model!.mesh.matrixWorld);
       const r = this.reachOf(hit.point);
@@ -766,6 +776,21 @@ export class WashGame implements PointerClaim {
     }
     const hoseInHand = this.tool === 'hose' && this.step === 'rinse';
     this.hose.pressure = this.pressure;
+    // the jet on her body: foamy water runs down below it, and where there is still foam it knocks clumps off
+    const spraying = hoseInHand && this.painting && this.active === 'robot' && !!this.aimPoint && !!this.lastHit && !this.outOfReach;
+    u.uHoseOn.value += ((spraying ? 1 : 0) - u.uHoseOn.value) * Math.min(1, dt * 5);
+    if (spraying) u.uHosePos.value.copy(this.aimPoint!);
+    if (this.active === 'robot' && this.robot && this.step === 'rinse') {
+      const sz = this.robot.model.height / 3.6;
+      if (spraying && this.aimUv && !(this.mask.stateAt(this.aimUv.x, this.aimUv.y) & 1)) {
+        this.foamAcc += dt * (2 + 3 * this.pressure);
+        while (this.foamAcc > 1) { this.foamAcc -= 1; this.foam.spawn(this.aimPoint!, this.aimNormal, 0.2 + 0.3 * this.pressure, (0.025 + Math.random() * 0.045) * sz); }
+      }
+      // and now and then a clump slides off by itself while there is foam left
+      this.slideAcc += dt * 0.9 * Math.max(0, 1 - this.lastStats.rinse * 1.3);
+      while (this.slideAcc > 1) { this.slideAcc -= 1; this.slideOff(sz); }
+    }
+    this.foam.update(dt);
     if (hoseInHand) this.updatePressureUI(this.aimPoint && this.active === 'robot' ? this.reactions.wantAt(this.aimPoint) : 0);
     if (this.wishSayAt && t > this.wishSayAt) {
       this.wishSayAt = 0;
@@ -970,6 +995,22 @@ export class WashGame implements PointerClaim {
     this.orbit.eyeY = this.lift.eye;
     this.landed = false;
     this.setBlob(rb.model);
+  }
+
+  private tmpN = new THREE.Vector3();
+  /** a clump of foam slides off a steep or overhanging foamy spot */
+  private slideOff(sz: number) {
+    const mesh = this.robot!.model.mesh, g = mesh.geometry, pos = g.attributes.position, nrm = g.attributes.normal, uv = g.attributes.uv;
+    for (let k = 0; k < 8; k++) {
+      const i = (Math.random() * pos.count) | 0;
+      if (this.mask.stateAt(uv.getX(i), uv.getY(i)) & 1) continue;      // already rinsed
+      this.tmpN.fromBufferAttribute(nrm, i).transformDirection(mesh.matrixWorld);
+      if (this.tmpN.y > 0.15) continue;                                   // foam stays put on top
+      const p = new THREE.Vector3().fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld);
+      if (p.y < 0.35 * sz) continue;
+      this.foam.spawn(p, this.tmpN, 0, (0.03 + Math.random() * 0.04) * sz);
+      return;
+    }
   }
 
   /** a random point on the washable body that the camera can see (for finale sparkles) */
