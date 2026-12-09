@@ -25,6 +25,11 @@ export interface EyeDef {
   /** from the centre line up to the top of the upper lash line, and down to the lower lash line */
   up: number;
   down: number;
+  /** the opening between the lids where the eyeball shows: up/down from the centre line */
+  open?: [number, number];
+  /** iris radius; `squeeze` < 1 narrows it sideways for an eye seen at an angle */
+  iris?: number;
+  squeeze?: number;
 }
 
 /** All coordinates are in the GLB mesh's own space (the numbers of the pipeline's output model). */
@@ -52,7 +57,12 @@ export interface LifeDef {
   /** closed eyelid colours (sRGB hex): skin and the eyeshadow near the lashes */
   lidSkin?: string;
   lidShadow?: string;
+  /** iris colour (sRGB hex); with `open` + `iris` on the eyes the pupils follow the player */
+  irisColor?: string;
 }
+
+/** what her eyes say for a moment after a touch reaction */
+export type Mood = 'pleased' | 'angry' | 'surprised';
 
 const MAX_EYES = 2;
 const ss = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -93,12 +103,28 @@ export class RobotLife {
     uEyeUD: { value: Array.from({ length: MAX_EYES }, () => new THREE.Vector2()) },
     uLidSkin: { value: new THREE.Color('#dbc1bc') },
     uLidShadow: { value: new THREE.Color('#b28c8e') },
+    // eyeballs: opening (up, down, half-width), iris (radius, squeeze, inner-corner side), gaze, mood
+    uEyeOpen: { value: Array.from({ length: MAX_EYES }, () => new THREE.Vector3()) },
+    uEyeIris: { value: Array.from({ length: MAX_EYES }, () => new THREE.Vector3()) },
+    uGaze: { value: new THREE.Vector2() },
+    uPupil: { value: 0.42 },
+    uIrisCol: { value: new THREE.Color('#4f5753') },
+    uEyeball: { value: 0 },
+    /** lids slanted down towards the nose (angry), 0..1 */
+    uLidTilt: { value: 0 },
   };
+  private gaze = new THREE.Vector2();
+  private gazeGoal = new THREE.Vector2();
+  private saccade = { x: 0, y: 0, next: 0.8 };
+  /** look at a touched spot until this time */
+  private glance = { until: 0, p: new THREE.Vector3() };
+  private mood: { kind: Mood | null; until: number } = { kind: null, until: 0 };
+  private eyeX: THREE.Vector3[] = [];
+  private eyeY: THREE.Vector3[] = [];
+  private eyeMid = new THREE.Vector3();
   private nextBlink = 1.5;
   private blinkT = -1;
   private double = false;
-  /** a held squint (pleased) until this time */
-  private squintUntil = 0;
 
   constructor(private mesh: THREE.Mesh, def: LifeDef) {
     const g = mesh.geometry;
@@ -152,6 +178,22 @@ export class RobotLife {
       u.uEyeUD.value[k].set(e.up, e.down);
     });
     u.uEyeN.value = Math.min(MAX_EYES, def.eyes?.length ?? 0);
+    const eyes = (def.eyes ?? []).slice(0, MAX_EYES);
+    eyes.forEach((e, k) => {
+      const t = THREE.MathUtils.degToRad(e.tilt);
+      this.eyeX[k] = new THREE.Vector3(Math.cos(t), Math.sin(t), 0);
+      this.eyeY[k] = new THREE.Vector3(-Math.sin(t), Math.cos(t), 0);
+      this.eyeMid.add(new THREE.Vector3(...e.c).multiplyScalar(1 / eyes.length));
+      // the inner corner points towards the other eye
+      const other = eyes[1 - k];
+      const inner = other ? Math.sign((other.c[0] - e.c[0]) * this.eyeX[k].x + (other.c[1] - e.c[1]) * this.eyeX[k].y) || 1 : 1;
+      if (e.open && e.iris) {
+        u.uEyeOpen.value[k].set(e.open[0], e.open[1], e.a * 0.92);
+        u.uEyeIris.value[k].set(e.iris, e.squeeze ?? 1, inner);
+      }
+    });
+    u.uEyeball.value = eyes.length && eyes.every((e) => e.open && e.iris) ? 1 : 0;
+    if (def.irisColor) u.uIrisCol.value.set(def.irisColor);
     this.patchMaterial(mesh.material as THREE.MeshStandardMaterial);
   }
 
@@ -222,8 +264,42 @@ export class RobotLife {
           varying vec3 vLifeRest;
           uniform float uBlink; uniform int uEyeN;
           uniform vec3 uEyeC[${MAX_EYES}], uEyeX[${MAX_EYES}], uEyeY[${MAX_EYES}]; uniform vec2 uEyeUD[${MAX_EYES}];
-          uniform vec3 uLidSkin, uLidShadow;`)
+          uniform vec3 uLidSkin, uLidShadow;
+          uniform vec3 uEyeOpen[${MAX_EYES}], uEyeIris[${MAX_EYES}]; uniform vec2 uGaze; uniform float uPupil, uEyeball, uLidTilt; uniform vec3 uIrisCol;`)
         .replace('#include <map_fragment>', `#include <map_fragment>
+          // eyeballs: white with the lid's shadow on top, an iris that looks where she looks, pupil, glints
+          if (uEyeball > 0.5) for (int i = 0; i < ${MAX_EYES}; i++) {
+            if (i >= uEyeN) break;
+            vec3 d = vLifeRest - uEyeC[i];
+            float ey = dot(d, uEyeY[i]), exm = dot(d, uEyeX[i]) / max(length(uEyeX[i]), 1e-6) ; // metres along the eye
+            vec3 op = uEyeOpen[i];
+            float ex = exm / op.z;
+            if (abs(ex) >= 1.0 || abs(d.z) > 0.04) continue;
+            float s = sqrt(1.0 - ex * ex);
+            float top = op.x * s, bot = -op.y * s;
+            float aa = max(fwidth(ey), 1e-5);
+            float inside = smoothstep(bot - aa, bot + aa, ey) * (1.0 - smoothstep(top - aa, top + aa, ey));
+            if (inside <= 0.0) continue;
+            float hgt = op.x + op.y;
+            vec3 white = vec3(0.93, 0.92, 0.94);
+            // iris centre: gaze moves it along the eye (x) and a little up/down
+            vec3 ir = uEyeIris[i];
+            vec2 ic = vec2(uGaze.x * op.z * 0.45, uGaze.y * hgt * 0.3 + (op.x - op.y) * 0.5);
+            vec2 q = vec2((exm - ic.x) / ir.y, ey - ic.y);
+            float r = length(q) / ir.x;
+            float raa = max(fwidth(r), 1e-4);
+            float irisA = 1.0 - smoothstep(1.0 - raa, 1.0 + raa, r);
+            vec3 iris = mix(uIrisCol * 1.35, uIrisCol * 0.45, smoothstep(0.35, 1.0, r));        // lighter inside, dark rim
+            iris = mix(iris, vec3(0.02), 1.0 - smoothstep(uPupil - raa, uPupil + raa, r));   // pupil
+            // glints: a big one up and to the side, a small one below
+            float g1 = 1.0 - smoothstep(0.16 - raa, 0.16 + raa, length(q / ir.x - vec2(-0.3, 0.34)));
+            float g2 = 1.0 - smoothstep(0.07 - raa, 0.07 + raa, length(q / ir.x - vec2(0.28, -0.3)));
+            iris = mix(iris, vec3(1.0), max(g1, g2 * 0.8));
+            vec3 eye = mix(white, iris, irisA);
+            // shadow of the upper lid and lashes across the top of the eyeball
+            eye *= 1.0 - 0.45 * smoothstep(top - hgt * 0.4, top, ey);
+            diffuseColor.rgb = mix(diffuseColor.rgb, eye, inside);
+          }
           if (uBlink > 0.001) for (int i = 0; i < ${MAX_EYES}; i++) {
             if (i >= uEyeN) break;
             vec3 d = vLifeRest - uEyeC[i];
@@ -233,6 +309,8 @@ export class RobotLife {
             float top = uEyeUD[i].x * s, bot = -uEyeUD[i].y * s;
             // the lid edge slides from the top of the eye down to just above the lower lashes, bowed like a smile
             float edge = mix(top, bot * 0.75, uBlink);
+            // angry: the lid comes down slanted, lower towards the nose
+            edge -= uLidTilt * uBlink * (uEyeUD[i].x + uEyeUD[i].y) * 0.45 * max(0.0, ex * uEyeIris[i].z);
             float fade = 1.0 - smoothstep(0.85, 1.0, abs(ex));
             float span = max(top - edge, 1e-5);
             float lid = step(edge, ey) * (1.0 - smoothstep(top, top + 0.0015, ey));
@@ -243,14 +321,20 @@ export class RobotLife {
             diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.012), lash * fade);
           }`);
     };
-    mat.customProgramCacheKey = () => prevKey() + '|life-v1';
+    mat.customProgramCacheKey = () => prevKey() + '|life-v2';
     mat.needsUpdate = true;
   }
 
-  /** the player touched her: pleased (head tilts, eyes half close) or not (she jerks back, blinks) */
-  reactTo(pleased: boolean, t: number) {
-    if (pleased) { this.react.vRoll += 0.9; this.react.vPitch += 0.25; this.squintUntil = t + 0.7; }
-    else { this.react.vPitch -= 1.4; this.blinkT = t; }
+  /**
+   * A touch reaction: pleased (head tilts, eyes squint, pupils widen), angry (she jerks back, lids come down
+   * slanted, pupils narrow) or surprised (pupils small, a quick double blink). Her eyes dart to `at` for a moment.
+   */
+  reactTo(kind: Mood, t: number, at?: THREE.Vector3) {
+    if (kind === 'pleased') { this.react.vRoll += 0.9; this.react.vPitch += 0.25; }
+    else if (kind === 'angry') { this.react.vPitch -= 1.4; this.blinkT = t; }
+    else { this.react.vPitch -= 0.5; this.blinkT = t; this.double = true; }
+    this.mood = { kind, until: t + (kind === 'pleased' ? 1.3 : 1.1) };
+    if (at) { this.glance.p.copy(at); this.glance.until = t + 0.7; }
   }
 
   private tmpQ = new THREE.Quaternion();
@@ -260,6 +344,8 @@ export class RobotLife {
   private m4 = new THREE.Matrix4();
   private camL = new THREE.Vector3();
   private neckNow = new THREE.Vector3();
+  private qNow = new THREE.Quaternion();
+  private gv = new THREE.Vector3();
   private wristNow = new THREE.Vector3();
   private bounceBand: [number, number] = [0, 1];
 
@@ -286,6 +372,7 @@ export class RobotLife {
       D(1.4) * Math.sin(t * 0.37 + 1.3) + r.roll,
     );
     const qH = this.tmpQ.setFromEuler(this.tmpE).premultiply(this.qHead);
+    this.qNow.copy(qH);
     this.mHead.setFromMatrix4(this.m4.makeRotationFromQuaternion(qH));
     // --- upper body: a slow sway about the hips
     this.tmpE.set(D(0.6) * Math.sin(t * 0.41 + 0.4), D(0.5) * Math.sin(t * 0.23 + 1.0), D(0.8) * Math.sin(t * 0.53 + 2.0));
@@ -313,8 +400,36 @@ export class RobotLife {
         else { this.blinkT = -1; this.nextBlink = t + 2 + Math.random() * 3.5; }
       }
     }
-    if (t < this.squintUntil) b = Math.max(b, 0.7);
-    this.uniforms.uBlink.value = b;
+    const u = this.uniforms, mood = t < this.mood.until ? this.mood.kind : null;
+    if (mood === 'pleased') b = Math.max(b, 0.62);
+    if (mood === 'angry') b = Math.max(b, 0.45);
+    u.uBlink.value = b;
+    const ease = 1 - Math.exp(-dt * 10);
+    u.uLidTilt.value += ((mood === 'angry' ? 1 : 0) - u.uLidTilt.value) * ease;
+    const pupil = (mood === 'pleased' ? 0.52 : mood === 'angry' ? 0.3 : mood === 'surprised' ? 0.24 : 0.42) + 0.02 * Math.sin(t * 0.7);
+    u.uPupil.value += (pupil - u.uPupil.value) * (1 - Math.exp(-dt * 6));
+    if (u.uEyeball.value > 0.5) this.updateGaze(dt, t, cam);
+  }
+
+  /** pupils: towards the player (or a touched spot), quick darting saccades, now and then a glance away */
+  private updateGaze(dt: number, t: number, cam: THREE.Vector3) {
+    const target = t < this.glance.until ? this.glance.p : cam;
+    const dir = this.mesh.worldToLocal(this.gv.copy(target)).sub(this.eyeMid).normalize();
+    dir.applyQuaternion(this.tmpQ.copy(this.qNow).invert()).sub(this.look); // in the head's own frame, relative to straight ahead
+    const X = this.eyeX[0], Y = this.eyeY[0];
+    const sc = this.saccade;
+    if (t >= sc.next) {
+      const away = Math.random() < 0.1;
+      sc.x = (Math.random() - 0.5) * (away ? 1.3 : 0.14);
+      sc.y = (Math.random() - 0.5) * (away ? 0.6 : 0.1);
+      sc.next = t + (away ? 0.6 : 0.4 + Math.random() * 1.4);
+    }
+    this.gazeGoal.set(
+      THREE.MathUtils.clamp(dir.dot(X) * 2.4 + sc.x, -1, 1),
+      THREE.MathUtils.clamp(dir.dot(Y) * 2.4 + sc.y, -1, 1),
+    );
+    this.gaze.lerp(this.gazeGoal, 1 - Math.exp(-dt * 22)); // eyes jump, they don't drift
+    this.uniforms.uGaze.value.copy(this.gaze);
   }
 
   /** back to the Meshy pose, eyes open (transformation, restart) */

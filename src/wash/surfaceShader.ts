@@ -154,14 +154,19 @@ export function applyWashShader(material: THREE.MeshStandardMaterial, u: WashUni
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.92, 0.94, 0.98), wRun * (0.5 + 0.4 * rb));
         }
         // wet surfaces read darker
-        diffuseColor.rgb *= 1.0 - 0.12 * wM.g * (1.0 - foamA);
+        // wet surfaces read darker and richer in colour, until the cloth dries them
+        {
+          float wetK = wM.g * (1.0 - foamA);
+          float lum = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
+          diffuseColor.rgb = max(mix(vec3(lum), diffuseColor.rgb, 1.0 + 0.3 * wetK), 0.0) * (1.0 - 0.2 * wetK);
+        }
         // running water on wet paint, slow and glossy: plump drops crawl down the sides leaving a shining trail,
         // thin rivulets, beads on top that twinkle; the cloth dries the paint (mask g) and the water stops there
         {
           vec3 p = vWashPos; float t = uTime;
           float side = smoothstep(0.15, 0.6, 1.0 - abs(normalize(vWashN).y));
           // columns in world xz; each may hold one drop sliding down a 0.9 m track
-          const float K = 6.0, P = 0.7;
+          const float K = 8.0, P = 0.7;
           vec2 cell = floor(p.xz * K), lc = fract(p.xz * K) - 0.5;
           vec3 hh = wHash3(vec3(cell, 7.0));
           float has = step(0.2, hh.z);
@@ -245,7 +250,7 @@ export function applyWashShader(material: THREE.MeshStandardMaterial, u: WashUni
         float buff = 1.0 - smoothstep(0.05, 0.35, distance(vWashPos, uBuffPos));
         totalEmissiveRadiance += vec3(1.0, 0.97, 0.92) * buff * wM.b * uBuffOn * 0.22;`);
   };
-  material.customProgramCacheKey = () => 'wash-v16';
+  material.customProgramCacheKey = () => 'wash-v17';
   material.needsUpdate = true;
 }
 

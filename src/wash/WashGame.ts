@@ -426,7 +426,8 @@ export class WashGame implements PointerClaim {
     this.say(out.line);
     this.sayUntil = t + 3;
     audio.say(this.def.id, out.voice);
-    if (out.hearts !== 0) this.life?.reactTo(out.hearts > 0, t);
+    if (out.secret || out.wish) this.life?.reactTo('surprised', t, out.at);
+    else if (out.hearts !== 0) this.life?.reactTo(out.hearts > 0 ? 'pleased' : 'angry', t, out.at);
     if (out.hearts === 0) return; // a grumble (pressure too weak): no hearts either way
     audio.react(out.hearts > 0, out.tool);
     const H = this.robot.model.height, cam = this.stage.camera.position;
