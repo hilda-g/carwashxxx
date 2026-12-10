@@ -307,6 +307,10 @@ export class WashGame implements PointerClaim {
     this.unignite();
     if (this.robot && def.robot?.lamps) addLampWeights(this.robot.model.mesh.geometry, def.robot.lamps, def.robot.lampR ?? 0.05);
     if (this.robot) {
+      const c = new THREE.Color(def.robot?.lampColor ?? '#000');
+      this.robot.uniforms.uLampTint.value.set(c.r, c.g, c.b, def.robot?.lampColor ? def.robot.lampGain ?? 6 : 0);
+    }
+    if (this.robot) {
       this.lift.fit(this.robot.model.height);
       bake(this.robot, carModel, true);
       this.robot.head = def.robot?.face ? meshPoint(this.robot.model, def.robot.face)
@@ -429,8 +433,8 @@ export class WashGame implements PointerClaim {
     const lineKey = s === 'foam' ? 'start' : s === 'rinse' ? 'rinse' : s === 'polish' ? 'polish' : s === 'done' ? 'finish' : '';
     if (this.line && this.def) audio.say(this.def.id, lineKey);
     if (s === 'trans') audio.transformStart();
-    // music through the wash: full while washing, softer under the transformation and the final shine
-    audio.washMusic(s === 'foam' || s === 'rinse' || s === 'polish' ? 1 : s === 'trans' || s === 'comic' ? 0.35 : s === 'final' ? 0.6 : 0);
+    // music through the wash: full while washing, softer under the transformation and the final shine, none on the comic
+    audio.washMusic(s === 'foam' || s === 'rinse' || s === 'polish' ? 1 : s === 'trans' ? 0.35 : s === 'final' ? 0.6 : 0);
     if (s === 'final') audio.shine();
     if (s === 'done') audio.stopEngine(1.5);
     if (s === 'arrive') audio.door();

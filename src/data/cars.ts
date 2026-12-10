@@ -55,6 +55,9 @@ export interface CarDef {
     /** her lamps (headlights, tail lights) in mesh coordinates: they light up when she starts; `lampR` = radius */
     lamps?: [number, number, number][];
     lampR?: number;
+    /** a set glow colour for her lamps (e.g. dark tail lights that would barely show) and its strength (default 6) */
+    lampColor?: string;
+    lampGain?: number;
     /** tailpipes in mesh coordinates: where the smoke comes out and which way it blows */
     exhaust?: { at: [number, number, number]; dir: [number, number, number] }[];
   };
@@ -154,7 +157,7 @@ export const CARS: CarDef[] = [
     name: { ru: 'Сакура', en: 'Sakura' }, // placeholder name: a cool samurai beauty, black lacquer and cherry blossoms
     car: 'assets/cars/chevrolet/car.glb',
     robot: { url: 'assets/cars/chevrolet/robot.glb', height: 4.2, rotY: 0,
-      lamps: [[0.488, 0.448, 0.146], [0.582, 0.413, -0.155]], lampR: 0.09 }, // the round tail lights on her rear
+      lamps: [[0.488, 0.448, 0.146], [0.582, 0.413, -0.155]], lampR: 0.09, lampColor: '#ff2a5c', lampGain: 7 }, // the round tail lights on her rear, bright red-pink
     engine: { cyl: 8, idle: 750, rev: 5200, rough: 0.5, drive: 2.6 }, // a muscle-car V8
     // bent over, leaning on her katana: head at -x looking at the player, hips up at +x, legs straight
     life: {

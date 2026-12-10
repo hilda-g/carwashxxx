@@ -31,6 +31,8 @@ export interface WashUniforms {
   uHoseOn: { value: number };
   /** her lamps light up (0 off .. 1 on; vertices marked by addLampWeights) */
   uLampOn: { value: number };
+  /** rgb = a set colour for her lamps, a = its strength (0 = glow in the texture's own colour) */
+  uLampTint: { value: THREE.Vector4 };
 }
 
 const NOISE = /* glsl */ `
@@ -180,7 +182,7 @@ export function applyWashShader(material: THREE.MeshStandardMaterial, u: WashUni
 
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>
-        uniform float uLampOn; varying float vLamp;
+        uniform float uLampOn; uniform vec4 uLampTint; varying float vLamp;
         uniform sampler2D uMask, uReach; uniform float uCarH, uTime, uHint, uSweep, uSweepOn, uBuffOn, uWater, uBlushR, uBlushT, uHoseOn; uniform vec3 uBlushPos, uHosePos; uniform int uHintMode; uniform vec3 uBuffPos;
         varying vec2 vWashUv; varying vec3 vWashPos; varying vec3 vWashN;
         ${NOISE}
@@ -317,7 +319,10 @@ export function applyWashShader(material: THREE.MeshStandardMaterial, u: WashUni
           float mx = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b));
           vec3 hue = diffuseColor.rgb / max(mx, 0.04);
           float lum = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11));
-          totalEmissiveRadiance += hue * (2.2 + 5.0 * smoothstep(0.3, 0.6, lum)) * smoothstep(0.06, 0.22, mx) * vLamp * uLampOn;
+          if (uLampTint.a > 0.0) // a set colour: the whole lens glows, dark lenses too
+            totalEmissiveRadiance += uLampTint.rgb * uLampTint.a * (0.35 + 0.65 * smoothstep(0.02, 0.25, mx)) * vLamp * uLampOn;
+          else
+            totalEmissiveRadiance += hue * (2.2 + 5.0 * smoothstep(0.3, 0.6, lum)) * smoothstep(0.06, 0.22, mx) * vLamp * uLampOn;
         }
         // pulse on reachable spots that still need the current tool
         vec2 rc = texture2D(uReach, vWashUv).rg;
@@ -356,6 +361,6 @@ export function makeWashUniforms(): WashUniforms {
     uTime: { value: 0 }, uHint: { value: 0 }, uHintMode: { value: 0 }, uSweep: { value: -9 }, uSweepOn: { value: 0 },
     uBuffPos: { value: new THREE.Vector3() }, uBuffOn: { value: 0 }, uWater: { value: 1 },
     uBlushPos: { value: new THREE.Vector3() }, uBlushR: { value: 0.3 }, uBlushT: { value: -99 },
-    uHosePos: { value: new THREE.Vector3(0, -99, 0) }, uHoseOn: { value: 0 }, uLampOn: { value: 0 },
+    uHosePos: { value: new THREE.Vector3(0, -99, 0) }, uHoseOn: { value: 0 }, uLampOn: { value: 0 }, uLampTint: { value: new THREE.Vector4(0, 0, 0, 0) },
   };
 }

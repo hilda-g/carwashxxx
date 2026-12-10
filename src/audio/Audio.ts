@@ -21,6 +21,9 @@ export interface EngineSound {
 /** when the engine catches and when she revs, seconds after the key turns (shared with the animation) */
 export const IGNITE = { catch: 0.75, revs: [1.25, 2.1, 2.5, 3.55] };
 
+/** music sits under the wash sounds and voices: a background, not a lead */
+const MUSIC_GAIN = 0.3;
+
 export class GameAudio {
   private ctx: AudioContext | null = null;
   private sfxBus!: GainNode;
@@ -54,7 +57,7 @@ export class GameAudio {
   }
 
   applyVolumes() {
-    if (this.music && !this.musicTimer) this.music.volume = settings.music * 0.5 * this.musicLevel;
+    if (this.music && !this.musicTimer) this.music.volume = settings.music * MUSIC_GAIN * this.musicLevel;
     if (this.voice) this.voice.volume = settings.voice;
     if (!this.ctx) return;
     this.sfxBus.gain.value = settings.sfx;
@@ -292,7 +295,7 @@ export class GameAudio {
     if (level > 0 && a.paused) void a.play().catch(() => {});
     if (this.musicTimer) return;
     this.musicTimer = window.setInterval(() => {
-      const m = this.music, target = settings.music * 0.5 * this.musicLevel;
+      const m = this.music, target = settings.music * MUSIC_GAIN * this.musicLevel;
       if (!m) { clearInterval(this.musicTimer); this.musicTimer = 0; return; }
       const v = m.volume + (target - m.volume) * 0.12;
       m.volume = Math.abs(target - v) < 0.004 ? target : Math.min(1, Math.max(0, v));
