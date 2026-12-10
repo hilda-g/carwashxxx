@@ -322,6 +322,30 @@ export class WashGame implements PointerClaim {
     } else this.reactions.setup(undefined, 1, new THREE.Vector3(), null);
     // last: everything above was measured on the rest pose
     if (this.robot && def.life) this.life = new RobotLife(this.robot.model.mesh, def.life);
+    this.warmRobot();
+  }
+
+  /**
+   * Compile her shaders now, while the car is still on, so the transformation frame doesn't stall on them
+   * (her material differs from the car's, and on Windows/ANGLE a physical shader takes a second or more).
+   * compileAsync builds the programs off the main thread; then one hidden frame (drawn and overdrawn in the
+   * same task, so never shown) catches the rest: the depth and DOF variants for her geometry.
+   */
+  private async warmRobot() {
+    const rb = this.robot, st = this.stage;
+    if (!rb) return;
+    const root = rb.model.root, was = root.visible;
+    root.visible = true;
+    const done = st.renderer.compileAsync(st.scene, st.camera).catch(() => undefined);
+    root.visible = was;
+    await done;
+    if (this.robot !== rb || this.active !== 'car') return;
+    const dof = st.dofFocus;
+    root.visible = true;
+    st.dofFocus = dof || 6;
+    st.render(0);
+    root.visible = was; st.dofFocus = dof;
+    st.render(0);
   }
 
   /** camera positions the player can reach, for the visibility bake */
