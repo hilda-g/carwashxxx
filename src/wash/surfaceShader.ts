@@ -77,13 +77,21 @@ export function addFoamNormals(geo: THREE.BufferGeometry) {
     key[i] = id;
   }
   const sum = new Float32Array(ids.size * 3);
+  // one mask spot per weld group too: the copies of a vertex on UV seams sit in different charts, and
+  // sampled apart they get different foam, push apart and crack. All copies read the mask at the uv of the
+  // copy on the biggest neighbouring triangle, nudged into that triangle (off the chart's empty gutter).
+  const UV = geo.attributes.uv, bestA = new Float32Array(ids.size).fill(-1), bestV = new Int32Array(ids.size), bestT = new Int32Array(ids.size);
   const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
   const tris = idx ? idx.count / 3 : n / 3;
   for (let t = 0; t < tris; t++) {
     const i0 = idx ? idx.getX(t * 3) : t * 3, i1 = idx ? idx.getX(t * 3 + 1) : t * 3 + 1, i2 = idx ? idx.getX(t * 3 + 2) : t * 3 + 2;
     a.fromBufferAttribute(P, i0); b.fromBufferAttribute(P, i1).sub(a); c.fromBufferAttribute(P, i2).sub(a);
     b.cross(c); // area-weighted face normal
-    for (const i of [i0, i1, i2]) { const k = key[i] * 3; sum[k] += b.x; sum[k + 1] += b.y; sum[k + 2] += b.z; }
+    const area = b.length();
+    for (const i of [i0, i1, i2]) {
+      const k = key[i] * 3; sum[k] += b.x; sum[k + 1] += b.y; sum[k + 2] += b.z;
+      if (area > bestA[key[i]]) { bestA[key[i]] = area; bestV[key[i]] = i; bestT[key[i]] = t; }
+    }
   }
   const out = new Float32Array(n * 3);
   for (let i = 0; i < n; i++) {
@@ -91,6 +99,18 @@ export function addFoamNormals(geo: THREE.BufferGeometry) {
     out[i * 3] = a.x; out[i * 3 + 1] = a.y; out[i * 3 + 2] = a.z;
   }
   geo.setAttribute('foamNormal', new THREE.BufferAttribute(out, 3));
+  if (!UV) return;
+  const fuv = new Float32Array(n * 2), g = new Float32Array(ids.size * 2), TEX = 1 / 1024;
+  for (let k = 0; k < ids.size; k++) {
+    const v = bestV[k], t = bestT[k];
+    const tv = [0, 1, 2].map((j) => (idx ? idx.getX(t * 3 + j) : t * 3 + j));
+    const cu = (UV.getX(tv[0]) + UV.getX(tv[1]) + UV.getX(tv[2])) / 3, cv = (UV.getY(tv[0]) + UV.getY(tv[1]) + UV.getY(tv[2])) / 3;
+    const u0 = UV.getX(v), v0 = UV.getY(v), du = cu - u0, dv = cv - v0, d = Math.hypot(du, dv);
+    const s = d > 0 ? Math.min(0.35, (2.5 * TEX) / d) : 0;
+    g[k * 2] = u0 + du * s; g[k * 2 + 1] = v0 + dv * s;
+  }
+  for (let i = 0; i < n; i++) { fuv[i * 2] = g[key[i] * 2]; fuv[i * 2 + 1] = g[key[i] * 2 + 1]; }
+  geo.setAttribute('foamUv', new THREE.BufferAttribute(fuv, 2));
 }
 
 export function applyWashShader(material: THREE.MeshStandardMaterial, u: WashUniforms) {
@@ -99,19 +119,20 @@ export function applyWashShader(material: THREE.MeshStandardMaterial, u: WashUni
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>
         uniform sampler2D uMask; uniform float uFoamH, uTime;
-        attribute vec3 foamNormal;
+        attribute vec3 foamNormal; attribute vec2 foamUv;
         varying vec2 vWashUv; varying vec3 vWashPos; varying vec3 vWashN;
         ${NOISE}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         vWashUv = uv;
         vWashN = normalize(mat3(modelMatrix) * objectNormal);
         vec3 vWashSeed = (modelMatrix * vec4(position, 1.0)).xyz;
-        float wFoam = texture2D(uMask, uv).r;
+        bool wWeld = dot(foamNormal, foamNormal) > 0.5;
+        float wFoam = texture2D(uMask, wWeld ? foamUv : uv).r;
         // foam stands proud of the surface: thick caps and thin patches, lumpy, a little slimmer on steep sides
-        float wSide = 1.0 - abs(vWashN.y);
+        float wSide = 1.0 - abs((wWeld ? normalize(mat3(modelMatrix) * foamNormal) : vWashN).y);
         float wThick = wFoam * (0.25 + 1.1 * wClump(vWashSeed, wSide, uTime));
         float lump = wNoise(vWashSeed * 6.0) * 0.65 + wNoise(vWashSeed * 15.0) * 0.35;
-        transformed += (dot(foamNormal, foamNormal) > 0.5 ? foamNormal : objectNormal) * smoothstep(0.15, 0.8, wThick) * uFoamH * (0.2 + 1.6 * lump * lump) * (1.0 - 0.3 * wSide);
+        transformed += (wWeld ? foamNormal : objectNormal) * smoothstep(0.15, 0.8, wThick) * uFoamH * (0.2 + 1.6 * lump * lump) * (1.0 - 0.3 * wSide);
         vWashPos = (modelMatrix * vec4(transformed, 1.0)).xyz;`);
 
     shader.fragmentShader = shader.fragmentShader
