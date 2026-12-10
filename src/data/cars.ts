@@ -382,6 +382,20 @@ export const CARS: CarDef[] = [
     name: { ru: 'Тоя', en: 'Toya' }, // placeholder name: a cheerful martial-arts girl
     car: 'assets/cars/toyota/car.glb',
     robot: { url: 'assets/cars/toyota/robot.glb', height: 3.9, rotY: 0 },
+    // fighting stance: wide legs, one hand raised by her face, the other low and open, ribbons from the hair buns
+    life: {
+      neck: [0.15, 0.58, -0.48], neckBand: [0.56, 0.63], neckR: [0.3, 0.38], headBand: [5, 6], // a band would catch the raised hand
+      look: [0.15, 0.1, 1], hip: [0.1, -0.15, -0.25], hipBand: [-0.3, 0],
+      eyes: [
+        { c: [0.11, 0.711, -0.341], tilt: 0, a: 0.0425, up: 0.011, down: 0.012 },
+        { c: [0.24, 0.742, -0.387], tilt: 22, a: 0.03, up: 0.012, down: 0.012 },
+      ],
+      lidSkin: '#efe2e2', lidShadow: '#b59aa4',
+      hand: { wrist: [0.65, 0.52, -0.3], seed: [0.62, 0.65, -0.22], box: [[0.52, 0.5, -0.42], [0.8, 0.77, -0.1]] },
+      bounce: [-0.55, -0.25],
+      chest: { c: [0.2, 0.3, -0.22], s: [1.4, 1, 1], r: [0.12, 0.24], dir: [0, 1, 0.3], amp: 0.01 },
+      hair: { boxes: [[[-0.66, 0.36, -0.62], [-0.32, 0.72, -0.15]], [[0.44, 0.5, -0.8], [0.66, 0.8, -0.5]]], root: 0.8, len: 0.3, amp: 0.025 }, // the ribbons
+    },
     zones: [
       { id: 'face', at: 'head', r: 0.08, rude: ['hose'], lines: {
         hose: [{ ru: 'Ай! Не в лицо, это нечестный приём!', en: "Ow! Not the face, that's a cheap shot!" }],

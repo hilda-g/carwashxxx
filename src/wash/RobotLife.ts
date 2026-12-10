@@ -61,8 +61,9 @@ export interface LifeDef {
    * (a y) and fully `len` below it, so the tips move most; `amp` = the tips' swing in mesh units.
    * Hair grown into the body (one connected mesh) is marked in the GLB instead: `attr` names a per-vertex
    * 0..1 attribute baked by the pipeline (e.g. '_hair'), used in place of seed/box.
+   * Or `boxes`: everything inside any of these boxes (loose ribbons in thin pieces that a flood can't gather).
    */
-  hair?: { seed?: V3; box?: [V3, V3]; attr?: string; root: number; len: number; amp?: number };
+  hair?: { seed?: V3; box?: [V3, V3]; attr?: string; boxes?: [V3, V3][]; root: number; len: number; amp?: number };
   /**
    * breathing chest: inside the ellipsoid (centre `c`, radii scaled by `s`, full within r[0], none past r[1])
    * the chest rises along `dir` with each breath (`amp` mesh units) and wobbles a little after the hip bob
@@ -186,7 +187,14 @@ export class RobotLife {
     }
     if (def.hair) {
       const h = def.hair, baked = h.attr ? g.attributes[h.attr] : undefined;
-      const mask = baked ? null : h.seed && h.box ? this.floodMask(h.seed, h.box, g.index) : new Uint8Array(n);
+      let mask: Uint8Array | null = null;
+      if (!baked) {
+        mask = h.seed && h.box ? this.floodMask(h.seed, h.box, g.index) : new Uint8Array(n);
+        for (const [lo, hi] of h.boxes ?? []) for (let i = 0; i < n; i++) {
+          const x = this.rest[i * 3], y = this.rest[i * 3 + 1], z = this.rest[i * 3 + 2];
+          if (x >= lo[0] && x <= hi[0] && y >= lo[1] && y <= hi[1] && z >= lo[2] && z <= hi[2]) mask[i] = 1;
+        }
+      }
       this.hairAmp = h.amp ?? 0.02;
       this.wHair = new Float32Array(n);
       for (let i = 0; i < n; i++) {
