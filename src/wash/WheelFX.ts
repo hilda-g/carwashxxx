@@ -92,7 +92,7 @@ export class WheelFX {
         const f = this.tmpN.dot(this.tmpP.sub(cam).negate().normalize());   // 1 = facing the camera
         face = THREE.MathUtils.smoothstep(f, 0.12, 0.4);   // full up to ~65° off the axle, gone only near edge-on
       }
-      (d.material as THREE.MeshStandardMaterial).opacity = a * face;
+      (d.material as THREE.MeshStandardMaterial).opacity = a * 0.5 * face;   // half see-through: the real wheel shows under the blur
       d.visible = face > 0.01;
     }
   }
