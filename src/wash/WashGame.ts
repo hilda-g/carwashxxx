@@ -193,7 +193,12 @@ export class WashGame implements PointerClaim {
     this.foam = new FoamFX(stage.scene);
     this.tut = new Tutorial(canvas.parentElement!);
     // her wish card and the wish line come with the tutorial's last step (or right away if it is skipped)
-    this.tut.onStep = () => { this.updateWishUI(); if (this.tut.wishStep) this.sayWishSoon(); };
+    this.tut.onStep = () => {
+      this.updateWishUI();
+      const k = this.tut.sayKey;
+      if (k) { this.say(tx(k)); this.sayUntil = this.time + 3.5; }
+      if (this.tut.wishStep) this.sayWishSoon(k ? 3.2 : 0.6); // her comment first, then the wish
+    };
     this.tut.onEnd = () => { this.updateWishUI(); this.sayWishSoon(); };
     this.wheels = new WheelFX(stage.scene);
     this.steam = new SteamFX(stage.scene);
@@ -436,10 +441,10 @@ export class WashGame implements PointerClaim {
     Tutorial.forget();
     if (this.step === 'rinse' && this.active === 'robot' && !this.tut.active) { this.ui.wish.classList.remove('show'); this.tut.begin(this.probe()); this.updateWishUI(); }
   }
-  private sayWishSoon() {
+  private sayWishSoon(delay = 0.6) {
     if (this.wishSaid || this.step !== 'rinse' || !this.def?.wishes) return;
     this.wishSaid = true;
-    this.wishSayAt = this.time + 0.6;
+    this.wishSayAt = this.time + delay;
   }
 
   private updateWishUI() {

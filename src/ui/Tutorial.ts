@@ -16,16 +16,18 @@ interface Step {
   key: Key;
   /** element to light up (none: a free card at the top) */
   target?: string;
+  /** what she says in her bubble as the step begins */
+  say?: Key;
   /** done once this is true (measured against the probe at the step's start) */
   done: (now: TutorialProbe, start: TutorialProbe) => boolean;
 }
 
 const STEPS: Step[] = [
-  { key: 'tut.zoom', done: (n, s) => n.radius < s.radius * 0.85 },
+  { key: 'tut.zoom', say: 'tut.say.zoom', done: (n, s) => n.radius < s.radius * 0.85 },
   { key: 'tut.turn', done: (n, s) => Math.abs(n.yaw - s.yaw) > 0.6 },
-  { key: 'tut.pressure', target: '#pressure', done: (n, s) => n.pressure !== s.pressure },
+  { key: 'tut.pressure', target: '#pressure', say: 'tut.say.pressure', done: (n, s) => n.pressure !== s.pressure },
   { key: 'tut.lift', target: '#lift', done: (n) => n.liftLevel > 0 },
-  { key: 'tut.wish', target: '#wish', done: () => false }, // read and close
+  { key: 'tut.wish', target: '#wish', say: 'tut.say.wish', done: () => false }, // closes on the next click anywhere
 ];
 
 const SAVE = 'tutorial';
@@ -41,6 +43,8 @@ export class Tutorial {
   get step() { return this.i; }
   get active() { return this.i >= 0; }
   get wishStep() { return this.i === STEPS.length - 1; }
+  /** her line for the current step, if any */
+  get sayKey() { return this.i >= 0 ? STEPS[this.i].say : undefined; }
   /** called when the tutorial ends (finished or skipped) */
   onEnd: () => void = () => {};
   /** called when a step begins */
@@ -81,6 +85,11 @@ export class Tutorial {
     this.card.querySelector('.next')!.textContent = tx(this.i === STEPS.length - 1 ? 'tut.ok' : 'tut.next');
     this.card.classList.remove('ok');
     this.root.classList.toggle('free', !s.target);
+    // the last step goes away with the player's next click, wherever it lands (the click still works as usual)
+    if (this.i === STEPS.length - 1) {
+      const close = () => { removeEventListener('pointerdown', close, true); if (this.wishStep) this.end(); };
+      setTimeout(() => addEventListener('pointerdown', close, true), 300);
+    }
     this.onStep(this.i);
   }
 

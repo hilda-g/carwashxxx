@@ -209,4 +209,4 @@ h1 b{color:var(--red);font-weight:400}
 #wish .cnt{font:600 13px Rubik,sans-serif;color:#ffc2d8}
 #wish.met{border-color:#7dffb0}#wish.met .cnt{color:#7dffb0}
 @media(max-width:600px){#wish{top:auto;bottom:84px;transform:none;max-width:60vw}#wish p{font-size:13px}}
-#stage:has(#tut.show) #say{display:none} /* the tutorial card speaks for now */
+
