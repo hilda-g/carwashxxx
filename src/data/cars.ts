@@ -334,6 +334,19 @@ export const CARS: CarDef[] = [
     name: { ru: 'Вайпер', en: 'Viper' }, // a racer, all adrenaline
     car: 'assets/cars/dodge/car.glb',
     robot: { url: 'assets/cars/dodge/robot.glb', height: 3.6, rotY: 0 },
+    // kneeling upright on her heels, hands on the floor between the knees, long neck, the hood as her chest
+    life: {
+      neck: [-0.06, 0.62, -0.08], neckBand: [0.48, 0.6], neckR: [0.07, 0.13], headBand: [0.56, 0.66],
+      look: [0.1, 0, 1], hip: [0, 0, 0], hipBand: [5, 6], // no upper-body sway: the hands stay on the floor
+      eyes: [
+        { c: [-0.184, 0.735, 0.057], tilt: -12, a: 0.033, up: 0.011, down: 0.012 },
+        { c: [-0.045, 0.789, 0.103], tilt: 22.6, a: 0.049, up: 0.012, down: 0.012 },
+      ],
+      lidSkin: '#d9d2d4', lidShadow: '#a08f95',
+      bounce: [-0.65, -0.4],
+      hips: { pivot: [0, -0.15, 0], axis: [0, -0.37, -0.93], band: [0.05, 0.3], floor: [-0.8, -0.6] },
+      chest: { c: [0, 0.3, 0.1], s: [1.6, 1, 1], r: [0.18, 0.32], dir: [0, 1, 0.35], amp: 0.01 },
+    },
     zones: [
       { id: 'face', at: 'head', r: 0.09, rude: ['hose'], lines: {
         hose: [{ ru: 'Эй! Мне ещё визор надевать!', en: 'Hey! I still have to wear a visor!' }],
