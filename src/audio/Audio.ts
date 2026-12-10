@@ -104,6 +104,14 @@ export class GameAudio {
 
   /** pressure washer: a hiss with a body; louder and darker when it hits paint than the floor; `pressure` 1..3 */
   hose(level: number, onBody: boolean, pressure = 2) {
+    // the recorded water when it's loaded (it also drips between sprays, see drips); the synthesised hiss otherwise
+    if (this.buffers.get(DRIPS_SFX)) {
+      this.hoseWet = level > 0 ? 0.75 + 0.25 * (pressure - 1) : 0; // 0.75 · 1 · 1.25
+      this.waterRate = 0.9 + 0.1 * (pressure - 1);
+      this.set(this.loops['hose'] ?? null, 0);
+      this.updateWater();
+      return;
+    }
     const l = this.loop('hose', (ctx, out) => [this.noiseSrc(ctx, out)], (ctx) => {
       const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 0.6; f.frequency.value = 1800; return f;
     });
@@ -241,9 +249,14 @@ export class GameAudio {
       .then((b) => ctx.decodeAudioData(b)).then((buf) => { this.buffers.set(url, buf); }).catch(() => {});
   }
 
-  /** water dripping off her: call every frame, 0..1; fades in and out, loops while on */
-  drips(level: number) {
-    const ctx = this.ctx;
+  /** water dripping off her: call every frame, 0..1 (quiet); the hose spraying makes the same water loud */
+  drips(level: number) { this.dripWant = level; this.updateWater(); }
+  private hoseWet = 0;
+  private dripWant = 0;
+  private waterRate = 1;
+  private updateWater() {
+    const ctx = this.ctx, level = Math.max(this.hoseWet, this.dripWant * 0.3);
+    if (this.drip && ctx) this.drip.src.playbackRate.setTargetAtTime(this.hoseWet ? this.waterRate : 1, ctx.currentTime, 0.2);
     if (!ctx || level === this.dripLevel) return;
     const buf = this.buffers.get(DRIPS_SFX);
     if (level > 0 && !this.drip) {
@@ -257,7 +270,7 @@ export class GameAudio {
     this.dripLevel = level;
     const d = this.drip;
     if (!d) return;
-    d.g.gain.setTargetAtTime(level * 0.55, ctx.currentTime, 0.5);
+    d.g.gain.setTargetAtTime(level * 0.6, ctx.currentTime, this.hoseWet ? 0.08 : 0.5); // the hose answers at once
     if (level === 0) { d.src.stop(ctx.currentTime + 3); this.drip = null; }
   }
 
