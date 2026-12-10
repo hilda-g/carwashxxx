@@ -55,6 +55,8 @@ export interface CarDef {
     /** her lamps (headlights, tail lights) in mesh coordinates: they light up when she starts; `lampR` = radius */
     lamps?: [number, number, number][];
     lampR?: number;
+    /** tailpipes in mesh coordinates: where the smoke comes out and which way it blows */
+    exhaust?: { at: [number, number, number]; dir: [number, number, number] }[];
   };
   /** her engine when ten hearts start her up */
   engine?: EngineSound;
@@ -98,7 +100,9 @@ export const CARS: CarDef[] = [
     robot: { url: 'assets/cars/impala/robot.glb', height: 3.6, rotY: 0,
       // the four headlights on her grille-chest and the two pairs on her hair pieces
       lamps: [[-0.091, 0.13, 0.52], [0.001, 0.13, 0.522], [0.461, 0.138, 0.446], [0.545, 0.138, 0.34],
-        [-0.175, 0.655, 0.19], [-0.112, 0.655, 0.195], [0.35, 0.794, 0.065], [0.437, 0.805, 0.014]], lampR: 0.05 },
+        [-0.175, 0.655, 0.19], [-0.112, 0.655, 0.195], [0.35, 0.794, 0.065], [0.437, 0.805, 0.014]], lampR: 0.05,
+      // twin pipes under the tail of her car body (her rear), blowing back and down
+      exhaust: [{ at: [0.05, -0.6, -0.68], dir: [-0.7, -0.2, -0.6] }, { at: [0.25, -0.58, -0.56], dir: [0.7, -0.2, -0.6] }] }, // fanned out so the cloud rolls round her sides
     engine: { cyl: 8, idle: 620, rev: 4300, rough: 0.6, drive: 2.2 }, // a lazy, lopey big-block V8
     life: {
       neck: [0.13, 0.47, 0.06], neckBand: [0.43, 0.53], neckR: [0.25, 0.32], headBand: [0.555, 0.62],

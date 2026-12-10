@@ -140,12 +140,9 @@ export class GameAudio {
 
   private eng: { srcs: AudioScheduledSourceNode[]; out: GainNode } | null = null;
 
-  /** the key turns: the starter cranks, she catches, revs a few times and settles into a quiet idle that stays */
-  ignite(p: EngineSound) {
-    if (!this.ctx) return;
-    this.stopEngine(0.05);
-    const ctx = this.ctx, t0 = ctx.currentTime + 0.02;
-    for (let i = 0; i < 3; i++) { this.burst(0.15, 0.16, 'bandpass', 1100, 600, 2.5, i * 0.21); this.tone(64, 46, 0.14, 0.1, 'square', i * 0.21); }
+  /** one engine voice: oscillators through a distorted, filtered chain; `set` steers the rpm */
+  private engineVoice(p: EngineSound, t0: number) {
+    const ctx = this.ctx!;
     const out = ctx.createGain(); out.gain.value = 0; out.connect(this.sfxBus);
     const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 3; lp.connect(out);
     const shaper = ctx.createWaveShaper(), k = (p.drive ?? 2) * 8, n = 1024, curve = new Float32Array(n);
@@ -171,17 +168,38 @@ export class GameAudio {
       tw.frequency.setTargetAtTime(900 + rpm * 0.9, at, tc);
       tg.gain.setTargetAtTime((p.turbo ?? 0) * 0.05 * Math.max(0, rpm - p.idle) / (p.rev - p.idle), at, tc * 1.6);
     };
-    set(t0, p.idle * 0.3, 0.005);
-    const c = t0 + IGNITE.catch;
-    set(c, p.idle * 2, 0.05); set(c + 0.3, p.idle, 0.2);
-    for (const r of IGNITE.revs) { set(t0 + r, p.rev * (0.75 + Math.random() * 0.25), 0.07); set(t0 + r + 0.24, p.idle * 1.1, 0.16); }
-    const last = t0 + IGNITE.revs[IGNITE.revs.length - 1];
-    set(last + 0.8, p.idle, 0.4);
-    out.gain.setValueAtTime(0, t0); out.gain.setTargetAtTime(0.45, c, 0.03);
-    out.gain.setTargetAtTime(0.13, last + 1.2, 0.9); // she keeps purring quietly
-    const srcs = [o1, o2, lfo, ns, tw];
+    const srcs: AudioScheduledSourceNode[] = [o1, o2, lfo, ns, tw];
     for (const s of srcs) s.start(t0);
-    this.eng = { srcs, out };
+    return { out, set, srcs };
+  }
+
+  /** the key turns: the starter cranks, she catches, revs a few times, idles a moment and dies down */
+  ignite(p: EngineSound) {
+    if (!this.ctx) return;
+    this.stopEngine(0.05);
+    const t0 = this.ctx.currentTime + 0.02;
+    for (let i = 0; i < 3; i++) { this.burst(0.15, 0.16, 'bandpass', 1100, 600, 2.5, i * 0.21); this.tone(64, 46, 0.14, 0.1, 'square', i * 0.21); }
+    const v = this.engineVoice(p, t0), c = t0 + IGNITE.catch;
+    v.set(t0, p.idle * 0.3, 0.005);
+    v.set(c, p.idle * 2, 0.05); v.set(c + 0.3, p.idle, 0.2);
+    for (const r of IGNITE.revs) { v.set(t0 + r, p.rev * (0.75 + Math.random() * 0.25), 0.07); v.set(t0 + r + 0.24, p.idle * 1.1, 0.16); }
+    const last = t0 + IGNITE.revs[IGNITE.revs.length - 1];
+    v.set(last + 0.8, p.idle, 0.4);
+    v.out.gain.setValueAtTime(0, t0); v.out.gain.setTargetAtTime(0.42, c, 0.03);
+    v.out.gain.setTargetAtTime(0, last + 1.6, 0.6);       // then she goes quiet; now and then she blips (blip)
+    for (const s of v.srcs) s.stop(last + 5);
+    this.eng = { srcs: v.srcs, out: v.out };
+  }
+
+  /** a lone throttle blip now and then: idle, a short roar, back down, quiet */
+  blip(p: EngineSound) {
+    if (!this.ctx) return;
+    const t0 = this.ctx.currentTime + 0.02, v = this.engineVoice(p, t0);
+    v.set(t0, p.idle, 0.005);
+    v.set(t0 + 0.25, p.rev * (0.6 + Math.random() * 0.3), 0.07); v.set(t0 + 0.5, p.idle, 0.18);
+    if (Math.random() < 0.5) { v.set(t0 + 0.75, p.rev * 0.55, 0.06); v.set(t0 + 0.95, p.idle, 0.18); }
+    v.out.gain.setValueAtTime(0, t0); v.out.gain.setTargetAtTime(0.3, t0, 0.05); v.out.gain.setTargetAtTime(0, t0 + 1.1, 0.25);
+    for (const s of v.srcs) s.stop(t0 + 2.6);
   }
 
   /** the idle dies down (end of the wash, another car) */

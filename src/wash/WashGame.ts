@@ -22,6 +22,7 @@ import { Reactions } from './Reactions';
 import { HeartFX } from './HeartFX';
 import { WheelFX } from './WheelFX';
 import { FireTrailFX } from './FireTrailFX';
+import { SmokeFX } from './SmokeFX';
 import { audio, IGNITE, type EngineSound } from '../audio/Audio';
 import { t as tx, tr, type Key, type L } from '../i18n';
 import { Lift, LIFT_EYE } from '../scene/Lift';
@@ -84,8 +85,8 @@ const REACH = { band: { sponge: 1.1, cloth: 1.1, hose: 1.6 }, dist: { sponge: 3.
  * Hose pressure 1 soft · 2 medium · 3 strong: how fast it rinses, how wide the spot is, how far it throws.
  * Medium is the old hose; soft is a wide gentle fan, strong a tight hard jet.
  */
-// hose reach per pressure: from the robot camera's resting spot (FAR, ~6.5 m from her axis) every pressure reaches her
-const PRESSURE = { rate: [0.55, 1, 1.6], spot: [1.18, 1, 0.85], dist: [6.6, 7.6, 8.8] };
+// pressure = how hard it strips foam (rate) and how wide the jet is (spot); the hose reaches her from anywhere
+const PRESSURE = { rate: [0.6, 1, 1.5], spot: [0.82, 1, 1.25], dist: [99, 99, 99] };
 /** movement keys by physical position (works on any layout, e.g. ЦФЫВ on a Russian keyboard) */
 const MOVE_KEYS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
 
@@ -158,6 +159,7 @@ export class WashGame implements PointerClaim {
   private tut: Tutorial;
   private wheels: WheelFX;
   private fire: FireTrailFX;
+  private smoke: SmokeFX;
   private pitch = 0;
   private pitchV = 0;
   private steam: SteamFX;
@@ -209,6 +211,7 @@ export class WashGame implements PointerClaim {
     this.tut.onEnd = () => { this.updateWishUI(); this.sayWishSoon(); };
     this.wheels = new WheelFX(stage.scene, stage.camera);
     this.fire = new FireTrailFX(stage.scene);
+    this.smoke = new SmokeFX(stage.scene);
     this.steam = new SteamFX(stage.scene);
     this.hero = new HeroLights(stage.scene);
     this.heartFx = new HeartFX(stage.scene);
@@ -541,17 +544,35 @@ export class WashGame implements PointerClaim {
   private ignitedAt = 0;
   private revsDone = 0;
   private igniteSaid = false;
+  /** after the start-up: the next lone blip, and when the current one ends */
+  private nextBlip = 0;
+  private blipUntil = 0;
+
+  /** a puff of smoke from each tailpipe (robot mesh coordinates in the car def) */
+  private exhaustPuff(k: number) {
+    const ex = this.def?.robot?.exhaust;
+    if (!ex || !this.robot) return;
+    const m = this.robot.model.mesh; m.updateMatrixWorld(true);
+    const H = this.robot.model.height / 3.6;
+    for (const e of ex) {
+      const at = new THREE.Vector3(...e.at).applyMatrix4(m.matrixWorld);
+      const dir = new THREE.Vector3(...e.dir).transformDirection(m.matrixWorld);
+      this.smoke.puff(at, dir, k, H);
+    }
+  }
 
   /** ten hearts: the engine starts, her lamps light up, she shudders and revs; it stays on until the end */
   private ignite(t: number) {
     if (!this.def) return;
     this.ignitedAt = t; this.revsDone = 0; this.igniteSaid = false;
+    this.nextBlip = t + IGNITE.revs[IGNITE.revs.length - 1] + 9 + Math.random() * 6; this.blipUntil = 0;
     audio.ignite(this.def.engine ?? DEFAULT_ENGINE);
   }
 
   private unignite() {
     this.ignitedAt = 0;
     audio.stopEngine(0.3);
+    this.smoke.clear();
     if (this.robot) this.robot.uniforms.uLampOn.value = 0;
     if (this.life) this.life.shake = 0;
     this.canvas.parentElement?.querySelector('#heartsBox')?.classList.remove('fire', 'almost');
@@ -564,12 +585,22 @@ export class WashGame implements PointerClaim {
     if (!this.ignitedAt || !this.robot) return;
     const k = t - this.ignitedAt, C = IGNITE.catch;
     // the starter: tiny jolts; then she catches with a big one
-    if (this.life) this.life.shake = k < C ? 0.002 * (Math.sin(k * 30) > 0 ? 1 : 0) : k < IGNITE.revs[IGNITE.revs.length - 1] + 1.2 ? 0.0045 : 0.002;
+    // a fine shudder only while the engine runs: the start-up, then each lone blip
+    const lastRev = IGNITE.revs[IGNITE.revs.length - 1];
+    const running = k < C ? 0.0006 * (Math.sin(k * 30) > 0 ? 1 : 0) : k < lastRev + 1.8 ? 0.0014 : t < this.blipUntil ? 0.001 : 0;
+    if (this.life) this.life.shake = running;
     while (this.revsDone < IGNITE.revs.length && k >= IGNITE.revs[this.revsDone]) {
-      this.revsDone++; this.life?.rev(1); this.orbit.shake(0.004);
+      this.revsDone++; this.life?.rev(0.6); this.orbit.shake(0.002); this.exhaustPuff(1);
     }
     if (k >= C && box && !box.classList.contains('fire')) {
-      box.classList.add('fire'); this.life?.rev(1.4); this.life?.reactTo(true, t); this.orbit.shake(0.006);
+      box.classList.add('fire'); this.life?.rev(0.9); this.life?.reactTo(true, t); this.orbit.shake(0.003); this.exhaustPuff(1.6);
+    }
+    // now and then she blips the throttle on her own: a short roar, a jolt, a puff
+    if (k > lastRev + 2 && t >= this.nextBlip && this.def && this.step !== 'done' && this.step !== 'final') {
+      this.nextBlip = t + 12 + Math.random() * 10; this.blipUntil = t + 1.1;
+      audio.blip(this.def.engine ?? DEFAULT_ENGINE);
+      this.exhaustPuff(0.9);
+      setTimeout(() => this.life?.rev(0.5), 280);
     }
     // lamps: flicker on as she catches, then a steady glow with a faint pulse of the idle
     const on = k < C ? 0 : k < C + 0.45 ? (Math.random() < 0.55 ? 1 : 0.15) : 1;
@@ -891,6 +922,7 @@ export class WashGame implements PointerClaim {
     const t = this.time, u = this.uniforms;
     u.uTime.value = t;
     this.fire.update(dt, t);
+    this.smoke.update(dt);
     if (!this.subject || !this.model) return; // nothing loaded yet
     this.placeSay();
     if (this.tut.active) this.tut.update(this.probe(), t);
