@@ -47,6 +47,8 @@ export class Tutorial {
   onStep: (i: number) => void = () => {};
 
   static get seen() { return !!platform.load<boolean>(SAVE); }
+  /** show it again (settings: replay the tutorial; progress reset) */
+  static forget() { platform.save(SAVE, false); }
 
   constructor(stage: HTMLElement) {
     this.root = document.createElement('div');

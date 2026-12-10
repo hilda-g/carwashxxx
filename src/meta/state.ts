@@ -60,6 +60,7 @@ export function resetProgress() {
   progress.washed = {};
   platform.save('progress', progress);
   platform.save('comics', {});
+  platform.save('tutorial', false); // the tutorial shows again too
 }
 
 export const fmtTime = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;

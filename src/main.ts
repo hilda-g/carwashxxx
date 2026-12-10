@@ -49,6 +49,7 @@ panel.onChange = (k) => {
   if (k === 'quality') stage.applyQuality(settings.quality);
   if (k === 'music' || k === 'sfx' || k === 'voice') audio.applyVolumes();
 };
+panel.onTutorial = () => { game.replayTutorial(); panel.hide(); };
 panel.onReset = () => { for (const k of Object.keys(seen)) delete seen[k]; showCar(0).catch(console.error); };
 // sound may start only after a user gesture
 addEventListener('pointerdown', () => audio.unlock(), true);

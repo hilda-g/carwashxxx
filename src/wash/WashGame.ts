@@ -431,6 +431,11 @@ export class WashGame implements PointerClaim {
   /** what the tutorial checks: has the player zoomed, turned, switched pressure, ridden the lift */
   private probe() { return { radius: this.orbit.radius, yaw: this.orbit.yaw, pressure: this.pressure, liftLevel: this.lift.level }; }
   private wishSaid = false;
+  /** settings: show the tutorial again — right away during the rinse, otherwise at the next one */
+  replayTutorial() {
+    Tutorial.forget();
+    if (this.step === 'rinse' && this.active === 'robot' && !this.tut.active) { this.ui.wish.classList.remove('show'); this.tut.begin(this.probe()); this.updateWishUI(); }
+  }
   private sayWishSoon() {
     if (this.wishSaid || this.step !== 'rinse' || !this.def?.wishes) return;
     this.wishSaid = true;

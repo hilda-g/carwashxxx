@@ -5,6 +5,8 @@ import { t } from '../i18n';
 export class SettingsPanel {
   onChange: (key: keyof Settings) => void = () => {};
   onReset: () => void = () => {};
+  /** replay the tutorial (now, if the rinse is on) */
+  onTutorial: () => void = () => {};
   private resetBtn: HTMLButtonElement;
   private sure = 0;
 
@@ -20,7 +22,9 @@ export class SettingsPanel {
       const key = r.dataset.set as 'music' | 'sfx' | 'voice';
       r.addEventListener('input', () => { settings[key] = Number(r.value); this.commit(key); });
     });
-    this.resetBtn = el.querySelector('.sreset')!;
+    const tut = el.querySelector<HTMLButtonElement>('.stut')!;
+    tut.addEventListener('click', () => { tut.textContent = t('set.tutorialDone'); this.onTutorial(); });
+    this.resetBtn = el.querySelector('.sreset:not(.stut)')!;
     this.resetBtn.addEventListener('click', () => {
       if (performance.now() - this.sure > 3000) {
         this.sure = performance.now();
