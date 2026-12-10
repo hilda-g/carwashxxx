@@ -234,6 +234,20 @@ export const CARS: CarDef[] = [
     name: { ru: 'Бимма', en: 'Bimma' }, // placeholder name: a cool business lady, time is money
     car: 'assets/cars/bmw/car.glb',
     robot: { url: 'assets/cars/bmw/robot.glb', height: 3.6, rotY: 0 },
+    // kneeling upright, sitting on her heels, head tilted back, hands on the grille on her chest, hair to the floor
+    life: {
+      neck: [0.02, 0.58, 0.2], neckBand: [5, 6], neckR: [0.1, 0.16], headBand: [0.6, 0.68],
+      headBall: { c: [0.02, 0.72, 0.22], r: [0.18, 0.3] },
+      look: [0, 0.35, 1], hip: [0, -0.3, 0.05], hipBand: [-0.45, -0.15],
+      eyes: [
+        { c: [-0.078, 0.703, 0.348], tilt: -12.5, a: 0.046, up: 0.017, down: 0.015 },
+        { c: [0.089, 0.738, 0.343], tilt: 6.5, a: 0.044, up: 0.014, down: 0.012 },
+      ],
+      lidSkin: '#b9b4ba', lidShadow: '#7d7684',
+      bounce: [-0.65, -0.4],
+      hips: { pivot: [0, -0.35, 0.05], axis: [0, 0, -1], band: [0, 0.25], floor: [-0.8, -0.6] },
+      hair: { attr: '_hair', root: 0.55, len: 0.7, amp: 0.025 }, // marked by colour in the pipeline (it grows into her back)
+    },
     zones: [
       { id: 'face', at: 'head', r: 0.08, rude: ['hose'], lines: {
         hose: [{ ru: 'Вода в лицо? Это расторжение контракта!', en: "Water in my face? That's breach of contract!" }],

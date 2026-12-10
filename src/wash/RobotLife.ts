@@ -58,9 +58,11 @@ export interface LifeDef {
   hips?: { pivot: V3; axis: V3; band: [number, number]; floor: [number, number] };
   /**
    * loose hair: the mesh piece connected to `seed` inside `box` drifts in a slow breeze, nothing at `root`
-   * (a y) and fully `len` below it, so the tips move most; `amp` = the tips' swing in mesh units
+   * (a y) and fully `len` below it, so the tips move most; `amp` = the tips' swing in mesh units.
+   * Hair grown into the body (one connected mesh) is marked in the GLB instead: `attr` names a per-vertex
+   * 0..1 attribute baked by the pipeline (e.g. '_hair'), used in place of seed/box.
    */
-  hair?: { seed: V3; box: [V3, V3]; root: number; len: number; amp?: number };
+  hair?: { seed?: V3; box?: [V3, V3]; attr?: string; root: number; len: number; amp?: number };
   /** closed eyelid colours (sRGB hex): skin and the eyeshadow near the lashes */
   lidSkin?: string;
   lidShadow?: string;
@@ -172,10 +174,14 @@ export class RobotLife {
       }
     }
     if (def.hair) {
-      const h = def.hair, mask = this.floodMask(h.seed, h.box, g.index);
+      const h = def.hair, baked = h.attr ? g.attributes[h.attr] : undefined;
+      const mask = baked ? null : h.seed && h.box ? this.floodMask(h.seed, h.box, g.index) : new Uint8Array(n);
       this.hairAmp = h.amp ?? 0.02;
       this.wHair = new Float32Array(n);
-      for (let i = 0; i < n; i++) if (mask[i]) this.wHair[i] = ss(0, h.len, h.root - this.rest[i * 3 + 1]);
+      for (let i = 0; i < n; i++) {
+        const m = baked ? baked.getX(i) : mask![i];
+        if (m > 0) this.wHair[i] = m * ss(0, h.len, h.root - this.rest[i * 3 + 1]);
+      }
     }
     if (def.hand) this.wHand = this.handWeights(def.hand, g.index);
 
