@@ -19,7 +19,7 @@ import { SpongeFX } from './SpongeFX';
 import { DripFX } from './DripFX';
 import { SteamFX } from './SteamFX';
 import { HeroLights } from './HeroLights';
-import { Reactions } from './Reactions';
+import { Reactions, type ReactionOut } from './Reactions';
 import { HeartFX } from './HeartFX';
 import { WheelFX } from './WheelFX';
 import { FireTrailFX } from './FireTrailFX';
@@ -340,7 +340,7 @@ export class WashGame implements PointerClaim {
     // drip points on the robot at rest (restart put her back to full size at her spot)
     if (this.robot) {
       this.drips.setSubject(this.robot.model.mesh, this.robot.model.height);
-      this.reactions.setup(def.zones, this.robot.model.height, new THREE.Vector3(0, 0, 0), this.robot.head ?? null, def.tooMuch, def.wishes);
+      this.reactions.setup(def.zones, this.robot.model.height, new THREE.Vector3(0, 0, 0), this.robot.head ?? null, def.tooMuch, def.wishes, def.slap);
     } else this.reactions.setup(undefined, 1, new THREE.Vector3(), null);
     // last: everything above was measured on the rest pose
     if (this.robot && def.life) this.life = new RobotLife(this.robot.model.mesh, def.life);
@@ -573,7 +573,12 @@ export class WashGame implements PointerClaim {
     if (this.toastUntil && t > this.toastUntil) { this.toastUntil = 0; this.ui.toast.classList.remove('show'); }
     const touching = this.active === 'robot' && this.painting && this.tool && this.lastHit && (this.step === 'rinse' || this.step === 'polish');
     const out = this.reactions.update(dt, t, touching ? this.lastHit : null, touching ? this.tool : null, this.pressure);
-    if (!out || !this.robot || !this.def) return;
+    if (out) this.showReaction(out, t);
+  }
+
+  /** her reaction on screen: the line, hearts flying, a blush or a shake, quests and the start-up */
+  private showReaction(out: ReactionOut, t: number) {
+    if (!this.robot || !this.def) return;
     this.say(out.line);
     this.sayUntil = t + 3;
     audio.say(this.def.id, out.voice);
@@ -813,11 +818,14 @@ export class WashGame implements PointerClaim {
   private slapAllowed() { return this.active === 'robot' && (this.step === 'rinse' || this.step === 'polish'); }
 
   /** the glove lands: the slap sound, she gives a little jolt that ripples through her */
-  private slapAt() {
+  private slapAt(at: THREE.Vector3) {
+    const p = at.clone();
     this.slapFx.strike(() => {
       audio.slap();
       this.life?.rev(0.45);
       this.orbit.shake(0.004);
+      const out = this.active === 'robot' ? this.reactions.slap(p, this.time) : null;
+      if (out) this.showReaction(out, this.time);
     });
   }
 
@@ -887,7 +895,7 @@ export class WashGame implements PointerClaim {
     if (this.slapMode) {
       const hit = this.pick(e);
       this.placeCursor(hit, e);
-      if (hit) this.slapAt();
+      if (hit) this.slapAt(hit.point);
       return true; // the pointer is ours (no camera drag), but nothing gets washed
     }
     if (this.tool !== want) { this.tool = want; this.updateTools(); }

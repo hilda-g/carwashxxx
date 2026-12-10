@@ -88,6 +88,8 @@ export interface CarDef {
   wheels?: WheelDef;
   /** what she says when one spot is overdone (−1 ♥), taken in turn */
   tooMuch?: L[];
+  /** her own lines for the slap glove (face / a spot's first slap / again / no spot); generic ones fill the rest */
+  slap?: { face?: L[]; like?: L[]; again?: L[]; miss?: L[] };
   /** hose pressure wishes (zones with `want`) */
   wishes?: Wishes;
   /** idle life of the robot: head/body pivots and eyes for blinking, in the robot GLB's own coordinates */

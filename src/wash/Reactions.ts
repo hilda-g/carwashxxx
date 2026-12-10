@@ -18,7 +18,7 @@ export interface ReactionOut {
   secret: boolean;
   /** her hose wish for this spot met for the first time */
   wish: boolean;
-  tool: Tool;
+  tool: Tool | 'hand';
 }
 
 const DWELL = 0.6;      // seconds of contact before she reacts
@@ -26,7 +26,32 @@ const ZONE_CD = 8;      // seconds before the same spot reacts again
 const GLOBAL_CD = 3;    // seconds between any two reactions
 const RUDE_CD = 4;
 const HARD_SCOLD = 0.5; // chance that strong pressure on a spot gets a complaint instead of a reaction
-const WISH_CD = 3.5;  // seconds between two "wrong pressure" complaints
+const WISH_CD = 3.5;
+const SLAP_CD = 4;      // seconds between two slap lines that cost or give nothing
+
+/** what she says to a slap (generic; a car can bring her own with `slap` in cars.ts) */
+const SLAP: { face: L[]; like: L[]; again: L[]; miss: L[] } = {
+  face: [
+    { ru: 'Ай! По лицу — нельзя!', en: 'Ow! Not the face!' },
+    { ru: 'Ты с ума сошёл?! Ещё раз — и перееду.', en: "Are you mad?! Once more and I'll run you over." },
+    { ru: 'Это было грубо. Очень грубо.', en: 'That was rude. Very rude.' },
+  ],
+  like: [
+    { ru: 'Ох! Какой смелый…', en: 'Oh! Aren\'t you bold…' },
+    { ru: 'Звонко! Я вся задрожала.', en: 'What a smack! I\'m all a-tremble.' },
+    { ru: 'Ах ты наглец… мне нравится.', en: 'You cheeky thing… I like it.' },
+    { ru: 'Ммм… ещё разок?', en: 'Mmm… once more?' },
+  ],
+  again: [
+    { ru: 'Хватит, а то войдёшь во вкус.', en: "Enough, or you'll get a taste for it." },
+    { ru: 'Ну всё, всё… я уже вся горю.', en: "Alright, alright… I'm burning up already." },
+    { ru: 'Опять сюда? Ты постоянный.', en: 'Here again? You\'re a creature of habit.' },
+  ],
+  miss: [
+    { ru: 'Это что, был массаж?', en: 'Was that meant to be a massage?' },
+    { ru: 'Ой! Предупреждать надо.', en: 'Oh! A warning would be nice.' },
+  ],
+};  // seconds between two "wrong pressure" complaints
 
 /**
  * Touch reactions: each zone counts how long a tool rests on it; past DWELL she says something. Repeat visits
@@ -55,10 +80,17 @@ export class Reactions {
   private lastWish = -99;
   private softN = 0;
   private hardN = 0;
+  /** slaps: spots that already gave their heart, whether the face has been slapped, line counters */
+  private slapped = new Set<string>();
+  private slapFace = false;
+  private slapN = 0;
+  private lastSlap = -99;
+  private slapLines = SLAP;
 
   /** zones in world space for a robot standing at her rest pose */
-  setup(zones: Zone[] | undefined, height: number, base: THREE.Vector3, head: THREE.Vector3 | null, tooMuch?: L[], wishes?: Wishes) {
+  setup(zones: Zone[] | undefined, height: number, base: THREE.Vector3, head: THREE.Vector3 | null, tooMuch?: L[], wishes?: Wishes, slap?: Partial<typeof SLAP>) {
     if (tooMuch?.length) this.tooMuch = tooMuch;
+    this.slapLines = { ...SLAP, ...slap };
     this.wishes = wishes ?? null;
     this.zones = (zones ?? []).map((z) => {
       const c = z.at === 'head' ? (head ?? base.clone().setY(height * 0.85)).clone()
@@ -77,6 +109,7 @@ export class Reactions {
     this.wishesMet.clear();
     this.lastAny = this.lastRude = this.lastWish = -99;
     this.tooMuchN = this.softN = this.hardN = 0;
+    this.slapped.clear(); this.slapFace = false; this.slapN = 0; this.lastSlap = -99;
     for (const q of this.zones) { q.dwell = 0; q.last = -99; q.n = {}; q.scolded.clear(); q.hardHit = false; }
   }
 
@@ -95,6 +128,36 @@ export class Reactions {
     if (!this.wishes) return 0;
     for (const q of this.zones) if (q.z.want && q.c.distanceTo(hit) < q.r) return q.z.want;
     return 0;
+  }
+
+  /**
+   * A slap with the glove at `hit`. Each spot of hers gives one heart the first time it's slapped; the face
+   * costs a heart the first time and only gets a telling-off after that; elsewhere she now and then remarks.
+   */
+  slap(hit: THREE.Vector3, time: number): ReactionOut | null {
+    let inside: (typeof this.zones)[number] | null = null, best = Infinity;
+    for (const q of this.zones) {
+      const d = q.c.distanceTo(hit) / q.r;
+      if (d < 1 && d < best) { best = d; inside = q; }
+    }
+    const L = this.slapLines, pick = (list: L[]) => list[this.slapN++ % list.length];
+    const face = !!inside && (inside.z.id === 'face' || inside.z.at === 'head');
+    let line: L, hearts = 0, voice: string;
+    if (face) {
+      hearts = this.slapFace ? 0 : -1;
+      this.slapFace = true;
+      line = pick(L.face); voice = 'react_slap_face';
+    } else if (inside && !this.slapped.has(inside.z.id)) {
+      this.slapped.add(inside.z.id);
+      hearts = 1;
+      line = pick(L.like); voice = 'react_slap_like';
+    } else {
+      if (time - this.lastSlap < SLAP_CD || Math.random() < 0.5) return null; // most slaps just smack
+      line = pick(inside ? L.again : L.miss); voice = inside ? 'react_slap_again' : 'react_slap_miss';
+    }
+    this.lastSlap = this.lastAny = time;
+    this.hearts = Math.max(0, this.hearts + hearts);
+    return { line: tr(line), voice, at: hit.clone(), hearts, secret: false, wish: false, tool: 'hand' };
   }
 
   /** call every frame; `hit` = where the working tool touches her, or null; `pressure` = hose setting */
