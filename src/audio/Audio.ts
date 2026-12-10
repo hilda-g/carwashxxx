@@ -27,6 +27,14 @@ const MUSIC_GAIN = 0.1;
 const TRANSFORM_SFX = 'assets/sfx/transform.mp3';
 /** water running and dripping off her, looped while she's wet (rinse and cloth) */
 const DRIPS_SFX = 'assets/sfx/drips.mp3';
+/**
+ * A car driving into the bay, three layers: her own engine (0–4 s, one file per car, named by car id),
+ * the brakes (from 3.2 s, the same for all, pitch varied a little each time) and the engine off (from 4.0 s).
+ */
+const arriveUrl = (car: string) => `assets/sfx/arrive/${car}.mp3`;
+const ARRIVE_STOP = 'assets/sfx/arrive/stop.mp3';
+const ARRIVE_OFF = 'assets/sfx/arrive/shutdown.mp3';
+const ARRIVE_AT = { stop: 3.2, off: 4.0 };
 
 export class GameAudio {
   private ctx: AudioContext | null = null;
@@ -43,6 +51,9 @@ export class GameAudio {
   private buffers = new Map<string, AudioBuffer | null>();
   private transformFile = false;
   private drip: { src: AudioBufferSourceNode; g: GainNode } | null = null;
+  private arriveCar = '';
+  private arriveSrcs: AudioBufferSourceNode[] = [];
+  private arriveRun = 0;
   private dripLevel = 0;
 
   /** browsers allow sound only after a user gesture: call from the first click / key */
@@ -65,6 +76,8 @@ export class GameAudio {
     if (this.musicLevel > 0) void this.music?.play().catch(() => {}); // asked for before the first tap
     this.loadSample(TRANSFORM_SFX);
     this.loadSample(DRIPS_SFX);
+    this.loadSample(ARRIVE_STOP); this.loadSample(ARRIVE_OFF);
+    if (this.arriveCar) this.loadSample(arriveUrl(this.arriveCar));
   }
 
   applyVolumes() {
@@ -233,12 +246,56 @@ export class GameAudio {
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d);
   }
 
-  private loadSample(url: string) {
+  private loading = new Map<string, Promise<AudioBuffer | null>>();
+  private loadSample(url: string): Promise<AudioBuffer | null> {
     const ctx = this.ctx;
-    if (!ctx || this.buffers.has(url)) return;
-    this.buffers.set(url, null);
-    fetch(url).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(url))))
-      .then((b) => ctx.decodeAudioData(b)).then((buf) => { this.buffers.set(url, buf); }).catch(() => {});
+    if (!ctx) return Promise.resolve(null);
+    let p = this.loading.get(url);
+    if (!p) {
+      this.buffers.set(url, null);
+      p = fetch(url).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(url))))
+        .then((b) => ctx.decodeAudioData(b)).then((buf) => { this.buffers.set(url, buf); return buf; }).catch(() => null);
+      this.loading.set(url, p);
+    }
+    return p;
+  }
+
+  /** load a car's arrival sound ahead of time (when the car is chosen) */
+  prepareArrival(car: string) {
+    this.arriveCar = car;
+    this.loadSample(arriveUrl(car));
+  }
+
+  /** the car drives in: engine, brakes, engine off, on the timeline above; false without audio (not unlocked yet) */
+  arrival(car: string) {
+    this.stopArrival();
+    const ctx = this.ctx;
+    if (!ctx) return false;
+    const t0 = ctx.currentTime + 0.02, run = ++this.arriveRun;
+    // a layer still loading (a car just picked in the garage) joins in step: it starts that far into the file
+    const play = (url: string, at: number, gain: number, rate = 1) => {
+      void this.loadSample(url).then((buf) => {
+        if (!buf || run !== this.arriveRun) return;
+        const late = Math.max(0, ctx.currentTime - (t0 + at));
+        if (late * rate >= buf.duration) return;
+        const src = ctx.createBufferSource(), g = ctx.createGain();
+        src.buffer = buf; src.playbackRate.value = rate; g.gain.value = gain;
+        src.connect(g); g.connect(this.sfxBus);
+        src.start(t0 + at + late, late * rate);
+        this.arriveSrcs.push(src);
+      });
+    };
+    play(arriveUrl(car), 0, 0.9);
+    play(ARRIVE_STOP, ARRIVE_AT.stop, 0.8, 0.93 + Math.random() * 0.14); // never quite the same squeal
+    play(ARRIVE_OFF, ARRIVE_AT.off, 0.8);
+    return true;
+  }
+
+  /** cut the arrival short (the step was skipped or the wash restarted) */
+  stopArrival() {
+    this.arriveRun++;
+    for (const s of this.arriveSrcs) { try { s.stop(); } catch { /* not started */ } }
+    this.arriveSrcs = [];
   }
 
   /** water dripping off her (the recorded loop): call every frame, 0..1; fades in and out, loops while on */
