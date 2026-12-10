@@ -48,6 +48,9 @@ export interface CarDef {
     height: number;
     /** yaw so she faces the player's starting side (+z) */
     rotY: number;
+    /** centre of her face in the GLB mesh's coordinates, a little behind the skin (foam clearing, face zone,
+     *  camera); without it (and without life eyes) the face is guessed as the top of the model */
+    face?: [number, number, number];
   };
   /** Yaw applied after import so the car's nose points down the tunnel (-z) */
   rotY: number;
@@ -252,7 +255,7 @@ export const CARS: CarDef[] = [
     id: 'pagani',
     name: { ru: 'Паола', en: 'Paola' }, // placeholder name: an Italian diva
     car: 'assets/cars/pagani/car.glb',
-    robot: { url: 'assets/cars/pagani/robot.glb', height: 3.7, rotY: 0 },
+    robot: { url: 'assets/cars/pagani/robot.glb', height: 3.7, rotY: 0, face: [0.5, 0.57, -0.35] }, // the helmet fin is her top
     zones: [
       { id: 'face', at: 'head', r: 0.09, rude: ['hose'], lines: {
         hose: [{ ru: 'Ma che fai?! Мой макияж!', en: 'Ma che fai?! My makeup!' }],

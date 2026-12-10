@@ -297,7 +297,8 @@ export class WashGame implements PointerClaim {
     if (this.robot) {
       this.lift.fit(this.robot.model.height);
       bake(this.robot, carModel, true);
-      this.robot.head = def.life?.eyes?.length ? eyesPoint(this.robot.model, def.life) : headPoint(this.robot.model);
+      this.robot.head = def.robot?.face ? meshPoint(this.robot.model, def.robot.face)
+        : def.life?.eyes?.length ? eyesPoint(this.robot.model, def.life) : headPoint(this.robot.model);
     }
     bake(this.car, robotModel);
     // tinted windows (added after the bake: the glass is not washed)
@@ -1147,6 +1148,12 @@ function eyesPoint(model: LoadedModel, life: NonNullable<CarDef['life']>) {
   c.divideScalar(eyes.length).addScaledVector(new THREE.Vector3(...life.look).normalize(), -0.05);
   model.mesh.updateMatrixWorld(true);
   return c.applyMatrix4(model.mesh.matrixWorld);
+}
+
+/** a point given in the GLB mesh's own coordinates, in world space */
+function meshPoint(model: LoadedModel, p: [number, number, number]) {
+  model.mesh.updateMatrixWorld(true);
+  return new THREE.Vector3(...p).applyMatrix4(model.mesh.matrixWorld);
 }
 
 function headPoint(model: LoadedModel) {
