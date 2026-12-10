@@ -549,7 +549,8 @@ export class WashGame implements PointerClaim {
   private blipUntil = 0;
 
   /** a puff of smoke from each tailpipe (robot mesh coordinates in the car def) */
-  private exhaustPuff(k: number) {
+  private smokeAcc = 0;
+  private exhaustPuff(k: number, speed = 1) {
     const ex = this.def?.robot?.exhaust;
     if (!ex || !this.robot) return;
     const m = this.robot.model.mesh; m.updateMatrixWorld(true);
@@ -557,7 +558,7 @@ export class WashGame implements PointerClaim {
     for (const e of ex) {
       const at = new THREE.Vector3(...e.at).applyMatrix4(m.matrixWorld);
       const dir = new THREE.Vector3(...e.dir).transformDirection(m.matrixWorld);
-      this.smoke.puff(at, dir, k, H);
+      this.smoke.puff(at, dir.multiplyScalar(speed), k, H);
     }
   }
 
@@ -587,13 +588,18 @@ export class WashGame implements PointerClaim {
     // the starter: tiny jolts; then she catches with a big one
     // a fine shudder only while the engine runs: the start-up, then each lone blip
     const lastRev = IGNITE.revs[IGNITE.revs.length - 1];
-    const running = k < C ? 0.0006 * (Math.sin(k * 30) > 0 ? 1 : 0) : k < lastRev + 1.8 ? 0.0014 : t < this.blipUntil ? 0.001 : 0;
+    const running = k < C ? 0.0006 * (Math.sin(k * 30) > 0 ? 1 : 0) : k < lastRev + 1.8 ? 0.0014 : t < this.blipUntil ? 0.001 : 0.0004; // a light hum of a running engine stays
     if (this.life) this.life.shake = running;
     while (this.revsDone < IGNITE.revs.length && k >= IGNITE.revs[this.revsDone]) {
       this.revsDone++; this.life?.rev(0.6); this.orbit.shake(0.002); this.exhaustPuff(1);
     }
     if (k >= C && box && !box.classList.contains('fire')) {
       box.classList.add('fire'); this.life?.rev(0.9); this.life?.reactTo(true, t); this.orbit.shake(0.003); this.exhaustPuff(1.6);
+    }
+    // a thin steady trickle from the pipes while she runs
+    if (k >= C) {
+      this.smokeAcc += this.lastDt;
+      while (this.smokeAcc > 0.14) { this.smokeAcc -= 0.14; this.exhaustPuff(0.06, 0.55); }
     }
     // now and then she blips the throttle on her own: a short roar, a jolt, a puff
     if (k > lastRev + 2 && t >= this.nextBlip && this.def && this.step !== 'done' && this.step !== 'final') {
@@ -1128,6 +1134,7 @@ export class WashGame implements PointerClaim {
     if (this.robot && this.active === 'robot' && this.step !== 'trans') {
       this.setRobotScale(1, 1 + Math.sin(t * 1.6) * 0.004);
     }
+    this.lastDt = dt;
     this.igniteFrame(t);
     // she looks at the player, sways, blinks (never during the transformation)
     if (this.life) {
@@ -1178,6 +1185,7 @@ export class WashGame implements PointerClaim {
   /** where loadModel stood each model on the floor; the paint masks are baked for exactly this pose */
   private carRest = new THREE.Vector3();
   private fireOn = false;
+  private lastDt = 0;
   private robotRest = new THREE.Vector3();
 
   /** behind the flash: hide the car, show her covered in foam with the face free, retarget the camera */

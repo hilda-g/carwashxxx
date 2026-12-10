@@ -52,7 +52,7 @@ export class SmokeFX {
 
   /** a burst out of a pipe at `at` blowing along `dir`; `k` = how hard (1 = a throttle blip) */
   puff(at: THREE.Vector3, dir: THREE.Vector3, k = 1, scale = 1) {
-    const count = Math.round(26 * k);
+    const count = Math.max(1, Math.round(26 * k));
     for (let c = 0; c < count; c++) {
       const i = this.next; this.next = (this.next + 1) % this.n;
       const s = (0.6 + Math.random() * 0.8) * k;
