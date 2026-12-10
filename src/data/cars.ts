@@ -153,7 +153,9 @@ export const CARS: CarDef[] = [
     id: 'chevrolet',
     name: { ru: 'Сакура', en: 'Sakura' }, // placeholder name: a cool samurai beauty, black lacquer and cherry blossoms
     car: 'assets/cars/chevrolet/car.glb',
-    robot: { url: 'assets/cars/chevrolet/robot.glb', height: 4.2, rotY: 0 },
+    robot: { url: 'assets/cars/chevrolet/robot.glb', height: 4.2, rotY: 0,
+      lamps: [[0.488, 0.448, 0.146], [0.582, 0.413, -0.155]], lampR: 0.09 }, // the round tail lights on her rear
+    engine: { cyl: 8, idle: 750, rev: 5200, rough: 0.5, drive: 2.6 }, // a muscle-car V8
     // bent over, leaning on her katana: head at -x looking at the player, hips up at +x, legs straight
     life: {
       neck: [-0.38, 0.7, 0.1], neckBand: [5, 6], neckR: [0.1, 0.16], headBand: [0.72, 0.8],
@@ -192,6 +194,7 @@ export const CARS: CarDef[] = [
     demo: false,
     lines: {
       start: { ru: 'Пыль на моём лаке — это бесчестье. Смой её… и не торопись.', en: 'Dust on my lacquer is a dishonour. Wash it away… and take your time.' },
+      ignite: { ru: 'Мой мотор поёт, как сталь клинка. Ты заслужил это слышать.', en: 'My engine sings like a blade\'s steel. You\'ve earned the right to hear it.' },
       rinse: { ru: 'Ты смотришь на меня снизу вверх. Правильно. Теперь — шланг.', en: 'You look up at me. As you should. Now — the hose.' },
       polish: { ru: 'Протирай медленно, как точат клинок. Я почувствую каждую ошибку.', en: "Wipe slowly, the way a blade is sharpened. I'll feel every mistake." },
       finish: { ru: 'Безупречно. Можешь поцеловать рукоять моей катаны… шучу. Почти.', en: "Flawless. You may kiss my katana's hilt… kidding. Almost." },
@@ -201,7 +204,11 @@ export const CARS: CarDef[] = [
     id: 'wendora',
     name: { ru: 'Ванда', en: 'Wanda' }, // placeholder name
     car: 'assets/cars/wendora/car.glb',
-    robot: { url: 'assets/cars/wendora/robot.glb', height: 3.2, rotY: 0 },
+    robot: { url: 'assets/cars/wendora/robot.glb', height: 3.2, rotY: 0,
+      // the van's tail lights, the red clip in her hair, the amber lights on her arms and shoulders, the red ones on her feet
+      lamps: [[-0.618, -0.106, -0.019], [-0.277, -0.106, 0.196], [0.345, 0.466, -0.058], [0.277, -0.34, 0.167],
+        [0.198, -0.156, 0.109], [0.589, -0.14, -0.157], [-0.931, -0.529, 0.391], [-0.789, -0.529, 0.517]], lampR: 0.07 },
+    engine: { cyl: 8, idle: 600, rev: 3600, rough: 0.35, drive: 3.2 }, // a big, grumbling van V8
     // on all fours, the van on her back: head at +x looking at the player, hips and knees towards -x
     life: {
       neck: [0.32, 0.15, -0.22], neckBand: [0.6, 0.7], neckR: [0.1, 0.16], headBand: [0.22, 0.3],
@@ -241,6 +248,7 @@ export const CARS: CarDef[] = [
     demo: true,
     lines: {
       start: { ru: 'Наконец-то. Я вся пыльная и очень соскучилась по крепким рукам.', en: "Finally. I'm all dusty and I've missed strong hands." },
+      ignite: { ru: 'О да, детка… Слышишь, как я рычу? Это всё ты.', en: 'Oh yeah, baby… hear me growl? That\'s all you.' },
       rinse: { ru: 'Эй, красавчик! Бери свой длинный шланг — и не жалей напора.', en: "Hey, handsome! Grab that long hose of yours — and don't spare the pressure." },
       polish: { ru: 'Отполируй мою корму хорошенько. Я люблю, когда стараются.', en: 'Polish my rear nice and good. I like it when someone tries hard.' },
       finish: { ru: 'Вот это сервис… Я снова сияю, а ты весь мокрый. Мило.', en: "Now that's service… I'm shining again and you're soaking wet. Cute." },
@@ -250,7 +258,9 @@ export const CARS: CarDef[] = [
     id: 'bmw',
     name: { ru: 'Бимма', en: 'Bimma' }, // placeholder name: a cool business lady, time is money
     car: 'assets/cars/bmw/car.glb',
-    robot: { url: 'assets/cars/bmw/robot.glb', height: 3.6, rotY: 0 },
+    robot: { url: 'assets/cars/bmw/robot.glb', height: 3.6, rotY: 0,
+      lamps: [[-0.445, 0.169, 0.38], [0.421, 0.169, 0.427]], lampR: 0.09 }, // the blue headlights beside the grille
+    engine: { cyl: 6, idle: 750, rev: 6300, rough: 0.15, drive: 1.6, turbo: 0.8 }, // a smooth turbo straight-six
     // kneeling upright, sitting on her heels, head tilted back, hands on the grille on her chest, hair to the floor
     life: {
       neck: [0.02, 0.58, 0.2], neckBand: [5, 6], neckR: [0.1, 0.16], headBand: [0.6, 0.68],
@@ -291,6 +301,7 @@ export const CARS: CarDef[] = [
     demo: false,
     lines: {
       start: { ru: 'Время — деньги, дорогой. Намыль меня быстро… и дорого.', en: 'Time is money, darling. Lather me up fast… and expensively.' },
+      ignite: { ru: 'Ты меня завёл. Это… непрофессионально. Продолжай.', en: 'You got me started. That\'s… unprofessional. Keep going.' },
       rinse: { ru: 'Моя решётка сама себя не вымоет. Давай напор — я плачу за премиум.', en: "My grille won't wash itself. Give me pressure — I'm paying for premium." },
       polish: { ru: 'Полируй как в автосалоне. Я привыкла, что на меня смотрят с открытым ртом.', en: "Polish me like a showroom. I'm used to people staring with their mouths open." },
       finish: { ru: 'Сделка закрыта. Твой бонус — мой номер. Не звони в рабочее время.', en: "Deal closed. Your bonus is my number. Don't call during business hours." },
@@ -300,7 +311,9 @@ export const CARS: CarDef[] = [
     id: 'pagani',
     name: { ru: 'Паола', en: 'Paola' }, // placeholder name: an Italian diva
     car: 'assets/cars/pagani/car.glb',
-    robot: { url: 'assets/cars/pagani/robot.glb', height: 3.7, rotY: 0, face: [0.5, 0.57, -0.35] }, // the helmet fin is her top
+    robot: { url: 'assets/cars/pagani/robot.glb', height: 3.7, rotY: 0, face: [0.5, 0.57, -0.35], // the helmet fin is her top
+      lamps: [[-0.743, -0.213, -0.003], [-0.743, -0.287, 0.008], [-0.183, -0.2, 0.374], [-0.19, -0.28, 0.389]], lampR: 0.05 }, // the hex tail lights
+    engine: { cyl: 12, idle: 1000, rev: 8500, rough: 0.1, drive: 1.8 }, // a screaming V12
     // sitting back on her folded legs, the car's tail as her rear towards the player, hands on the floor, looking over her shoulder
     life: {
       neck: [0.45, 0.45, -0.4], neckBand: [5, 6], neckR: [0.1, 0.16], headBand: [0.42, 0.6], // soft: the bob hangs low behind her
@@ -342,6 +355,7 @@ export const CARS: CarDef[] = [
     demo: false,
     lines: {
       start: { ru: 'Осторожнее с моим карбоном, ragazzo… хотя нет — трогай смелее.', en: 'Careful with my carbon, ragazzo… actually, no — touch me bolder.' },
+      ignite: { ru: 'Двенадцать цилиндров — и все для тебя, тесоро.', en: 'Twelve cylinders — all for you, tesoro.' },
       rinse: { ru: 'Mamma mia, какой ты маленький! Ну же, облей меня с головы до шин.', en: "Mamma mia, you're tiny! Come on, soak me from head to tyres." },
       polish: { ru: 'Полируй, пока не засияю, как на подиуме в Милане… и не спеши, amore.', en: "Polish until I shine like a Milan runway… and don't rush, amore." },
     },
@@ -350,7 +364,9 @@ export const CARS: CarDef[] = [
     id: 'dodge',
     name: { ru: 'Вайпер', en: 'Viper' }, // a racer, all adrenaline
     car: 'assets/cars/dodge/car.glb',
-    robot: { url: 'assets/cars/dodge/robot.glb', height: 3.6, rotY: 0 },
+    robot: { url: 'assets/cars/dodge/robot.glb', height: 3.6, rotY: 0,
+      lamps: [[-0.209, 0.143, 0.199], [0.211, 0.143, 0.198]], lampR: 0.09 }, // the headlights on her hood-chest
+    engine: { cyl: 10, idle: 850, rev: 6200, rough: 0.45, drive: 2.8 }, // an angry V10
     // kneeling upright on her heels, hands on the floor between the knees, long neck, the hood as her chest
     life: {
       neck: [-0.06, 0.62, -0.08], neckBand: [0.48, 0.6], neckR: [0.07, 0.13], headBand: [0.56, 0.66],
@@ -389,6 +405,7 @@ export const CARS: CarDef[] = [
     demo: false,
     lines: {
       start: { ru: 'Шевелись, механик! Каждая секунда на мойке — секунда, которую я не гоняю.', en: "Move it, mechanic! Every second here is a second I'm not racing." },
+      ignite: { ru: 'Слышишь этот рык? Теперь я опасна, красавчик.', en: 'Hear that growl? Now I\'m dangerous, handsome.' },
       rinse: { ru: 'Давай напор на максимум! Я люблю, когда быстро и жёстко.', en: 'Pressure to max! I like it fast and hard.' },
       polish: { ru: 'Финишная прямая, детка. Полируй так, будто от этого зависит гонка.', en: 'Final stretch, baby. Polish like the race depends on it.' },
       finish: { ru: 'Чистый круг! Ты заслужил место в моём гараже.', en: "A clean lap! You've earned a spot in my garage." },
@@ -398,7 +415,9 @@ export const CARS: CarDef[] = [
     id: 'toyota',
     name: { ru: 'Тоя', en: 'Toya' }, // placeholder name: a cheerful martial-arts girl
     car: 'assets/cars/toyota/car.glb',
-    robot: { url: 'assets/cars/toyota/robot.glb', height: 3.9, rotY: 0 },
+    robot: { url: 'assets/cars/toyota/robot.glb', height: 3.9, rotY: 0,
+      lamps: [[-0.051, 0.395, -0.217], [0.537, 0.408, -0.443]], lampR: 0.1 }, // the headlights on her shoulders
+    engine: { cyl: 6, idle: 900, rev: 7200, rough: 0.2, drive: 1.8, turbo: 1 }, // a turbo six that whistles
     // fighting stance: wide legs, one hand raised by her face, the other low and open, ribbons from the hair buns
     life: {
       neck: [0.15, 0.58, -0.48], neckBand: [0.56, 0.63], neckR: [0.3, 0.38], headBand: [5, 6], // a band would catch the raised hand
@@ -438,6 +457,7 @@ export const CARS: CarDef[] = [
     demo: false,
     lines: {
       start: { ru: 'Привет! Я после тренировки — вся пыльная. Поможешь?', en: "Hi! Just came from training — I'm all dusty. Will you help?" },
+      ignite: { ru: 'Кья! Мотор на полную — я готова к бою!', en: 'Kyaa! Engine at full — I\'m ready to fight!' },
       rinse: { ru: 'Ух, ты такой маленький! Не бойся, я тебя не пну. Наверное.', en: "Wow, you're tiny! Don't worry, I won't kick you. Probably." },
       polish: { ru: 'Растяжка у меня отличная — дотянешься везде, обещаю.', en: "My flexibility is great — you'll reach everywhere, promise." },
       finish: { ru: 'Спасибо! Ты лучше любого массажиста.', en: "Thank you! You're better than any masseur." },
@@ -447,7 +467,10 @@ export const CARS: CarDef[] = [
     id: 'dmc',
     name: { ru: 'Делла', en: 'Della' }, // placeholder name: a retro-futurist from the future
     car: 'assets/cars/dmc/car.glb',
-    robot: { url: 'assets/cars/dmc/robot.glb', height: 3.6, rotY: 0 },
+    robot: { url: 'assets/cars/dmc/robot.glb', height: 3.6, rotY: 0,
+      // the tail lights on her rear and the lights at the tips of the gull-wing doors
+      lamps: [[0.169, -0.311, 0.376], [0.26, -0.31, 0.25], [-0.5, 0.277, 0.768], [0.53, 0.39, -0.69]], lampR: 0.08 },
+    engine: { cyl: 6, idle: 800, rev: 5000, rough: 0.3, drive: 1.6 }, // a soft V6
     // kneeling, turned three-quarters, hands on her thighs, the gull-wing doors spread from her back, tail lights on her rear
     life: {
       neck: [-0.35, 0.45, -0.03], neckBand: [5, 6], neckR: [0.1, 0.16], headBand: [0.62, 0.72],
@@ -492,6 +515,7 @@ export const CARS: CarDef[] = [
     demo: false,
     lines: {
       start: { ru: 'Я прилетела из будущего. Там мойки хуже. Покажи, на что способно прошлое.', en: 'I came from the future. Car washes are worse there. Show me what the past can do.' },
+      ignite: { ru: 'Восемьдесят восемь миль в час… кажется, я чувствую их прямо сейчас.', en: 'Eighty-eight miles per hour… I think I can feel it right now.' },
       rinse: { ru: 'Мои двери открываются вверх… как и мои ожидания. Не разочаруй.', en: "My doors open upward… like my expectations. Don't disappoint." },
       polish: { ru: 'Отполируй меня до зеркала — хочу увидеть в нём своё будущее. С тобой.', en: 'Polish me to a mirror — I want to see my future in it. With you.' },
       finish: { ru: 'В моём времени о тебе сложат легенды. Ну, в моих снах точно.', en: "In my time there'll be legends about you. Well, in my dreams for sure." },

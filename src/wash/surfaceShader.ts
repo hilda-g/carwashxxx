@@ -311,10 +311,13 @@ export function applyWashShader(material: THREE.MeshStandardMaterial, u: WashUni
           material.clearcoatRoughness = mix(material.clearcoatRoughness, 0.0525 + geometryRoughness, wGloss);
         #endif`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-        // her lamps: the bright lens texels glow in their own colour, the rest of the lamp warms a little
+        // her lamps glow in their own colour (white lenses white, tail lights red, indicators amber), brighter
+        // where the lens is bright; the black housing stays dark
         if (vLamp > 0.001 && uLampOn > 0.001) {
+          float mx = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b));
+          vec3 hue = diffuseColor.rgb / max(mx, 0.04);
           float lum = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11));
-          totalEmissiveRadiance += (diffuseColor.rgb * 7.0 * smoothstep(0.3, 0.6, lum) + vec3(1.0, 0.8, 0.55) * 0.5) * vLamp * uLampOn;
+          totalEmissiveRadiance += hue * (2.2 + 5.0 * smoothstep(0.3, 0.6, lum)) * smoothstep(0.06, 0.22, mx) * vLamp * uLampOn;
         }
         // pulse on reachable spots that still need the current tool
         vec2 rc = texture2D(uReach, vWashUv).rg;
