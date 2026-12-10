@@ -25,6 +25,8 @@ export const IGNITE = { catch: 0.75, revs: [1.25, 2.1, 2.5, 3.55] };
 const MUSIC_GAIN = 0.3;
 /** the transformation: a recorded sound for every girl (synthesised whoosh + boom if it can't load) */
 const TRANSFORM_SFX = 'assets/sfx/transform.mp3';
+/** water running and dripping off her, looped while she's wet (rinse and cloth) */
+const DRIPS_SFX = 'assets/sfx/drips.mp3';
 
 export class GameAudio {
   private ctx: AudioContext | null = null;
@@ -40,6 +42,8 @@ export class GameAudio {
   /** decoded effect files (null = loading or missing) */
   private buffers = new Map<string, AudioBuffer | null>();
   private transformFile = false;
+  private drip: { src: AudioBufferSourceNode; g: GainNode } | null = null;
+  private dripLevel = 0;
 
   /** browsers allow sound only after a user gesture: call from the first click / key */
   unlock() {
@@ -60,6 +64,7 @@ export class GameAudio {
     this.applyVolumes();
     if (this.musicLevel > 0) void this.music?.play().catch(() => {}); // asked for before the first tap
     this.loadSample(TRANSFORM_SFX);
+    this.loadSample(DRIPS_SFX);
   }
 
   applyVolumes() {
@@ -234,6 +239,26 @@ export class GameAudio {
     this.buffers.set(url, null);
     fetch(url).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(url))))
       .then((b) => ctx.decodeAudioData(b)).then((buf) => { this.buffers.set(url, buf); }).catch(() => {});
+  }
+
+  /** water dripping off her: call every frame, 0..1; fades in and out, loops while on */
+  drips(level: number) {
+    const ctx = this.ctx;
+    if (!ctx || level === this.dripLevel) return;
+    const buf = this.buffers.get(DRIPS_SFX);
+    if (level > 0 && !this.drip) {
+      if (!buf) return; // not loaded yet: try again next frame
+      const src = ctx.createBufferSource(), g = ctx.createGain();
+      src.buffer = buf; src.loop = true; g.gain.value = 0;
+      src.connect(g); g.connect(this.sfxBus);
+      src.start(0, Math.random() * buf.duration);
+      this.drip = { src, g };
+    }
+    this.dripLevel = level;
+    const d = this.drip;
+    if (!d) return;
+    d.g.gain.setTargetAtTime(level * 0.55, ctx.currentTime, 0.5);
+    if (level === 0) { d.src.stop(ctx.currentTime + 3); this.drip = null; }
   }
 
   /** play a decoded effect file on the effects bus; false if it isn't loaded (then the caller synthesises) */
