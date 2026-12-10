@@ -7,6 +7,7 @@
 
 export interface PackshotData {
   art: string;
+  artScale?: number;
   name: string;
   line: string;
   chips: { label: string; value: string }[];
@@ -28,6 +29,8 @@ export class Packshot {
     const el = this.el;
     const img = el.querySelector<HTMLImageElement>('.girl2d')!;
     img.src = d.art;
+    img.style.scale = String(d.artScale ?? 1);
+    el.querySelector<HTMLElement>('.gloss')!.style.scale = String(d.artScale ?? 1);
     // the gloss sweep is masked by the art's own alpha
     el.querySelector<HTMLElement>('.gloss')!.style.setProperty('--art', `url("${d.art}")`);
     el.querySelector('.name')!.textContent = d.name;

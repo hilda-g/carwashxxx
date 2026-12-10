@@ -113,26 +113,53 @@ export function addFoamNormals(geo: THREE.BufferGeometry) {
   geo.setAttribute('foamUv', new THREE.BufferAttribute(fuv, 2));
 }
 
+/** vertex code: how far the foam pushes a vertex out (shared by the paint and the blur's depth pass) */
+const FOAM_PUSH = /* glsl */ `
+  uniform sampler2D uMask; uniform float uFoamH, uTime;
+  attribute vec3 foamNormal; attribute vec2 foamUv;
+  ${NOISE}
+  // foam stands proud of the surface: thick caps and thin patches, lumpy, a little slimmer on steep sides
+  vec3 wFoamPush(vec3 pos, vec3 objN, vec2 uv0) {
+    bool weld = dot(foamNormal, foamNormal) > 0.5;
+    vec3 n = weld ? foamNormal : objN;
+    vec3 seed = (modelMatrix * vec4(pos, 1.0)).xyz;
+    float foam = texture2D(uMask, weld ? foamUv : uv0).r;
+    float side = 1.0 - abs(normalize(mat3(modelMatrix) * n).y);
+    float thick = foam * (0.25 + 1.1 * wClump(seed, side, uTime));
+    float lump = wNoise(seed * 6.0) * 0.65 + wNoise(seed * 15.0) * 0.35;
+    return n * smoothstep(0.15, 0.8, thick) * uFoamH * (0.2 + 1.6 * lump * lump) * (1.0 - 0.3 * side);
+  }
+`;
+
+/**
+ * The depth-of-field depth pass (one override material for the whole scene) with the same foam push, so a
+ * foamy outline is depth-tested where it is drawn. Only meshes with foam normals (the wash subjects) move.
+ * `u` holds the visible subject's mask, foam height and time (only one subject shows at a time).
+ */
+export function patchDepthForFoam(material: THREE.Material, u: Pick<WashUniforms, 'uMask' | 'uFoamH' | 'uTime'>) {
+  material.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, u);
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', `#include <common>
+        ${FOAM_PUSH}`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        if (dot(foamNormal, foamNormal) > 0.5 && uFoamH > 0.0) transformed += wFoamPush(position, vec3(0.0), uv);`);
+  };
+  material.customProgramCacheKey = () => 'foam-depth-v1';
+  material.needsUpdate = true;
+}
+
 export function applyWashShader(material: THREE.MeshStandardMaterial, u: WashUniforms) {
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, u);
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>
-        uniform sampler2D uMask; uniform float uFoamH, uTime;
-        attribute vec3 foamNormal; attribute vec2 foamUv;
-        varying vec2 vWashUv; varying vec3 vWashPos; varying vec3 vWashN;
-        ${NOISE}`)
+        ${FOAM_PUSH}
+        varying vec2 vWashUv; varying vec3 vWashPos; varying vec3 vWashN;`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         vWashUv = uv;
         vWashN = normalize(mat3(modelMatrix) * objectNormal);
-        vec3 vWashSeed = (modelMatrix * vec4(position, 1.0)).xyz;
-        bool wWeld = dot(foamNormal, foamNormal) > 0.5;
-        float wFoam = texture2D(uMask, wWeld ? foamUv : uv).r;
-        // foam stands proud of the surface: thick caps and thin patches, lumpy, a little slimmer on steep sides
-        float wSide = 1.0 - abs((wWeld ? normalize(mat3(modelMatrix) * foamNormal) : vWashN).y);
-        float wThick = wFoam * (0.25 + 1.1 * wClump(vWashSeed, wSide, uTime));
-        float lump = wNoise(vWashSeed * 6.0) * 0.65 + wNoise(vWashSeed * 15.0) * 0.35;
-        transformed += (wWeld ? foamNormal : objectNormal) * smoothstep(0.15, 0.8, wThick) * uFoamH * (0.2 + 1.6 * lump * lump) * (1.0 - 0.3 * wSide);
+        transformed += wFoamPush(position, objectNormal, uv);
         vWashPos = (modelMatrix * vec4(transformed, 1.0)).xyz;`);
 
     shader.fragmentShader = shader.fragmentShader

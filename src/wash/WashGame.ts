@@ -625,6 +625,10 @@ export class WashGame implements PointerClaim {
     }
     // focus at her far side: she stays sharp, the bay behind her softens
     this.stage.dofFocus = this.orbit.mode === 'human' && sub ? Math.hypot(cam.x - sub.target.x, cam.z - sub.target.z) + sub.model.height * 0.4 : 0;
+    if (sub) {
+      const fd = this.stage.foamDepth, u = sub.uniforms;
+      fd.uMask.value = u.uMask.value; fd.uFoamH.value = u.uFoamH.value; fd.uTime.value = u.uTime.value;
+    }
     const m = this.blob.userData.model as LoadedModel | undefined;
     if (m) {
       const s = m.root.scale.x / (this.blob.userData.scale0 ?? m.root.scale.x);

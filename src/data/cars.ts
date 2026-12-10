@@ -57,6 +57,8 @@ export interface CarDef {
   orbit: { yaw: number; pitch: number; dist: number };
   /** 2D art for the hero card after the wash (transparent PNG/WebP); absent = plain done panel */
   art?: string;
+  /** size of the 2D art in the garage card and the finale (1 = fit the box); for wide art like a girl on all fours */
+  artScale?: number;
   /** comic page shown once right after this car's first transformation */
   comic?: string;
   /** In the free Web demo */
@@ -197,6 +199,7 @@ export const CARS: CarDef[] = [
     },
     tooMuch: [{ ru: 'Полегче, жеребец. Я не железная… хотя да, железная.', en: "Easy, stallion. I'm not made of steel… oh wait, I am." }, { ru: 'Эй, ты меня так до дыр протрёшь.', en: "Hey, you'll rub a hole in me." }, { ru: 'Не наглей — я тебе не бесплатная мойка.', en: "Don't push it — I'm not a free car wash." }],
     art: 'assets/cars/wendora/art.webp',
+    artScale: 1.25,
     rotY: -Math.PI / 2,
     length: 2.55, // a van: shorter than the Impala but taller
     orbit: { yaw: 0.6, pitch: 0.16, dist: 4.4 },

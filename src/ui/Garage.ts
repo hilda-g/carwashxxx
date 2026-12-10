@@ -31,7 +31,7 @@ export class Garage {
       const b = document.createElement('button');
       b.className = 'card' + (rec ? '' : open ? ' mystery' : ' locked') + (i === current ? ' current' : '');
       b.disabled = !open;
-      if (car.art) { const img = document.createElement('img'); img.src = car.art; img.alt = ''; b.append(img); }
+      if (car.art) { const img = document.createElement('img'); img.src = car.art; img.alt = ''; img.style.scale = String(car.artScale ?? 1); b.append(img); }
       if (open && !rec) { const bd = document.createElement('span'); bd.className = 'badge'; bd.textContent = t('garage.new'); b.append(bd); }
       const name = document.createElement('b');
       name.textContent = rec ? tr(car.name) : t('garage.secret');

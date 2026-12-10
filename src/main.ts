@@ -99,6 +99,7 @@ game.finished = (def, r) => {
   // a short beat on the 3D scene, then the hero card
   setTimeout(() => pack.show({
     art: def.art!,
+    artScale: def.artScale,
     name: tr(def.name).toUpperCase(),
     line: tr(def.lines.finish) || t('pack.happy', { name: tr(def.name) }),
     chips: [{ label: t('pack.clean'), value: '100%' }, { label: t('pack.time'), value: fmtTime(r.seconds) }, { label: t('pack.like'), value: `+${r.hearts} ♥` },

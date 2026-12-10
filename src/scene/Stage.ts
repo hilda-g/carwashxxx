@@ -24,6 +24,7 @@ const GradeShader = {
     }`,
 };
 import { WashBay } from './WashBay';
+import { patchDepthForFoam } from '../wash/surfaceShader';
 
 export interface GraphicsSettings {
   /** neon glow; the most expensive pass after the floor mirror */
@@ -43,6 +44,8 @@ export class Stage {
   private quality: 'high' | 'medium' | 'low' = 'high';
   /** depth of field: distance in focus (0 = off); on high quality only */
   dofFocus = 0;
+  /** the visible wash subject's foam (mask, height, time): the blur's depth pass pushes the foam out the same way */
+  readonly foamDepth = { uMask: { value: null as THREE.Texture | null }, uFoamH: { value: 0 }, uTime: { value: 0 } };
   private pr: number;
 
   constructor(canvas: HTMLCanvasElement, readonly settings: GraphicsSettings = { bloom: true, pixelRatioCap: 1.75 }) {
@@ -114,10 +117,10 @@ export class Stage {
         float z = perspectiveDepthToViewZ(unpackRGBAToDepth(texture2D(tDepth, uv)), nearClip, farClip);
         return clamp(-min(focus + z, 0.0) * aperture, 0.0, maxblur);
       }
-      // the foam puffs out a few cm beyond what the depth pass sees: count a spot as sharp when anything
-      // sharp is within a few pixels of it, so her foamy outline doesn't smear into the background
+      // the depth pass has the foam in it (patchDepthForFoam); a sharp neighbour a pixel or two away still
+      // counts, so her outline stays clean without a sharp halo of background around her
       float coc(vec2 uv) {
-        vec2 o = vec2(0.009, 0.009 * aspect);
+        vec2 o = vec2(0.0018, 0.0018 * aspect);
         return min(min(coc1(uv), min(coc1(uv + vec2(o.x, 0.0)), coc1(uv - vec2(o.x, 0.0)))), min(coc1(uv + vec2(0.0, o.y)), coc1(uv - vec2(0.0, o.y))));
       }
       void main() {
@@ -136,7 +139,9 @@ export class Stage {
     mb.needsUpdate = true;
     // the models are double-sided (Meshy normals point both ways in places): their back faces must land in the
     // blur's depth too, or those parts read as background and get blurred
-    (this.bokeh as unknown as { _materialDepth: THREE.Material })._materialDepth.side = THREE.DoubleSide;
+    const depthMat = (this.bokeh as unknown as { _materialDepth: THREE.Material })._materialDepth;
+    depthMat.side = THREE.DoubleSide;
+    patchDepthForFoam(depthMat, this.foamDepth);
     // see-through effects (the light shaft, drifting dust, glows) write no depth: keep them out of the blur's
     // depth pass as well, or the background seen through them reads as near and stays sharp
     {
