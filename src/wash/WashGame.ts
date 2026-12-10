@@ -9,6 +9,7 @@ import { PaintMask, type BrushMode } from './PaintMask';
 import { RobotLife } from './RobotLife';
 import { FoamFX } from './FoamFX';
 import { CarGlass } from './glass';
+import { Tutorial } from '../ui/Tutorial';
 import { applyWashShader, makeWashUniforms, type WashUniforms } from './surfaceShader';
 import { markExterior } from './exterior';
 import { HoseFX } from './HoseFX';
@@ -147,6 +148,8 @@ export class WashGame implements PointerClaim {
   /** points on the glass the sponge covered this frame; whether the pointer is on the glass */
   private pendingGlass: THREE.Vector3[] = [];
   private onGlass = false;
+  /** first-time tutorial for the robot part (the hose, the lift, her wishes) */
+  private tut: Tutorial;
   private wheels: WheelFX;
   private pitch = 0;
   private pitchV = 0;
@@ -188,6 +191,10 @@ export class WashGame implements PointerClaim {
     this.lift = new Lift(stage.scene);
     this.drips = new DripFX(stage.scene);
     this.foam = new FoamFX(stage.scene);
+    this.tut = new Tutorial(canvas.parentElement!);
+    // her wish card and the wish line come with the tutorial's last step (or right away if it is skipped)
+    this.tut.onStep = () => { this.updateWishUI(); if (this.tut.wishStep) this.sayWishSoon(); };
+    this.tut.onEnd = () => { this.updateWishUI(); this.sayWishSoon(); };
     this.wheels = new WheelFX(stage.scene);
     this.steam = new SteamFX(stage.scene);
     this.hero = new HeroLights(stage.scene);
@@ -388,8 +395,12 @@ export class WashGame implements PointerClaim {
     this.tool = STEPS[s].tool; // the step's tool is in hand right away
     let handled = false;
     if (s === 'done' && this.def) handled = this.finished(this.def, { seconds: (performance.now() - this.washStart) / 1000, hearts: this.reactions.hearts, secrets: this.reactions.secretsFound.size, secretsTotal: this.reactions.secretsTotal, wishes: this.reactions.wishesMet.size, wishesTotal: this.reactions.wishesTotal });
-    // her wish comes a beat after the rinse line
-    this.wishSayAt = s === 'rinse' && this.def?.wishes ? this.time + 4.5 : 0;
+    // her wish comes a beat after the rinse line; the first time, the tutorial comes first and brings it
+    this.wishSaid = false;
+    if (s !== 'rinse' && this.tut.active) this.tut.end();
+    const teach = s === 'rinse' && this.active === 'robot' && !Tutorial.seen;
+    this.wishSayAt = s === 'rinse' && this.def?.wishes && !teach ? this.time + 4.5 : 0;
+    if (teach) this.tut.begin(this.probe());
     this.ui.done.classList.toggle('show', s === 'done' && !handled);
     this.setProgress(s === 'final' || s === 'done' || s === 'trans' ? 1 : 0);
     this.updateTools();
@@ -417,9 +428,18 @@ export class WashGame implements PointerClaim {
     });
   }
 
+  /** what the tutorial checks: has the player zoomed, turned, switched pressure, ridden the lift */
+  private probe() { return { radius: this.orbit.radius, yaw: this.orbit.yaw, pressure: this.pressure, liftLevel: this.lift.level }; }
+  private wishSaid = false;
+  private sayWishSoon() {
+    if (this.wishSaid || this.step !== 'rinse' || !this.def?.wishes) return;
+    this.wishSaid = true;
+    this.wishSayAt = this.time + 0.6;
+  }
+
   private updateWishUI() {
     const el = this.ui.wish, w = this.def?.wishes;
-    const on = !!w && this.active === 'robot' && this.step === 'rinse';
+    const on = !!w && this.active === 'robot' && this.step === 'rinse' && (!this.tut.active || this.tut.wishStep);
     el.classList.toggle('show', on);
     if (!w) return;
     el.querySelector('p')!.textContent = tr(w.text);
@@ -752,6 +772,7 @@ export class WashGame implements PointerClaim {
     u.uTime.value = t;
     if (!this.subject || !this.model) return; // nothing loaded yet
     this.placeSay();
+    if (this.tut.active) this.tut.update(this.probe(), t);
     u.uMask.value = this.mask.texture;
     this.applyKeys();
     if (this.active === 'robot') {
