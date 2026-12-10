@@ -23,6 +23,8 @@ export const IGNITE = { catch: 0.75, revs: [1.25, 2.1, 2.5, 3.55] };
 
 /** music sits under the wash sounds and voices: a background, not a lead */
 const MUSIC_GAIN = 0.3;
+/** the transformation: a recorded sound for every girl (synthesised whoosh + boom if it can't load) */
+const TRANSFORM_SFX = 'assets/sfx/transform.mp3';
 
 export class GameAudio {
   private ctx: AudioContext | null = null;
@@ -35,6 +37,9 @@ export class GameAudio {
   private voice: HTMLAudioElement | null = null;
   private lastPlink = 0;
   private missing = new Set<string>();
+  /** decoded effect files (null = loading or missing) */
+  private buffers = new Map<string, AudioBuffer | null>();
+  private transformFile = false;
 
   /** browsers allow sound only after a user gesture: call from the first click / key */
   unlock() {
@@ -54,6 +59,7 @@ export class GameAudio {
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     this.applyVolumes();
     if (this.musicLevel > 0) void this.music?.play().catch(() => {}); // asked for before the first tap
+    this.loadSample(TRANSFORM_SFX);
   }
 
   applyVolumes() {
@@ -222,6 +228,25 @@ export class GameAudio {
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d);
   }
 
+  private loadSample(url: string) {
+    const ctx = this.ctx;
+    if (!ctx || this.buffers.has(url)) return;
+    this.buffers.set(url, null);
+    fetch(url).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(url))))
+      .then((b) => ctx.decodeAudioData(b)).then((buf) => { this.buffers.set(url, buf); }).catch(() => {});
+  }
+
+  /** play a decoded effect file on the effects bus; false if it isn't loaded (then the caller synthesises) */
+  private sample(url: string, gain = 1) {
+    const ctx = this.ctx, buf = this.buffers.get(url);
+    if (!ctx || !buf) return false;
+    const src = ctx.createBufferSource(), g = ctx.createGain();
+    src.buffer = buf; g.gain.value = gain;
+    src.connect(g); g.connect(this.sfxBus);
+    src.start();
+    return true;
+  }
+
   private tone(freq: number, freq2: number, dur: number, peak: number, type: OscillatorType = 'sine', delay = 0) {
     if (!this.ctx) return;
     const t = this.ctx.currentTime + delay, o = this.ctx.createOscillator(), g = this.ctx.createGain();
@@ -252,9 +277,13 @@ export class GameAudio {
   /** the lift locks at a level */
   clunk() { this.tone(120, 50, 0.18, 0.35); this.burst(0.08, 0.15, 'lowpass', 900, 300); }
   /** the car starts to shake: a rising whoosh */
-  transformStart() { this.burst(1.4, 0.35, 'bandpass', 300, 3500, 1.4); }
+  transformStart() {
+    this.transformFile = this.sample(TRANSFORM_SFX, 0.9);
+    if (!this.transformFile) this.burst(1.4, 0.35, 'bandpass', 300, 3500, 1.4);
+  }
   /** the flash: a soft boom and a sparkle */
   flash() {
+    if (this.transformFile) return; // the recorded transformation sound already has its own boom
     this.tone(90, 35, 0.9, 0.6); this.burst(0.7, 0.4, 'lowpass', 3000, 200);
     for (let i = 0; i < 6; i++) this.tone(2000 + i * 400, 2600 + i * 400, 0.25, 0.04, 'sine', 0.15 + i * 0.07);
   }
