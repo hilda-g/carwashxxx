@@ -354,7 +354,7 @@ export const CARS: CarDef[] = [
       { id: 'face', at: 'head', r: 0.08, rude: ['hose'], lines: {
         hose: [{ ru: 'Ты замкнёшь мне схемы!', en: "You'll short my circuits!" }],
         cloth: [{ ru: 'Ммм… тёплые руки двадцатого века.', en: 'Mmm… warm twentieth-century hands.' }, { ru: 'Это нежнее, чем в будущем.', en: "That's gentler than in the future." }] } },
-      { id: 'wings', want: 3, at: [-0.155, 0.685, 0.28], r: 0.15, // the near gullwing door lines: {
+      { id: 'wings', want: 3, at: [-0.155, 0.685, 0.28], r: 0.15, lines: { // the near gullwing door
         any: [{ ru: 'Мои крылья-двери… осторожно, они чувствительные.', en: "My gullwing doors… careful, they're sensitive." }, { ru: 'Ах… они сами раскрываются.', en: 'Ah… they open by themselves.' }, { ru: 'Хватит, а то я взлечу!', en: "Stop, or I'll take off!" }] } },
       { id: 'rear', want: 1, at: [0.085, 0.34, 0.165], r: 0.12, lines: {
         any: [{ ru: 'Мои стоп-сигналы загорелись. Догадайся почему.', en: 'My brake lights are on. Guess why.' }, { ru: 'Продолжай… в будущем это запрещено.', en: 'Go on… this is forbidden in the future.' }] } },
