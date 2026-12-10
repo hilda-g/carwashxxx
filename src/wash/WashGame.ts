@@ -8,7 +8,7 @@ import type { CarDef, Pressure } from '../data/cars';
 import { PaintMask, type BrushMode } from './PaintMask';
 import { RobotLife } from './RobotLife';
 import { FoamFX } from './FoamFX';
-import { makeGlass } from './glass';
+import { CarGlass } from './glass';
 import { applyWashShader, makeWashUniforms, type WashUniforms } from './surfaceShader';
 import { markExterior } from './exterior';
 import { HoseFX } from './HoseFX';
@@ -142,6 +142,11 @@ export class WashGame implements PointerClaim {
   private slideAcc = 0;
   /** UV of the body spot under the tool (to ask the mask whether there is foam there) */
   private aimUv: THREE.Vector2 | null = null;
+  /** the car's tinted windows (if it has them): soaped by the sponge like the body */
+  private glass: CarGlass | null = null;
+  /** points on the glass the sponge covered this frame; whether the pointer is on the glass */
+  private pendingGlass: THREE.Vector3[] = [];
+  private onGlass = false;
   private wheels: WheelFX;
   private pitch = 0;
   private pitchV = 0;
@@ -283,7 +288,8 @@ export class WashGame implements PointerClaim {
     }
     bake(this.car, robotModel);
     // tinted windows (added after the bake: the glass is not washed)
-    if (def.glass && !carModel.mesh.getObjectByName('glass')) { const gl = makeGlass(carModel.mesh, def.glass); if (gl) carModel.mesh.add(gl); }
+    const old = carModel.mesh.getObjectByName('glass'); if (old) carModel.mesh.remove(old);
+    this.glass = def.glass ? CarGlass.make(carModel.mesh, def.glass) : null;
     this.restart(true);
     // drip points on the robot at rest (restart put her back to full size at her spot)
     if (this.robot) {
@@ -321,7 +327,7 @@ export class WashGame implements PointerClaim {
     this.auto = null;
     this.painting = false;
     switch (this.step) {
-      case 'foam': this.mask.spreadFoam(1); this.setStep('trans'); break;
+      case 'foam': this.mask.spreadFoam(1); this.glass?.fill(1); this.setStep('trans'); break;
       case 'comic': break;
       case 'arrive': this.time = this.stepT + 99; break;
       case 'trans':
@@ -341,6 +347,7 @@ export class WashGame implements PointerClaim {
     this.active = 'car';
     this.car?.mask.reset();
     this.robot?.mask.reset();
+    this.glass?.clear();
     if (this.car) { this.car.model.root.visible = true; this.car.model.root.position.copy(this.carRest); this.car.model.root.rotation.x = this.pitch = this.pitchV = 0; this.orbit.target.copy(this.car.target); }
     if (this.robot) { this.robot.model.root.visible = false; this.robot.model.root.position.copy(this.robotRest); this.robot.model.root.scale.setScalar(this.robotScale); }
     this.auto = null;
@@ -612,7 +619,14 @@ export class WashGame implements PointerClaim {
     this.ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     this.ray.setFromCamera(this.ndc, this.stage.camera);
     if (this.life && this.active === 'robot') this.life.sync();
-    return this.ray.intersectObject(this.model.mesh, false)[0] ?? null;
+    const hit = this.ray.intersectObject(this.model.mesh, false)[0] ?? null;
+    // the car's windows: the glass counts when it is nearer than the body behind it (the cabin through the opening)
+    this.onGlass = false;
+    if (this.glass && this.active === 'car') {
+      const g = this.ray.intersectObject(this.glass.mesh, false)[0];
+      if (g && (!hit || g.distance < hit.distance - 0.01)) { this.onGlass = true; return g; }
+    }
+    return hit;
   }
 
   /** where a hit lands on the paint mask: the same spot of the rest pose (she moves, the mask is baked still) */
@@ -651,7 +665,7 @@ export class WashGame implements PointerClaim {
     this.reachHint(r);
     const pp = this.paintAt(hit);
     this.lastHit = r ? null : pp;
-    if (!r) this.pending.push(pp.clone());
+    if (!r) { this.pending.push(pp.clone()); if (this.onGlass) this.pendingGlass.push(pp.clone()); }
     return true;
   }
 
@@ -667,8 +681,8 @@ export class WashGame implements PointerClaim {
       const r = this.radius(p, this.tool!);
       this.moved += d;
       const n = Math.min(15, Math.ceil(d / (r / 3)));
-      for (let k = 1; k <= n; k++) this.pending.push(this.lastHit.clone().lerp(p, k / n));
-    } else this.pending.push(p.clone());
+      for (let k = 1; k <= n; k++) { const q = this.lastHit.clone().lerp(p, k / n); this.pending.push(q); if (this.onGlass) this.pendingGlass.push(q.clone()); }
+    } else { this.pending.push(p.clone()); if (this.onGlass) this.pendingGlass.push(p.clone()); }
     this.lastHit = p.clone();
   }
 
@@ -756,16 +770,18 @@ export class WashGame implements PointerClaim {
     // paint what the pointer covered this frame
     const want = STEPS[this.step].tool;
     if (this.painting && this.tool && this.tool === want) {
-      if (!this.pending.length && this.lastHit) this.pending.push(this.lastHit.clone()); // holding still still sprays
+      if (!this.pending.length && this.lastHit) { this.pending.push(this.lastHit.clone()); if (this.onGlass) this.pendingGlass.push(this.lastHit.clone()); } // holding still still sprays
       if (this.pending.length) {
         const viewDir = this.stage.camera.getWorldDirection(new THREE.Vector3());
         const r = this.radius(this.pending[0], this.tool);
         const amount = this.tool === 'cloth' ? this.moved * 3.2 : dt * (this.tool === 'sponge' ? 4.5 : 3.6 * PRESSURE.rate[this.pressure - 1]);
         this.mask.brush(this.pending, r, this.tool, amount, viewDir);
+        if (this.glass && this.tool === 'sponge' && this.pendingGlass.length) this.glass.paint(this.pendingGlass, r, amount);
       }
     }
     const movedNow = this.moved;
     this.pending.length = 0;
+    this.pendingGlass.length = 0;
     this.moved = 0;
     const spongeInHand = this.tool === 'sponge' && this.step === 'foam';
     this.sponge.ghost(this.outOfReach);
@@ -822,7 +838,7 @@ export class WashGame implements PointerClaim {
     // automatic finish of a step once the player has done most of it
     if (this.auto) {
       const k = t - this.auto.t0;
-      if (this.step === 'foam') this.mask.spreadFoam(dt * 1.6);
+      if (this.step === 'foam') { this.mask.spreadFoam(dt * 1.6); this.glass?.fill(dt * 1.6); }
       else if (this.step === 'rinse') this.mask.dissolveFoam(dt * 1.6);
       else this.mask.polishAll(dt * 1.6);
       if (k > 1) {
