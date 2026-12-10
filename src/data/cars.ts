@@ -354,11 +354,11 @@ export const CARS: CarDef[] = [
       { id: 'face', at: 'head', r: 0.08, rude: ['hose'], lines: {
         hose: [{ ru: 'Ты замкнёшь мне схемы!', en: "You'll short my circuits!" }],
         cloth: [{ ru: 'Ммм… тёплые руки двадцатого века.', en: 'Mmm… warm twentieth-century hands.' }, { ru: 'Это нежнее, чем в будущем.', en: "That's gentler than in the future." }] } },
-      { id: 'wings', want: 3, at: [-0.2, 0.83, -0.26], r: 0.14, lines: {
+      { id: 'wings', want: 3, at: [0.15, 0.73, -0.23], r: 0.14, lines: {
         any: [{ ru: 'Мои крылья-двери… осторожно, они чувствительные.', en: "My gullwing doors… careful, they're sensitive." }, { ru: 'Ах… они сами раскрываются.', en: 'Ah… they open by themselves.' }, { ru: 'Хватит, а то я взлечу!', en: "Stop, or I'll take off!" }] } },
-      { id: 'rear', want: 1, at: [0.05, 0.33, -0.16], r: 0.12, lines: {
+      { id: 'rear', want: 1, at: [0.085, 0.34, 0.165], r: 0.12, lines: {
         any: [{ ru: 'Мои стоп-сигналы загорелись. Догадайся почему.', en: 'My brake lights are on. Guess why.' }, { ru: 'Продолжай… в будущем это запрещено.', en: 'Go on… this is forbidden in the future.' }] } },
-      { id: 'timecore', at: [0.04, 0.56, 0.06], r: 0.07, secret: true, lines: {
+      { id: 'timecore', at: [0.02, 0.5, -0.15], r: 0.07, secret: true, lines: {
         any: [{ ru: 'Ты нашёл мой временной контур… теперь у меня скачет время.', en: 'You found my time circuit… now my time is skipping.' }, { ru: 'Ещё секунда — и я в другом веке.', en: "One more second and I'm in another century." }] } },
     ],
     wishes: {
