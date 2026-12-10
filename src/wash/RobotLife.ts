@@ -56,6 +56,11 @@ export interface LifeDef {
    * sways and rolls slowly about the pivot; below the `floor` y band (knees, shins) stays put
    */
   hips?: { pivot: V3; axis: V3; band: [number, number]; floor: [number, number] };
+  /**
+   * loose hair: the mesh piece connected to `seed` inside `box` drifts in a slow breeze, nothing at `root`
+   * (a y) and fully `len` below it, so the tips move most; `amp` = the tips' swing in mesh units
+   */
+  hair?: { seed: V3; box: [V3, V3]; root: number; len: number; amp?: number };
   /** closed eyelid colours (sRGB hex): skin and the eyeshadow near the lashes */
   lidSkin?: string;
   lidShadow?: string;
@@ -74,6 +79,9 @@ export class RobotLife {
   private wHand: Float32Array | null = null;
   private wBounce: Float32Array | null = null;
   private wHips: Float32Array | null = null;
+  private wHair: Float32Array | null = null;
+  private hairAmp = 0.02;
+  private tNow = 0;
   private hipsPivot = new THREE.Vector3();
   private mHips = new THREE.Matrix3();
   private wrist = new THREE.Vector3();
@@ -163,6 +171,12 @@ export class RobotLife {
         this.wHips[i] = ss(h.band[0], h.band[1], along) * ss(h.floor[0], h.floor[1], y);
       }
     }
+    if (def.hair) {
+      const h = def.hair, mask = this.floodMask(h.seed, h.box, g.index);
+      this.hairAmp = h.amp ?? 0.02;
+      this.wHair = new Float32Array(n);
+      for (let i = 0; i < n; i++) if (mask[i]) this.wHair[i] = ss(0, h.len, h.root - this.rest[i * 3 + 1]);
+    }
     if (def.hand) this.wHand = this.handWeights(def.hand, g.index);
 
     const u = this.uniforms;
@@ -228,6 +242,40 @@ export class RobotLife {
     return w;
   }
 
+  /** the mesh piece connected to `seed` through triangles inside `box` (vertices welded by position) */
+  private floodMask(seedP: V3, box: [V3, V3], index: THREE.BufferAttribute | null) {
+    const R = this.rest, n = R.length / 3, [lo, hi] = box;
+    const inBox = new Uint8Array(n), weld = new Int32Array(n).fill(-1), ids = new Map<string, number>();
+    for (let i = 0; i < n; i++) {
+      const x = R[i * 3], y = R[i * 3 + 1], z = R[i * 3 + 2];
+      if (x < lo[0] || x > hi[0] || y < lo[1] || y > hi[1] || z < lo[2] || z > hi[2]) continue;
+      inBox[i] = 1;
+      const k = `${Math.round(x * 1e4)},${Math.round(y * 1e4)},${Math.round(z * 1e4)}`;
+      let id = ids.get(k);
+      if (id === undefined) { id = ids.size; ids.set(k, id); }
+      weld[i] = id;
+    }
+    const parent = Array.from({ length: ids.size }, (_, i) => i);
+    const find = (x: number): number => { while (parent[x] !== x) { parent[x] = parent[parent[x]]; x = parent[x]; } return x; };
+    const tris = index ? index.count / 3 : n / 3;
+    for (let t = 0; t < tris; t++) {
+      const a = index ? index.getX(t * 3) : t * 3, b = index ? index.getX(t * 3 + 1) : t * 3 + 1, c = index ? index.getX(t * 3 + 2) : t * 3 + 2;
+      if (!inBox[a] || !inBox[b] || !inBox[c]) continue;
+      parent[find(weld[b])] = find(weld[a]); parent[find(weld[c])] = find(weld[a]);
+    }
+    let seed = -1, best = Infinity;
+    for (let i = 0; i < n; i++) {
+      if (!inBox[i]) continue;
+      const d = (R[i * 3] - seedP[0]) ** 2 + (R[i * 3 + 1] - seedP[1]) ** 2 + (R[i * 3 + 2] - seedP[2]) ** 2;
+      if (d < best) { best = d; seed = i; }
+    }
+    const mask = new Uint8Array(n);
+    if (seed < 0) return mask;
+    const root = find(weld[seed]);
+    for (let i = 0; i < n; i++) if (inBox[i] && find(weld[i]) === root) mask[i] = 1;
+    return mask;
+  }
+
   /** eyelids drawn over the map colour, before the wash layers (foam still covers them) */
   private patchMaterial(mat: THREE.MeshStandardMaterial) {
     const prev = mat.onBeforeCompile.bind(mat);
@@ -290,6 +338,7 @@ export class RobotLife {
   /** one frame of life; `cam` = camera world position */
   update(dt: number, t: number, cam: THREE.Vector3) {
     dt = Math.min(dt, 0.05);
+    this.tNow = t;
     // --- head: look towards the player (clamped), drifting a little on its own
     this.mesh.updateWorldMatrix(true, false);
     this.camL.copy(cam);
@@ -374,6 +423,7 @@ export class RobotLife {
     const { x: kx, y: ky, z: kz } = sway(this.wrist, this.wristNow);
     const wH = this.wHead, wB = this.wBody, wK = this.wHand, wY = this.wBounce, wP = this.wHips;
     const S = this.mHips.elements, px = this.hipsPivot.x, py = this.hipsPivot.y, pz = this.hipsPivot.z;
+    const wR = this.wHair, hA = this.hairAmp, tt = this.tNow;
     for (let i = 0, j = 0; i < wH.length; i++, j += 3) {
       let x = R[j], y = R[j + 1], z = R[j + 2], a = RN[j], b = RN[j + 1], c = RN[j + 2];
       if (wY) y += dy * wY[i];
@@ -412,6 +462,13 @@ export class RobotLife {
         z += wh * (nz + H[2] * dx + H[5] * dy + H[8] * dz - z);
         const ra = H[0] * a + H[3] * b + H[6] * c, rb = H[1] * a + H[4] * b + H[7] * c, rc = H[2] * a + H[5] * b + H[8] * c;
         a += wh * (ra - a); b += wh * (rb - b); c += wh * (rc - c);
+      }
+      const wr = wR ? wR[i] : 0;
+      if (wr > 0) {
+        // a slow breeze: a wave runs down the strands, the tips swing most
+        const ry = R[j + 1];
+        x += wr * hA * (0.6 * Math.sin(tt * 1.1 + ry * 6) + 0.4 * Math.sin(tt * 0.53 + 1.7 + ry * 3));
+        z += wr * hA * 0.7 * (0.6 * Math.sin(tt * 0.9 + 1 + ry * 5) + 0.4 * Math.sin(tt * 0.41 + ry * 2));
       }
       P[j] = x; P[j + 1] = y; P[j + 2] = z; N[j] = a; N[j + 1] = b; N[j + 2] = c;
     }

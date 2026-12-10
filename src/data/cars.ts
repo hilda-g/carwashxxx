@@ -137,6 +137,19 @@ export const CARS: CarDef[] = [
     name: { ru: 'Сакура', en: 'Sakura' }, // placeholder name: a cool samurai beauty, black lacquer and cherry blossoms
     car: 'assets/cars/chevrolet/car.glb',
     robot: { url: 'assets/cars/chevrolet/robot.glb', height: 4.2, rotY: 0 },
+    // bent over, leaning on her katana: head at -x looking at the player, hips up at +x, legs straight
+    life: {
+      neck: [-0.38, 0.7, 0.1], neckBand: [5, 6], neckR: [0.1, 0.16], headBand: [0.72, 0.8],
+      headBall: { c: [-0.43, 0.81, 0.12], r: [0.12, 0.28] },
+      look: [-0.2, -0.1, 1], hip: [0, 0, 0], hipBand: [5, 6], // no upper-body sway: the hands hold the katana
+      eyes: [
+        { c: [-0.494, 0.849, 0.194], tilt: 17, a: 0.025, up: 0.013, down: 0.009 },
+        { c: [-0.388, 0.8125, 0.221], tilt: -20, a: 0.027, up: 0.012, down: 0.008 },
+      ],
+      lidSkin: '#efe0de', lidShadow: '#b89aa0',
+      hips: { pivot: [0.05, 0.42, 0.1], axis: [1, 0, 0], band: [0.05, 0.3], floor: [-0.6, -0.1] },
+      hair: { seed: [-0.5, 0.3, -0.013], box: [[-0.68, -0.2, -0.25], [-0.32, 0.72, 0.3]], root: 0.7, len: 0.6, amp: 0.02 },
+    },
     zones: [
       { id: 'face', at: 'head', r: 0.08, rude: ['hose'], lines: {
         hose: [{ ru: 'Вода в лицо? Ты смелый. Или глупый.', en: "Water in my face? You're brave. Or foolish." }],
