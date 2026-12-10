@@ -19,7 +19,7 @@ export interface WheelDef {
  * spokes sits on the outer face of each wheel and spins with the car's speed. It fades in with
  * speed and is gone when the car stands still, so up close the real wheel is what you see.
  * A flat disc seen from the side floats off the round tyre, so each disc also fades out the more
- * edge-on the camera sees it: full face-on, gone below ~50° off the axle.
+ * edge-on the camera sees it: full up to ~65° off the axle, gone only when nearly edge-on.
  */
 export class WheelFX {
   /** follows the car's root (position + body pitch); `inner` puts the discs back in rest coordinates */
@@ -90,9 +90,9 @@ export class WheelFX {
         d.getWorldQuaternion(this.tmpQ); d.getWorldPosition(this.tmpP);
         this.tmpN.set(0, 0, 1).applyQuaternion(this.tmpQ);
         const f = this.tmpN.dot(this.tmpP.sub(cam).negate().normalize());   // 1 = facing the camera
-        face = THREE.MathUtils.smoothstep(f, 0.6, 0.85);
+        face = THREE.MathUtils.smoothstep(f, 0.12, 0.4);   // full up to ~65° off the axle, gone only near edge-on
       }
-      (d.material as THREE.MeshStandardMaterial).opacity = a * 0.95 * face;
+      (d.material as THREE.MeshStandardMaterial).opacity = a * face;
       d.visible = face > 0.01;
     }
   }
