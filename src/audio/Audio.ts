@@ -22,7 +22,7 @@ export interface EngineSound {
 export const IGNITE = { catch: 0.75, revs: [1.25, 2.1, 2.5, 3.55] };
 
 /** music sits under the wash sounds and voices: a background, not a lead */
-const MUSIC_GAIN = 0.3;
+const MUSIC_GAIN = 0.1;
 /** the transformation: a recorded sound for every girl (synthesised whoosh + boom if it can't load) */
 const TRANSFORM_SFX = 'assets/sfx/transform.mp3';
 /** water running and dripping off her, looped while she's wet (rinse and cloth) */
@@ -257,7 +257,7 @@ export class GameAudio {
     this.dripLevel = level;
     const d = this.drip;
     if (!d) return;
-    d.g.gain.setTargetAtTime(level * 0.55, ctx.currentTime, 0.5);
+    d.g.gain.setTargetAtTime(level * 0.6, ctx.currentTime, 0.5);
     if (level === 0) { d.src.stop(ctx.currentTime + 3); this.drip = null; }
   }
 
