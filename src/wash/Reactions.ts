@@ -77,6 +77,13 @@ export class Reactions {
     for (const q of this.zones) { q.dwell = 0; q.last = -99; q.n = 0; }
   }
 
+  /** her wishes and secrets as quests: wishes first (zone, pressure, done), then the secret spots */
+  quests() {
+    const wishes = this.wishes ? this.zones.filter((q) => q.z.want).map((q) => ({ id: q.z.id, want: q.z.want!, secret: false, done: this.wishesMet.has(q.z.id) })) : [];
+    const secrets = this.zones.filter((q) => q.z.secret).map((q) => ({ id: q.z.id, want: 0, secret: true, done: this.secretsFound.has(q.z.id) }));
+    return [...wishes, ...secrets];
+  }
+
   /** zone centres and radii (dev view) */
   debugZones() { return this.zones.map((q) => ({ id: q.z.id, c: q.c, r: q.r, secret: !!q.z.secret })); }
 

@@ -23,29 +23,34 @@
     <div id="stats"></div>
     <div id="say"></div>
     <div id="lift" data-i18n-title="lift.title">
-      <button data-dir="1" data-i18n-aria="lift.up">▲</button>
-      <div class="dots"><i class="dot"></i><i class="dot"></i><i class="dot"></i></div>
-      <button data-dir="-1" data-i18n-aria="lift.down">▼</button>
+      <i class="stripe"></i>
       <span data-i18n="lift.label"></span>
+      <button data-dir="1" data-i18n-aria="lift.up">▲ W</button>
+      <div class="track"><i class="fill"></i><i class="knob"></i></div>
+      <em class="h">0.0 м</em>
+      <button data-dir="-1" data-i18n-aria="lift.down">▼ S</button>
     </div>
     <div id="pressure" data-i18n-title="press.title">
       <span data-i18n="press.label"></span>
-      <button data-p="1"><b>Q</b><span data-i18n="press.1"></span></button>
-      <button data-p="2"><span data-i18n="press.2"></span></button>
-      <button data-p="3"><b>E</b><span data-i18n="press.3"></span></button>
+      <div class="row">
+        <button data-p="1"><b>Q</b><span data-i18n="press.1"></span></button>
+        <button data-p="2"><span data-i18n="press.2"></span></button>
+        <button data-p="3"><span data-i18n="press.3"></span><b>E</b></button>
+      </div>
     </div>
-    <div id="wish"><b data-i18n="wish.title"></b><p></p><span class="cnt"></span></div>
+    <div id="heartsBox"><b class="nm"></b><div class="hearts"></div></div>
+    <div id="wish"></div>
     <div id="reach"></div>
     <div id="toast"></div>
     <div id="flash"></div>
+    <nav id="tools">
+      <button class="tool" data-tool="sponge" disabled><b>1</b><span data-i18n="tool.sponge"></span></button>
+      <button class="tool" data-tool="hose" disabled><b>2</b><span data-i18n="tool.hose"></span></button>
+      <button class="tool" data-tool="cloth" disabled><b>3</b><span data-i18n="tool.cloth"></span></button>
+    </nav>
     <div id="done"><h2 data-i18n="done.title"></h2><p data-i18n="done.text"></p>
       <div class="row"><button data-act="again" data-i18n="btn.again"></button><button data-act="next" class="ghost" data-i18n="btn.next"></button></div></div>
   </div>
-  <nav id="tools">
-    <button class="tool" data-tool="sponge" disabled><b>1</b><span data-i18n="tool.sponge"></span></button>
-    <button class="tool" data-tool="hose" disabled><b>2</b><span data-i18n="tool.hose"></span></button>
-    <button class="tool" data-tool="cloth" disabled><b>3</b><span data-i18n="tool.cloth"></span></button>
-  </nav>
 </div>
 <!-- title screen (from the 2D prototype) -->
 <div id="title" class="screen show">

@@ -451,15 +451,43 @@ export class WashGame implements PointerClaim {
     this.wishSayAt = this.time + delay;
   }
 
+  /** her wishes and secrets as compact quest rows: done ones ticked, the secret ones locked until found */
   private updateWishUI() {
-    const el = this.ui.wish, w = this.def?.wishes;
-    const on = !!w && this.active === 'robot' && this.step === 'rinse' && (!this.tut.active || this.tut.wishStep);
-    el.classList.toggle('show', on);
-    if (!w) return;
-    el.querySelector('p')!.textContent = tr(w.text);
-    const n = this.reactions.wishesMet.size, m = this.reactions.wishesTotal;
-    el.querySelector('.cnt')!.textContent = m ? `${'✓'.repeat(n)}${'○'.repeat(Math.max(0, m - n))} ${n}/${m}` : '';
-    el.classList.toggle('met', !!m && n >= m);
+    const el = this.ui.wish;
+    const on = this.active === 'robot' && this.step === 'rinse' && (!this.tut.active || this.tut.wishStep);
+    const qs = this.reactions.quests();
+    el.classList.toggle('show', on && qs.length > 0);
+    const pw: Key[] = ['press.2', 'press.1', 'press.2', 'press.3'];
+    el.replaceChildren(...qs.map((q) => {
+      const row = document.createElement('div');
+      row.className = 'q' + (q.done ? ' done' : '') + (q.secret ? ' secret' : '');
+      const icon = document.createElement('i');
+      const name = document.createElement('span');
+      name.textContent = q.secret ? tx(q.done ? 'quest.secretFound' : 'quest.secret') : tx(('zone.' + q.id) as Key);
+      if (!q.secret) { const m = document.createElement('em'); m.textContent = ' · ' + tx(pw[q.want]); name.appendChild(m); }
+      const r = document.createElement('b'); r.textContent = '+2 ♥';
+      row.append(icon, name, r);
+      return row;
+    }));
+    this.updateHearts();
+  }
+
+  /** her name and a row of ten hearts: how much she likes you this wash */
+  private updateHearts() {
+    const box = this.canvas.parentElement!.querySelector<HTMLElement>('#heartsBox');
+    if (!box) return;
+    const on = this.active === 'robot' && !!this.def && this.step !== 'trans';
+    box.classList.toggle('show', on);
+    if (!on || !this.def) return;
+    box.querySelector('.nm')!.textContent = tr(this.def.name);
+    const n = this.reactions.hearts, row = box.querySelector('.hearts')!;
+    const key = `${n}`;
+    if (row.getAttribute('data-n') === key) return;
+    row.setAttribute('data-n', key);
+    row.setAttribute('aria-label', `${Math.min(n, 10)} / 10`);
+    row.replaceChildren(...Array.from({ length: 10 }, (_, i) => { const h = document.createElement('i'); if (i < n) h.className = 'on'; return h; }));
+    if (n > 10) { const x = document.createElement('b'); x.textContent = `+${n - 10}`; row.appendChild(x); }
+    box.classList.remove('beat'); void box.offsetWidth; if (n > 0) box.classList.add('beat');
   }
 
   /** she reacts to where the working tool rests on her */
@@ -490,7 +518,7 @@ export class WashGame implements PointerClaim {
       this.ui.toast.classList.add('show');
       this.toastUntil = t + 2.5;
     }
-    if (out.wish) this.updateWishUI();
+    this.updateWishUI(); // a quest may be done, the hearts changed
   }
 
   /** dev: show the touch zones as wire spheres */
@@ -528,8 +556,21 @@ export class WashGame implements PointerClaim {
     this.liftUIKey = key;
     el.classList.toggle('show', this.liftUsable());
     el.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('on', i === L.level));
+    this.liftGauge();
     el.querySelector<HTMLButtonElement>('[data-dir="1"]')!.disabled = L.atTop;
     el.querySelector<HTMLButtonElement>('[data-dir="-1"]')!.disabled = L.atBottom;
+  }
+
+  /** the lift column's gauge: deck height as a filled track, a knob and a readout */
+  private liftGaugeH = -1;
+  private liftGauge() {
+    const L = this.lift, h = L.eye - LIFT_EYE;
+    if (Math.abs(h - this.liftGaugeH) < 0.005) return;
+    this.liftGaugeH = h;
+    const k = Math.max(0, Math.min(1, (h - L.bottom) / Math.max(0.01, L.top - L.bottom)));
+    const el = this.ui.lift;
+    el.style.setProperty('--k', String(k));
+    const t = el.querySelector('.h'); if (t) t.textContent = `${h.toFixed(1)} м`;
   }
 
   /** held keys: the lift (only while it is in use) and walking round the subject (while washing) */
@@ -792,6 +833,7 @@ export class WashGame implements PointerClaim {
     if (this.active === 'robot') {
       this.lift.update(dt, t);
       this.updateLiftUI();
+      this.liftGauge();
       // up on the platform it sways a little
       const lv = this.lift.level;
       this.orbit.eyeY = this.lift.eye + (lv > 0 && !this.lift.moving ? Math.sin(t * 0.9) * 0.006 * lv + Math.sin(t * 2.3 + 1) * 0.002 * lv : 0);

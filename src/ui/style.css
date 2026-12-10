@@ -210,3 +210,74 @@ h1 b{color:var(--red);font-weight:400}
 #wish.met{border-color:#7dffb0}#wish.met .cnt{color:#7dffb0}
 @media(max-width:600px){#wish{top:auto;bottom:84px;transform:none;max-width:60vw}#wish p{font-size:13px}}
 
+
+/* ===== HUD v2: dark, neon red, no frames; the robots stay the show ===== */
+header{background:#08080ad9;border-bottom:0}
+.bar{height:12px;background:#ffffff1f;border-radius:6px}
+#fill{background:#ff3b47;border-radius:6px}
+#restartRun,.hbtn{border:0;background:#ffffff14}
+#restartRun:hover,.hbtn:hover{background:#ff3b4740;color:#fff}
+/* her name and ten hearts */
+#heartsBox{position:absolute;left:16px;top:12px;display:none;flex-direction:column;gap:4px;padding:8px 14px 10px;background:#08080ac7;border-radius:9px;z-index:5;pointer-events:none}
+#heartsBox.show{display:flex}
+#heartsBox .nm{font:40px/1 Lobster,cursive;color:#fff;text-shadow:0 0 10px #ff3b47e6,0 0 2px #fff;font-weight:400}
+#heartsBox .hearts{display:flex;align-items:center;gap:3px}
+#heartsBox .hearts i{width:20px;height:20px;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21s-7.5-4.6-9.6-9.3C1 8.4 3.2 4.8 6.8 4.8c2.1 0 3.6 1.2 5.2 3 1.6-1.8 3.1-3 5.2-3 3.6 0 5.8 3.6 4.4 6.9C19.5 16.4 12 21 12 21z' fill='none' stroke='%236a6a72' stroke-width='2'/%3E%3C/svg%3E")}
+#heartsBox .hearts i.on{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21s-7.5-4.6-9.6-9.3C1 8.4 3.2 4.8 6.8 4.8c2.1 0 3.6 1.2 5.2 3 1.6-1.8 3.1-3 5.2-3 3.6 0 5.8 3.6 4.4 6.9C19.5 16.4 12 21 12 21z' fill='%23ff3b47'/%3E%3C/svg%3E")}
+#heartsBox .hearts b{margin-left:4px;font:13px "Russo One",sans-serif;color:#ff3b47}
+#heartsBox.beat .hearts i.on:last-of-type{animation:heartBeat .5s ease-out}
+@keyframes heartBeat{40%{transform:scale(1.45);filter:drop-shadow(0 0 6px #ff3b47)}}
+/* quests: compact rows under her name */
+#wish{left:16px;top:108px;transform:none;max-width:none;width:262px;gap:5px;padding:0;background:none;border:0;box-shadow:none}
+#wish .q{display:flex;align-items:center;gap:9px;padding:8px 10px;background:#08080aa8;border-radius:7px;font:13px Rubik,sans-serif;color:#fff}
+#wish .q span{flex:1}
+#wish .q em{font-style:normal;color:#9a9aa2}
+#wish .q b{font:500 12px Rubik,sans-serif;color:#ff3b47}
+#wish .q i{flex:none;width:12px;height:12px;margin:0 2px;border:2px solid #ff3b47;border-radius:50%}
+#wish .q.secret{color:#b4b4bb}#wish .q.secret b{color:#b4b4bb}
+#wish .q.secret i{width:14px;height:14px;margin:0 1px;border:0;border-radius:0;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b4b4bb' stroke-width='2.4' stroke-linecap='round'%3E%3Crect x='5' y='10.5' width='14' height='10' rx='2'/%3E%3Cpath d='M8 10.5V8a4 4 0 0 1 8 0v2.5'/%3E%3C/svg%3E")}
+#wish .q:not(.done):not(.secret){background:#ff3b4738}
+#wish .q.done{background:#3fd17a33;color:#bdf0d0}#wish .q.done b{color:#3fd17a}#wish .q.done em{color:#8fd8ac}
+#wish .q.done i{width:14px;height:14px;margin:0 1px;border:0;border-radius:0;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233fd17a' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")}
+/* hose pressure: labelled, big buttons, Q and E on the end ones */
+#pressure{left:16px;bottom:16px;flex-direction:column;align-items:stretch;gap:6px;padding:8px;background:#08080ad1;border:0;border-radius:10px;box-shadow:none}
+#pressure.show{display:flex}
+#pressure>span{padding:0 4px;font:12px "Russo One",sans-serif;letter-spacing:.08em;color:#9a9aa2}
+#pressure .row{display:flex;gap:5px}
+#pressure button{display:flex;align-items:center;justify-content:center;gap:8px;min-width:116px;height:52px;padding:0 12px;border:0;border-radius:7px;background:#ffffff0d;color:#e6e6ea;font:15px "Russo One",sans-serif;transform:none}
+#pressure button b{position:static;padding:2px 6px;border:1px solid #6a6a72;border-radius:4px;font:12px "Russo One",sans-serif;color:#c9c9cf}
+#pressure button.on{background:#ff3b47;color:#fff;transform:none}
+#pressure button.on b{border-color:#ffffff99;color:#fff}
+#pressure button.want{border:0;animation:none}
+@media(max-width:600px){#pressure button{min-width:80px;height:44px;font-size:13px}}
+/* tools: flat cards over the scene; the one in hand is bigger and raised */
+#tools{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);align-items:flex-end;gap:8px;padding:0;background:none;border:0;z-index:5}
+.tool{flex:none;display:flex;align-items:center;gap:10px;width:auto;min-width:128px;height:50px;min-height:0;padding:0 16px;border:0;border-radius:9px;background:#08080acc;color:#c9c9cf;font:14px "Russo One",sans-serif;text-align:left}
+.tool b{position:static;font:18px "Russo One",sans-serif;color:#7d7d85}
+.tool[disabled]{opacity:.55}
+.tool.want{border:0;animation:pulse 1.2s infinite}
+.tool.on{min-width:152px;height:58px;margin-bottom:10px;background:#1a0a0c;color:#fff;font-size:16px;transform:none;box-shadow:0 0 16px #ff3b4780,0 6px 0 #00000080}
+.tool.on b{font-size:22px;color:#ff3b47}
+@media(max-width:1100px){#pressure.show~#tools{left:calc(50% + 120px)}}
+@media(max-width:900px){.tool{min-width:96px;padding:0 10px;font-size:12px}.tool.on{min-width:110px}}
+/* the lift: an industrial control column */
+#lift{width:70px;gap:8px;padding:0 0 10px;background:#08080adb;border:0;border-radius:8px;overflow:hidden;box-shadow:none}
+#lift .stripe{display:block;width:100%;height:8px;background:repeating-linear-gradient(-45deg,#f2b705 0 6px,#111 6px 12px)}
+#lift span{writing-mode:horizontal-tb;transform:none;font:11px "Russo One",sans-serif;letter-spacing:.12em;color:#f2b705;text-transform:uppercase}
+#lift button{width:48px;height:40px;border:0;border-radius:5px;background:#4a3a0a;color:#ffd24a;font:13px "Russo One",sans-serif}
+#lift button[data-dir="-1"]{background:#f2b70524;color:#f2b705}
+#lift .track{position:relative;width:48px;height:130px;--k:var(--k)}
+#lift .track::before{content:"";position:absolute;left:22px;top:0;bottom:0;width:4px;background:#f2b70540}
+#lift .track::after{content:"";position:absolute;left:6px;top:0;bottom:0;width:10px;background:repeating-linear-gradient(#6a6a72 0 2px,transparent 2px 43px)}
+#lift .fill{position:absolute;left:22px;bottom:0;width:4px;height:calc(var(--k, 0) * 100%);background:#f2b705}
+#lift .knob{position:absolute;left:14px;bottom:calc(var(--k, 0) * (100% - 12px));width:20px;height:12px;background:#f2b705;border-radius:2px}
+#lift .h{font:14px "Russo One",sans-serif;font-style:normal;color:#fff}
+/* tutorial: no dimming; a thin glowing frame on the panel, a compact dark tip */
+#tut .spot{border:2px solid #fff;box-shadow:0 0 0 3px #ff3b47e6,0 0 18px #ff3b47e6;animation:tutPulse2 1.4s ease-in-out infinite}
+@keyframes tutPulse2{50%{box-shadow:0 0 0 3px #ff3b47,0 0 30px #ff3b47}}
+#tut.free{background:none}
+#tut .tbox{width:min(320px,80vw);padding:12px 14px;background:#08080aeb;border:0;border-radius:8px;box-shadow:0 8px 24px #000a;font-size:14px}
+#tut .tbox .n{color:#ff3b47}
+#tut .tbox kbd{border:1px solid #6a6a72;background:#ffffff10;color:#fff}
+#tut .tbox .next{border:0;background:#ff3b47;color:#fff;border-radius:6px}
+#tut .tbox.ok{border:0;box-shadow:0 0 0 2px #3fd17a,0 8px 24px #000a}
