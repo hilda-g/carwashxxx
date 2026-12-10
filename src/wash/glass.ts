@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { ConvexGeometry } from 'three/examples/jsm/geometries/ConvexGeometry.js';
+import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 /**
  * Tinted windows for a car whose model has open window holes. All numbers are in the car GLB mesh's own
@@ -12,6 +13,8 @@ export interface GlassDef {
   maxZ: number;
   /** how far the glass sits inside the body, so it never pokes through the pillars and roof (default 0.008) */
   inset?: number;
+  /** the side glass reaches this much below `belt`, down inside the doors, so no gap opens under it (default 0.05) */
+  drop?: number;
 }
 
 const MW = 256, MH = 128; // foam mask: u along the car, v round its long axis
@@ -47,7 +50,7 @@ export class CarGlass {
     this.clear();
     const mat = new THREE.MeshPhysicalMaterial({
       color: 0x05070a, roughness: 0.04, metalness: 0, transparent: true, opacity: 0.9,
-      clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 2.2, depthWrite: false,
+      clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 1.3, depthWrite: false,
     });
     const tex = this.tex;
     mat.onBeforeCompile = (sh) => {
@@ -77,7 +80,7 @@ export class CarGlass {
         .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.6, gFoam);')
         .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat *= 1.0 - gFoam;\n#endif');
     };
-    mat.customProgramCacheKey = () => 'car-glass-v3';
+    mat.customProgramCacheKey = () => 'car-glass-v4';
     this.mesh = new THREE.Mesh(g, mat);
     this.mesh.name = 'glass';
     this.mesh.renderOrder = 1;
@@ -94,8 +97,16 @@ export class CarGlass {
       const y = pos.getY(i), z = pos.getZ(i);
       if (y > def.belt && Math.abs(z) < def.maxZ) pts.push(new THREE.Vector3(pos.getX(i), y, z));
     }
+    // carry the sides down into the doors: copies of the lowest side points, lower by `drop`
+    // (front and back stay put, or the glass would spread over the bonnet and the boot)
+    const drop = def.drop ?? 0.05, n0 = pts.length;
+    for (let i = 0; i < n0; i++) {
+      const q = pts[i];
+      if (q.y < def.belt + 0.03 && Math.abs(q.z) > def.maxZ * 0.6) pts.push(new THREE.Vector3(q.x, def.belt - drop, q.z));
+    }
     if (pts.length < 8) return null;
-    const g = new ConvexGeometry(pts);
+    // welded, so the normals come out smooth: no hard facets catching the lights
+    const g = mergeVertices(new ConvexGeometry(pts).deleteAttribute('normal').deleteAttribute('uv'), 1e-5);
     // pull every point in towards the middle of the cabin by `inset`
     const p = g.attributes.position as THREE.BufferAttribute;
     const c = new THREE.Box3().setFromBufferAttribute(p).getCenter(new THREE.Vector3());

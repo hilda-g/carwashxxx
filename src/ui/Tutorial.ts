@@ -117,8 +117,9 @@ export class Tutorial {
       this.card.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
     } else {
       this.spot.style.display = 'none';
-      const cw = this.card.offsetWidth;
-      this.card.style.transform = `translate(${Math.round(host.width / 2 - cw / 2)}px, 70px)`;
+      // no panel to point at: bottom right, clear of her face
+      const cw = this.card.offsetWidth, ch = this.card.offsetHeight;
+      this.card.style.transform = `translate(${Math.round(host.width - cw - 90)}px, ${Math.round(host.height - ch - 20)}px)`;
     }
   }
 }
