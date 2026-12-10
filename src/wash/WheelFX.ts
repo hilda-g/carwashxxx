@@ -74,7 +74,7 @@ export class WheelFX {
           const holder = new THREE.Group(), spin = new THREE.Group();
           holder.position.set(side * (def.x - size.z / 2), def.y, z);
           holder.rotation.y = -side * Math.PI / 2; // hub (-z) outwards
-          spin.add(side === 1 ? m.root : m.root.clone());
+          spin.add(this.spinners.length ? m.root.clone() : m.root); // one original, three copies (re-adding the original would steal it)
           spin.userData.side = side;
           holder.add(spin);
           this.inner.add(holder);
