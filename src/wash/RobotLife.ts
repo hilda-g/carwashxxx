@@ -36,6 +36,8 @@ export interface LifeDef {
   neckR: [number, number];
   /** everything above this y band moves with the head, whatever its distance (hair, headlights) */
   headBand: [number, number];
+  /** also moves with the head: everything within r[0] of this centre, fading out by r[1] (a head bowed forward: chin, jaw, neck) */
+  headBall?: { c: V3; r: [number, number] };
   /** which way the face looks at rest */
   look: V3;
   /** hip pivot and the y band above which the upper body sways */
@@ -139,6 +141,10 @@ export class RobotLife {
       const x = this.rest[i * 3], y = this.rest[i * 3 + 1], z = this.rest[i * 3 + 2];
       const r = Math.hypot(x - this.neck.x, z - this.neck.z);
       this.wHead[i] = Math.max(ss(def.neckBand[0], def.neckBand[1], y) * (1 - ss(def.neckR[0], def.neckR[1], r)), ss(def.headBand[0], def.headBand[1], y));
+      if (def.headBall) {
+        const b = def.headBall, d = Math.hypot(x - b.c[0], y - b.c[1], z - b.c[2]);
+        this.wHead[i] = Math.max(this.wHead[i], 1 - ss(b.r[0], b.r[1], d));
+      }
       this.wBody[i] = ss(def.hipBand[0], def.hipBand[1], y);
     }
 

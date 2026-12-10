@@ -63,12 +63,43 @@ const NOISE = /* glsl */ `
   }
 `;
 
+/**
+ * Smooth normals for the foam: one direction per spot, whatever the shading normals are split by
+ * (hard edges, UV seams). Foam pushed along split normals tears the surface into loose triangles.
+ */
+export function addFoamNormals(geo: THREE.BufferGeometry) {
+  const P = geo.attributes.position, n = P.count, idx = geo.index;
+  const key = new Int32Array(n), ids = new Map<string, number>();
+  for (let i = 0; i < n; i++) {
+    const k = `${Math.round(P.getX(i) * 2000)},${Math.round(P.getY(i) * 2000)},${Math.round(P.getZ(i) * 2000)}`;
+    let id = ids.get(k);
+    if (id === undefined) { id = ids.size; ids.set(k, id); }
+    key[i] = id;
+  }
+  const sum = new Float32Array(ids.size * 3);
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+  const tris = idx ? idx.count / 3 : n / 3;
+  for (let t = 0; t < tris; t++) {
+    const i0 = idx ? idx.getX(t * 3) : t * 3, i1 = idx ? idx.getX(t * 3 + 1) : t * 3 + 1, i2 = idx ? idx.getX(t * 3 + 2) : t * 3 + 2;
+    a.fromBufferAttribute(P, i0); b.fromBufferAttribute(P, i1).sub(a); c.fromBufferAttribute(P, i2).sub(a);
+    b.cross(c); // area-weighted face normal
+    for (const i of [i0, i1, i2]) { const k = key[i] * 3; sum[k] += b.x; sum[k + 1] += b.y; sum[k + 2] += b.z; }
+  }
+  const out = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    const k = key[i] * 3; a.set(sum[k], sum[k + 1], sum[k + 2]).normalize();
+    out[i * 3] = a.x; out[i * 3 + 1] = a.y; out[i * 3 + 2] = a.z;
+  }
+  geo.setAttribute('foamNormal', new THREE.BufferAttribute(out, 3));
+}
+
 export function applyWashShader(material: THREE.MeshStandardMaterial, u: WashUniforms) {
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, u);
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>
         uniform sampler2D uMask; uniform float uFoamH, uTime;
+        attribute vec3 foamNormal;
         varying vec2 vWashUv; varying vec3 vWashPos; varying vec3 vWashN;
         ${NOISE}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -80,7 +111,7 @@ export function applyWashShader(material: THREE.MeshStandardMaterial, u: WashUni
         float wSide = 1.0 - abs(vWashN.y);
         float wThick = wFoam * (0.25 + 1.1 * wClump(vWashSeed, wSide, uTime));
         float lump = wNoise(vWashSeed * 6.0) * 0.65 + wNoise(vWashSeed * 15.0) * 0.35;
-        transformed += objectNormal * smoothstep(0.15, 0.8, wThick) * uFoamH * (0.2 + 1.6 * lump * lump) * (1.0 - 0.3 * wSide);
+        transformed += (dot(foamNormal, foamNormal) > 0.5 ? foamNormal : objectNormal) * smoothstep(0.15, 0.8, wThick) * uFoamH * (0.2 + 1.6 * lump * lump) * (1.0 - 0.3 * wSide);
         vWashPos = (modelMatrix * vec4(transformed, 1.0)).xyz;`);
 
     shader.fragmentShader = shader.fragmentShader

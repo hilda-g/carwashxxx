@@ -10,7 +10,7 @@ import { RobotLife } from './RobotLife';
 import { FoamFX } from './FoamFX';
 import { CarGlass } from './glass';
 import { Tutorial } from '../ui/Tutorial';
-import { applyWashShader, makeWashUniforms, type WashUniforms } from './surfaceShader';
+import { addFoamNormals, applyWashShader, makeWashUniforms, type WashUniforms } from './surfaceShader';
 import { markExterior } from './exterior';
 import { HoseFX } from './HoseFX';
 import { ClothFX } from './ClothFX';
@@ -257,6 +257,7 @@ export class WashGame implements PointerClaim {
     this.wheels.setup(def.wheels);
     const make = (model: LoadedModel, cabin: boolean): Subject => {
       const mesh = model.mesh;
+      addFoamNormals(mesh.geometry);
       mesh.geometry.computeBoundsTree();
       mesh.updateMatrixWorld(true);
       if (cabin) {
@@ -296,7 +297,7 @@ export class WashGame implements PointerClaim {
     if (this.robot) {
       this.lift.fit(this.robot.model.height);
       bake(this.robot, carModel, true);
-      this.robot.head = headPoint(this.robot.model);
+      this.robot.head = def.life?.eyes?.length ? eyesPoint(this.robot.model, def.life) : headPoint(this.robot.model);
     }
     bake(this.car, robotModel);
     // tinted windows (added after the bake: the glass is not washed)
@@ -1135,6 +1136,15 @@ export class WashGame implements PointerClaim {
  * The face: among the vertices in the top quarter of the robot, the ones furthest towards the
  * player's side (+z, where she faces), averaged. Robots face +z after their rotY.
  */
+/** the face from the life data: between the eyes, a little behind the surface (for foam clearing, the face zone, the camera) */
+function eyesPoint(model: LoadedModel, life: NonNullable<CarDef['life']>) {
+  const eyes = life.eyes!, c = new THREE.Vector3();
+  for (const e of eyes) c.add(new THREE.Vector3(...e.c));
+  c.divideScalar(eyes.length).addScaledVector(new THREE.Vector3(...life.look).normalize(), -0.05);
+  model.mesh.updateMatrixWorld(true);
+  return c.applyMatrix4(model.mesh.matrixWorld);
+}
+
 function headPoint(model: LoadedModel) {
   const mesh = model.mesh, pos = mesh.geometry.attributes.position;
   mesh.updateMatrixWorld(true);

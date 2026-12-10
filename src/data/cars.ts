@@ -168,7 +168,8 @@ export const CARS: CarDef[] = [
     robot: { url: 'assets/cars/wendora/robot.glb', height: 3.2, rotY: 0 },
     // on all fours, the van on her back: head at +x looking at the player, hips and knees towards -x
     life: {
-      neck: [0.32, 0.17, -0.22], neckBand: [0.13, 0.22], neckR: [0.1, 0.16], headBand: [0.24, 0.3],
+      neck: [0.32, 0.15, -0.22], neckBand: [0.6, 0.7], neckR: [0.1, 0.16], headBand: [0.22, 0.3],
+      headBall: { c: [0.31, 0.32, -0.18], r: [0.17, 0.34] }, // the bowed head with chin and neck; the shoulder pads follow a touch
       look: [0.15, 0.1, 1], hip: [0, 0, 0], hipBand: [0.7, 0.8], // no upper-body sway: the hands stay planted
       eyes: [
         { c: [0.317, 0.306, -0.067], tilt: -6.6, a: 0.031, up: 0.010, down: 0.008 },
