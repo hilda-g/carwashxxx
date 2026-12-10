@@ -66,6 +66,8 @@ export interface CarDef {
   comic?: string;
   /** In the free Web demo */
   demo: boolean;
+  /** arrives leaving two burning tyre tracks (the DeLorean) */
+  fireTrails?: boolean;
   lines: { start?: L; rinse?: L; polish?: L; finish?: L };
   /** touch reactions of the robot */
   zones?: Zone[];
@@ -467,6 +469,7 @@ export const CARS: CarDef[] = [
     },
     tooMuch: [{ ru: 'Стоп! Ты сейчас создашь временной парадокс.', en: "Stop! You're about to cause a time paradox." }, { ru: 'Эй, я не машина времени для твоих рук!', en: "Hey, I'm not a time machine for your hands!" }, { ru: 'Притормози, а то откатимся в каменный век.', en: "Slow down or we'll roll back to the Stone Age." }],
     art: 'assets/cars/dmc/art.webp',
+    fireTrails: true,
     rotY: -Math.PI / 2,
     length: 2.5,
     wheels: { x: 0.526, y: 0.22, r: 0.152, z: [0.68, -0.74] }, // measured from the model's tyres

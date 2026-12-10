@@ -21,6 +21,7 @@ import { HeroLights } from './HeroLights';
 import { Reactions } from './Reactions';
 import { HeartFX } from './HeartFX';
 import { WheelFX } from './WheelFX';
+import { FireTrailFX } from './FireTrailFX';
 import { audio } from '../audio/Audio';
 import { t as tx, tr, type Key, type L } from '../i18n';
 import { Lift, LIFT_EYE } from '../scene/Lift';
@@ -151,6 +152,7 @@ export class WashGame implements PointerClaim {
   /** first-time tutorial for the robot part (the hose, the lift, her wishes) */
   private tut: Tutorial;
   private wheels: WheelFX;
+  private fire: FireTrailFX;
   private pitch = 0;
   private pitchV = 0;
   private steam: SteamFX;
@@ -201,6 +203,7 @@ export class WashGame implements PointerClaim {
     };
     this.tut.onEnd = () => { this.updateWishUI(); this.sayWishSoon(); };
     this.wheels = new WheelFX(stage.scene, stage.camera);
+    this.fire = new FireTrailFX(stage.scene);
     this.steam = new SteamFX(stage.scene);
     this.hero = new HeroLights(stage.scene);
     this.heartFx = new HeartFX(stage.scene);
@@ -394,7 +397,7 @@ export class WashGame implements PointerClaim {
     if (s === 'trans') audio.transformStart();
     if (s === 'final') audio.shine();
     if (s === 'arrive') audio.door();
-    if (s !== 'arrive') { audio.engine(0); this.wheels.hide(); }
+    if (s !== 'arrive') { audio.engine(0); this.wheels.hide(); if (this.fireOn) { this.fire.stop(); this.fireOn = false; } }
     this.uniforms.uHint.value = 0;
     this.uniforms.uHintMode.value = s === 'rinse' ? 1 : s === 'polish' ? 2 : 0;
     this.stage.bay.brushesOn = s === 'foam';
@@ -831,6 +834,7 @@ export class WashGame implements PointerClaim {
     this.time += dt;
     const t = this.time, u = this.uniforms;
     u.uTime.value = t;
+    this.fire.update(dt, t);
     if (!this.subject || !this.model) return; // nothing loaded yet
     this.placeSay();
     if (this.tut.active) this.tut.update(this.probe(), t);
@@ -956,6 +960,14 @@ export class WashGame implements PointerClaim {
       car.rotation.x = this.pitch;
       car.position.y += Math.sin(k * 23) * 0.0025 * (n < 1 ? 1 : 0);   // a light road shimmer while rolling
       this.wheels.update(dt, car, this.carRest);
+      // burning tyre tracks behind the rear wheels (rear = the axle towards the entrance)
+      const wd = this.def?.wheels;
+      if (this.def?.fireTrails && wd) {
+        const rear = Math.max(...wd.z), rearZ = car.position.z - this.carRest.z + rear, rolling = k > START && n < 1;
+        if (rolling && !this.fireOn) { this.fire.start(rearZ, wd.x - 0.08); this.fireOn = true; }
+        if (this.fireOn) this.fire.drive(rearZ);
+        if (this.fireOn && n >= 1) { this.fire.stop(); this.fireOn = false; }
+      }
       audio.engine(k < START ? k / START : k < stopT ? 1 - n * 0.6 : Math.max(0, 0.4 - (k - stopT) * 0.8));
       // camera: faces the entrance while she rolls in, then, after a beat, swings round to the washing angle
       const yawIn = 2.35, yawOut = this.def?.orbit.yaw ?? 0.6;
@@ -1076,6 +1088,7 @@ export class WashGame implements PointerClaim {
   }
   /** where loadModel stood each model on the floor; the paint masks are baked for exactly this pose */
   private carRest = new THREE.Vector3();
+  private fireOn = false;
   private robotRest = new THREE.Vector3();
 
   /** behind the flash: hide the car, show her covered in foam with the face free, retarget the camera */
