@@ -516,6 +516,19 @@ export class WashGame implements PointerClaim {
   private updateHearts() {
     const box = this.canvas.parentElement!.querySelector<HTMLElement>('#heartsBox');
     if (!box) return;
+    // TEMP CHEAT (testing): a double click on the hearts fills them all and starts her up
+    if (!box.dataset.cheat) {
+      box.dataset.cheat = '1';
+      box.style.pointerEvents = 'auto';
+      box.addEventListener('pointerdown', (e) => e.stopPropagation());
+      box.addEventListener('dblclick', (e) => {
+        e.stopPropagation();
+        if (this.active !== 'robot') return;
+        this.reactions.hearts = Math.max(10, this.reactions.hearts);
+        this.updateHearts();
+        if (!this.ignitedAt) this.ignite(this.time);
+      });
+    }
     const on = this.active === 'robot' && !!this.def && this.step !== 'trans';
     box.classList.toggle('show', on);
     if (!on || !this.def) return;
