@@ -2,6 +2,7 @@
 import type { WheelDef } from '../wash/WheelFX';
 import type { L } from '../i18n';
 import type { LifeDef } from '../wash/RobotLife';
+import type { GlassDef } from '../wash/glass';
 
 /**
  * A spot on the robot that reacts to touch. Position and radius are fractions of her height, relative to
@@ -71,6 +72,8 @@ export interface CarDef {
   wishes?: Wishes;
   /** idle life of the robot: head/body pivots and eyes for blinking, in the robot GLB's own coordinates */
   life?: LifeDef;
+  /** tinted window glass for a car model with open window holes (car GLB coordinates) */
+  glass?: GlassDef;
 }
 
 export const CARS: CarDef[] = [
@@ -78,6 +81,7 @@ export const CARS: CarDef[] = [
     id: 'impala',
     name: { ru: 'Импи', en: 'Impy' }, // placeholder name
     car: 'assets/cars/impala/car.glb',
+    glass: { belt: 0.15, maxZ: 0.29 },
     robot: { url: 'assets/cars/impala/robot.glb', height: 3.6, rotY: 0 },
     life: {
       neck: [0.13, 0.47, 0.06], neckBand: [0.43, 0.53], neckR: [0.25, 0.32], headBand: [0.555, 0.62],

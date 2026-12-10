@@ -8,6 +8,7 @@ import type { CarDef, Pressure } from '../data/cars';
 import { PaintMask, type BrushMode } from './PaintMask';
 import { RobotLife } from './RobotLife';
 import { FoamFX } from './FoamFX';
+import { makeGlass } from './glass';
 import { applyWashShader, makeWashUniforms, type WashUniforms } from './surfaceShader';
 import { markExterior } from './exterior';
 import { HoseFX } from './HoseFX';
@@ -281,6 +282,8 @@ export class WashGame implements PointerClaim {
       this.robot.head = headPoint(this.robot.model);
     }
     bake(this.car, robotModel);
+    // tinted windows (added after the bake: the glass is not washed)
+    if (def.glass && !carModel.mesh.getObjectByName('glass')) { const gl = makeGlass(carModel.mesh, def.glass); if (gl) carModel.mesh.add(gl); }
     this.restart(true);
     // drip points on the robot at rest (restart put her back to full size at her spot)
     if (this.robot) {
