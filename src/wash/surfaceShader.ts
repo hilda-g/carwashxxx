@@ -107,10 +107,13 @@ export function applyWashShader(material: THREE.MeshStandardMaterial, u: WashUni
         // nearly gone only a lace of bubble walls is left; three sizes of bubbles, domed (see normals)
         float sideF = 1.0 - abs(normalize(vWashN).y);
         float thick = wM.r * (0.25 + 1.1 * wClump(vWashPos, sideF, uTime));
-        float c1 = wCell(vWashPos * 46.0), c2 = wCell(vWashPos * 17.0 + 3.1), c3 = wCell(vWashPos * 95.0 + 7.7);
-        wBubbles = max(1.0 - smoothstep(0.0, 0.95, c1), 0.8 * (1.0 - smoothstep(0.0, 0.95, c2)));
+        // bubbles that would be only a few pixels on screen fade to their average instead of turning into noise
+        float fw = length(fwidth(vWashPos));
+        float a1 = 1.0 - smoothstep(0.2, 0.5, fw * 30.0), a2 = 1.0 - smoothstep(0.2, 0.5, fw * 12.0), a3 = 1.0 - smoothstep(0.2, 0.5, fw * 60.0);
+        float c1 = mix(0.6, wCell(vWashPos * 30.0), a1), c2 = mix(0.6, wCell(vWashPos * 12.0 + 3.1), a2), c3 = mix(0.6, wCell(vWashPos * 60.0 + 7.7), a3);
+        wBubbles = max((1.0 - smoothstep(0.0, 0.95, c1)) * a1, 0.8 * (1.0 - smoothstep(0.0, 0.95, c2)) * a2);
         // dome height of the bubbles under the light (0 in the gaps .. 1 on top)
-        float d1 = sqrt(max(0.0, 1.0 - c1 * c1 * 1.6)), d2 = sqrt(max(0.0, 1.0 - c2 * c2 * 1.3)), d3 = sqrt(max(0.0, 1.0 - c3 * c3 * 1.8));
+        float d1 = mix(0.55, sqrt(max(0.0, 1.0 - c1 * c1 * 1.6)), a1), d2 = mix(0.55, sqrt(max(0.0, 1.0 - c2 * c2 * 1.3)), a2), d3 = mix(0.55, sqrt(max(0.0, 1.0 - c3 * c3 * 1.8)), a3);
         float edgeN = wNoise(vWashPos * 14.0);
         float dense = smoothstep(0.2 + 0.15 * edgeN, 0.5 + 0.15 * edgeN, thick);
         float lace = smoothstep(0.4, 0.62, min(c1 + 0.12, c2 * 1.6)) * smoothstep(0.03, 0.12, thick) * 0.9;   // walls between small bubbles
@@ -130,10 +133,10 @@ export function applyWashShader(material: THREE.MeshStandardMaterial, u: WashUni
         wFoamCol = foamCol;
         // tiny glints on wet bubble tops, each twinkling on its own
         {
-          vec3 sc = vWashPos * 140.0; float hs = wHash(floor(sc));
+          vec3 sc = vWashPos * 90.0; float hs = wHash(floor(sc));
           float dot0 = 1.0 - smoothstep(0.08, 0.2, length(fract(sc) - 0.5));
           float tw = pow(max(0.0, sin(uTime * (1.5 + 3.0 * hs) + hs * 40.0)), 16.0);
-          wSpark = step(0.94, hs) * dot0 * tw * smoothstep(0.55, 0.9, wBH) * dense * (0.5 + 0.5 * (1.0 - facing));
+          wSpark = (1.0 - smoothstep(0.15, 0.35, fw * 90.0)) * step(0.95, hs) * dot0 * tw * smoothstep(0.55, 0.9, wBH) * dense * (0.5 + 0.5 * (1.0 - facing));
         }
         diffuseColor.rgb = mix(diffuseColor.rgb, foamCol, foamA);
         // under the hose: foamy water runs down from the spot being rinsed, in streaks full of small bubbles
@@ -198,7 +201,7 @@ export function applyWashShader(material: THREE.MeshStandardMaterial, u: WashUni
         // domed bubbles: bend the normal by the slope of the bubble height (screen-space bump)
         {
           vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition);
-          float h = wBH * 0.0055;
+          float h = wBH * 0.005;
           vec3 r1 = cross(sy, normal), r2 = cross(normal, sx);
           float det = dot(sx, r1) * faceDirection;
           vec3 grad = sign(det) * (dFdx(h) * r1 + dFdy(h) * r2);
@@ -239,7 +242,7 @@ export function applyWashShader(material: THREE.MeshStandardMaterial, u: WashUni
         float buff = 1.0 - smoothstep(0.05, 0.35, distance(vWashPos, uBuffPos));
         totalEmissiveRadiance += vec3(1.0, 0.97, 0.92) * buff * wM.b * uBuffOn * 0.22;`);
   };
-  material.customProgramCacheKey = () => 'wash-v15';
+  material.customProgramCacheKey = () => 'wash-v15c';
   material.needsUpdate = true;
 }
 

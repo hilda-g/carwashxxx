@@ -990,7 +990,7 @@ export class WashGame implements PointerClaim {
     // from here on the player is a person on the floor next to a giant: eye height, looking up at her
     this.orbit.mode = 'human';
     this.orbit.yaw = 0.25;
-    this.orbit.radius = 3.9;
+    this.orbit.radius = 8; // as far back as the zoom allows
     this.orbit.look = 0.38;
     this.lift.setLevel(0);
     this.orbit.eyeY = this.lift.eye;

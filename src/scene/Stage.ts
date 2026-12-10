@@ -102,8 +102,56 @@ export class Stage {
     this.bokeh.enabled = false;
     // far-only: everything nearer than the focus (the whole subject) stays sharp; blur grows behind it
     const mb = (this.bokeh as unknown as { materialBokeh: THREE.ShaderMaterial }).materialBokeh;
-    mb.fragmentShader = mb.fragmentShader.replace('float factor = ( focus + viewZ );', 'float factor = min( focus + viewZ, 0.0 );');
+    // only what lies behind the focus gets blurred, and a sharp neighbour (her silhouette) never smears into it:
+    // each tap counts only as much as it is blurred itself
+    mb.fragmentShader = /* glsl */ `
+      #include <common>
+      #include <packing>
+      varying vec2 vUv;
+      uniform sampler2D tColor, tDepth;
+      uniform float maxblur, aperture, nearClip, farClip, focus, aspect;
+      float coc1(vec2 uv) {
+        float z = perspectiveDepthToViewZ(unpackRGBAToDepth(texture2D(tDepth, uv)), nearClip, farClip);
+        return clamp(-min(focus + z, 0.0) * aperture, 0.0, maxblur);
+      }
+      // the foam puffs out a few cm beyond what the depth pass sees: count a spot as sharp when anything
+      // sharp is within a few pixels of it, so her foamy outline doesn't smear into the background
+      float coc(vec2 uv) {
+        vec2 o = vec2(0.009, 0.009 * aspect);
+        return min(min(coc1(uv), min(coc1(uv + vec2(o.x, 0.0)), coc1(uv - vec2(o.x, 0.0)))), min(coc1(uv + vec2(0.0, o.y)), coc1(uv - vec2(0.0, o.y))));
+      }
+      void main() {
+        vec4 base = texture2D(tColor, vUv);
+        float c = coc(vUv);
+        if (c < 1e-4) { gl_FragColor = base; return; }
+        vec3 sum = base.rgb; float w = 1.0;
+        for (int i = 0; i < 24; i++) {
+          float a = float(i) * 2.39996, r = sqrt((float(i) + 0.5) / 24.0);
+          vec2 uv = vUv + vec2(cos(a), sin(a)) * vec2(1.0, aspect) * r * c;
+          float k = smoothstep(0.0, c * 0.6 + 1e-5, coc(uv));
+          sum += texture2D(tColor, uv).rgb * k; w += k;
+        }
+        gl_FragColor = vec4(sum / w, base.a);
+      }`;
     mb.needsUpdate = true;
+    // the models are double-sided (Meshy normals point both ways in places): their back faces must land in the
+    // blur's depth too, or those parts read as background and get blurred
+    (this.bokeh as unknown as { _materialDepth: THREE.Material })._materialDepth.side = THREE.DoubleSide;
+    // see-through effects (the light shaft, drifting dust, glows) write no depth: keep them out of the blur's
+    // depth pass as well, or the background seen through them reads as near and stays sharp
+    {
+      const render = this.bokeh.render.bind(this.bokeh), hidden: THREE.Object3D[] = [];
+      this.bokeh.render = (...a: Parameters<BokehPass['render']>) => {
+        this.scene.traverseVisible((o) => {
+          const m = (o as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined;
+          if (m && !Array.isArray(m) && m.transparent && !m.depthWrite && !o.castShadow) hidden.push(o); // solid models cast shadows; effects don't
+        });
+        for (const o of hidden) o.visible = false;
+        render(...a);
+        for (const o of hidden) o.visible = true;
+        hidden.length = 0;
+      };
+    }
     this.composer.addPass(this.bokeh);
     // threshold 1.6: only the HDR neon (colours > 1, toneMapped:false) blooms, not the car paint
     this.bloom = new UnrealBloomPass(new THREE.Vector2(1280, 720), 0.35, 0.3, 1.6);

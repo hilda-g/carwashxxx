@@ -44,7 +44,7 @@ export class OrbitCamera {
   }
 
   zoom(factor: number) {
-    if (this.mode === 'human') this.radius = THREE.MathUtils.clamp(this.radius * factor, 1.7, 5.2);
+    if (this.mode === 'human') this.radius = THREE.MathUtils.clamp(this.radius * factor, 1.7, 8);
     else this.dist = THREE.MathUtils.clamp(this.dist * factor, 2.8, 6);
   }
 
