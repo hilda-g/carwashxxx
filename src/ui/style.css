@@ -155,7 +155,7 @@ h1 b{color:var(--red);font-weight:400}
 #lift .dot{width:10px;height:10px;border-radius:50%;background:#444;display:block}
 #lift .dot.on{background:#ffd24a;box-shadow:0 0 8px #ffd24a}
 #lift span{font:11px Rubik,sans-serif;color:#cbb26a;writing-mode:vertical-rl;transform:rotate(180deg);letter-spacing:.08em}
-#reach{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);padding:8px 16px;border-radius:12px;background:#1a1408e6;border:1px solid #f2b705;color:#ffd24a;font:15px Rubik,sans-serif;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+#reach{position:absolute;right:16px;top:12px;z-index:6;padding:8px 16px;border-radius:12px;background:#1a1408e6;border:1px solid #f2b705;color:#ffd24a;font:15px Rubik,sans-serif;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
 #reach.show{opacity:1}
 
 /* garage */

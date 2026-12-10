@@ -79,7 +79,7 @@ export interface WashUI {
  * How far the player reaches on the lift while washing a giant: up/down from the eye and straight-line
  * distance. Hand tools need the lift at the right level; the hose throws farther.
  */
-const REACH = { band: { sponge: 1.1, cloth: 1.1, hose: 1.6 }, dist: { sponge: 3.4, cloth: 3.4, hose: 5.2 } };
+const REACH = { band: { sponge: 1.1, cloth: 1.1, hose: 1.6 }, dist: { sponge: 99, cloth: 99, hose: 99 } }; // only the height matters (use the lift); distance never blocks
 /**
  * Hose pressure 1 soft · 2 medium · 3 strong: how fast it rinses, how wide the spot is, how far it throws.
  * Medium is the old hose; soft is a wide gentle fan, strong a tight hard jet.
@@ -1132,7 +1132,7 @@ export class WashGame implements PointerClaim {
     const p = this.step === 'foam' ? st.foam : this.step === 'rinse' ? st.rinse : st.polish;
     const goal = GOAL[this.step];
     this.setProgress(p / goal);
-    u.uHint.value = p >= goal * 0.5 ? 1 : 0;
+    u.uHint.value = p >= goal * 0.9 ? 1 : 0;
     if (p >= goal && !this.painting) {
       u.uHint.value = 0;
       this.auto = { t0: t };

@@ -154,7 +154,7 @@ export class HoseFX {
     this.jetMat.uniforms.uOn.value = this.on;
     this.jetMat.uniforms.uTime.value = time;
     this.pw += (this.pressure - this.pw) * (1 - Math.pow(0.002, dt));
-    const flow = 0.45 + 0.4 * (this.pw - 1); // 0.45 · 0.85 · 1.25
+    const flow = 0.35 + 0.55 * (this.pw - 1); // 0.35 · 0.9 · 1.45
     this.jetMat.uniforms.uFlow.value = flow;
 
     if (show) {

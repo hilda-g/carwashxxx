@@ -25,6 +25,7 @@ const DWELL = 0.6;      // seconds of contact before she reacts
 const ZONE_CD = 8;      // seconds before the same spot reacts again
 const GLOBAL_CD = 3;    // seconds between any two reactions
 const RUDE_CD = 4;
+const HARD_SCOLD = 0.5; // chance that strong pressure on a spot gets a complaint instead of a reaction
 const WISH_CD = 3.5;  // seconds between two "wrong pressure" complaints
 
 /**
@@ -133,6 +134,14 @@ export class Reactions {
     const level = q.n[tool] ?? 0;
     // this spot has said all it has for this tool and has told you so: it stays quiet now
     if (!rude && level >= list.length && q.scolded.has(tool)) { q.last = time; return null; }
+    // strong hose where she asked for nothing: half the time she complains instead (no heart either way)
+    if (tool === 'hose' && pressure === 3 && !want && !rude && Math.random() < HARD_SCOLD) {
+      q.last = this.lastAny = time;
+      const hard = this.wishes?.hard?.length ? this.wishes.hard : null;
+      const k = hard ? this.hardN++ % hard.length : this.tooMuchN++ % this.tooMuch.length;
+      const line = hard ? hard[k] : this.tooMuch[k];
+      return { line: tr(line), voice: hard ? `react_wish_hard_${k + 1}` : `react_toomuch_${k + 1}`, at: hit!.clone(), hearts: 0, secret: false, wish: false, tool };
+    }
     q.n[tool] = level + 1;
     q.last = this.lastAny = time;
     let line: L, hearts: number, voice: string;

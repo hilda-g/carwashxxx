@@ -323,7 +323,7 @@ export function applyWashShader(material: THREE.MeshStandardMaterial, u: WashUni
         vec2 rc = texture2D(uReach, vWashUv).rg;
         float reach = step(0.03, rc.r) * step(0.5, rc.g); // same rule as PaintMask (PAINTABLE + exterior)
         float todo = uHintMode == 0 ? step(wM.r, 0.8) : uHintMode == 1 ? step(0.05, wM.r) : step(wM.b, 0.75);
-        totalEmissiveRadiance += vec3(1.0, 0.15, 0.25) * uHint * todo * reach * (0.18 + 0.12 * sin(uTime * 6.0));
+        totalEmissiveRadiance += vec3(1.0, 0.15, 0.25) * uHint * todo * reach * pow(max(0.0, sin(uTime * 2.5)), 6.0) * 0.4; // a short flash every ~2.5 s, dark in between
         // blush: a pink glow spreading from where she was touched, fading in a couple of seconds
         {
           float bt = uTime - uBlushT;
