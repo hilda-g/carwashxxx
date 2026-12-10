@@ -400,9 +400,10 @@ export class RobotLife {
     dt = Math.min(dt, 0.05);
     this.tNow = t;
     const a = this.shake;
-    this.sh.x = a * (Math.sin(t * 301) * 0.6 + Math.sin(t * 173 + 1) * 0.4);
-    this.sh.y = a * (Math.sin(t * 263 + 2) * 0.6 + Math.sin(t * 197) * 0.4);
-    this.sh.z = a * 0.5 * Math.sin(t * 229 + 3);
+    // a smooth low hum (well under the frame rate, so it never aliases into a jitter)
+    this.sh.x = a * (Math.sin(t * 47) * 0.6 + Math.sin(t * 29 + 1) * 0.4);
+    this.sh.y = a * (Math.sin(t * 41 + 2) * 0.6 + Math.sin(t * 23) * 0.4);
+    this.sh.z = a * 0.5 * Math.sin(t * 37 + 3);
     // --- head: look towards the player (clamped), drifting a little on its own
     this.mesh.updateWorldMatrix(true, false);
     this.camL.copy(cam);

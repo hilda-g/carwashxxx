@@ -22,7 +22,6 @@ import { Reactions } from './Reactions';
 import { HeartFX } from './HeartFX';
 import { WheelFX } from './WheelFX';
 import { FireTrailFX } from './FireTrailFX';
-import { SmokeFX } from './SmokeFX';
 import { audio, IGNITE, type EngineSound } from '../audio/Audio';
 import { t as tx, tr, type Key, type L } from '../i18n';
 import { Lift, LIFT_EYE } from '../scene/Lift';
@@ -159,7 +158,6 @@ export class WashGame implements PointerClaim {
   private tut: Tutorial;
   private wheels: WheelFX;
   private fire: FireTrailFX;
-  private smoke: SmokeFX;
   private pitch = 0;
   private pitchV = 0;
   private steam: SteamFX;
@@ -211,7 +209,6 @@ export class WashGame implements PointerClaim {
     this.tut.onEnd = () => { this.updateWishUI(); this.sayWishSoon(); };
     this.wheels = new WheelFX(stage.scene, stage.camera);
     this.fire = new FireTrailFX(stage.scene);
-    this.smoke = new SmokeFX(stage.scene);
     this.steam = new SteamFX(stage.scene);
     this.hero = new HeroLights(stage.scene);
     this.heartFx = new HeartFX(stage.scene);
@@ -548,20 +545,6 @@ export class WashGame implements PointerClaim {
   private nextBlip = 0;
   private blipUntil = 0;
 
-  /** a puff of smoke from each tailpipe (robot mesh coordinates in the car def) */
-  private smokeAcc = 0;
-  private exhaustPuff(k: number, speed = 1) {
-    const ex = this.def?.robot?.exhaust;
-    if (!ex || !this.robot) return;
-    const m = this.robot.model.mesh; m.updateMatrixWorld(true);
-    const H = this.robot.model.height / 3.6;
-    for (const e of ex) {
-      const at = new THREE.Vector3(...e.at).applyMatrix4(m.matrixWorld);
-      const dir = new THREE.Vector3(...e.dir).transformDirection(m.matrixWorld);
-      this.smoke.puff(at, dir.multiplyScalar(speed), k, H);
-    }
-  }
-
   /** ten hearts: the engine starts, her lamps light up, she shudders and revs; it stays on until the end */
   private ignite(t: number) {
     if (!this.def) return;
@@ -573,7 +556,6 @@ export class WashGame implements PointerClaim {
   private unignite() {
     this.ignitedAt = 0;
     audio.stopEngine(0.3);
-    this.smoke.clear();
     if (this.robot) this.robot.uniforms.uLampOn.value = 0;
     if (this.life) this.life.shake = 0;
     this.canvas.parentElement?.querySelector('#heartsBox')?.classList.remove('fire', 'almost');
@@ -591,26 +573,19 @@ export class WashGame implements PointerClaim {
     const running = k < C ? 0.0006 * (Math.sin(k * 30) > 0 ? 1 : 0) : k < lastRev + 1.8 ? 0.0014 : t < this.blipUntil ? 0.001 : 0.0004; // a light hum of a running engine stays
     if (this.life) this.life.shake = running;
     while (this.revsDone < IGNITE.revs.length && k >= IGNITE.revs[this.revsDone]) {
-      this.revsDone++; this.life?.rev(0.6); this.orbit.shake(0.002); this.exhaustPuff(1);
+      this.revsDone++; this.life?.rev(0.6);
     }
     if (k >= C && box && !box.classList.contains('fire')) {
-      box.classList.add('fire'); this.life?.rev(0.9); this.life?.reactTo(true, t); this.orbit.shake(0.003); this.exhaustPuff(1.6);
-    }
-    // a thin steady trickle from the pipes while she runs
-    if (k >= C) {
-      this.smokeAcc += this.lastDt;
-      while (this.smokeAcc > 0.14) { this.smokeAcc -= 0.14; this.exhaustPuff(0.06, 0.55); }
+      box.classList.add('fire'); this.life?.rev(0.9); this.life?.reactTo(true, t);
     }
     // now and then she blips the throttle on her own: a short roar, a jolt, a puff
     if (k > lastRev + 2 && t >= this.nextBlip && this.def && this.step !== 'done' && this.step !== 'final') {
       this.nextBlip = t + 12 + Math.random() * 10; this.blipUntil = t + 1.1;
       audio.blip(this.def.engine ?? DEFAULT_ENGINE);
-      this.exhaustPuff(0.9);
       setTimeout(() => this.life?.rev(0.5), 280);
     }
-    // lamps: flicker on as she catches, then a steady glow with a faint pulse of the idle
-    const on = k < C ? 0 : k < C + 0.45 ? (Math.random() < 0.55 ? 1 : 0.15) : 1;
-    this.robot.uniforms.uLampOn.value = on * (0.92 + 0.08 * Math.sin(t * 40));
+    // lamps: fade up as she catches and stay on, steady (any flicker with the bloom reads as a strobe)
+    this.robot.uniforms.uLampOn.value = THREE.MathUtils.smoothstep(k, C, C + 0.6);
     if (!this.igniteSaid && k > C + 0.5 && this.def) {
       this.igniteSaid = true;
       const line = this.def.lines.ignite ?? IGNITE_LINE;
@@ -928,7 +903,6 @@ export class WashGame implements PointerClaim {
     const t = this.time, u = this.uniforms;
     u.uTime.value = t;
     this.fire.update(dt, t);
-    this.smoke.update(dt);
     if (!this.subject || !this.model) return; // nothing loaded yet
     this.placeSay();
     if (this.tut.active) this.tut.update(this.probe(), t);
@@ -1134,7 +1108,6 @@ export class WashGame implements PointerClaim {
     if (this.robot && this.active === 'robot' && this.step !== 'trans') {
       this.setRobotScale(1, 1 + Math.sin(t * 1.6) * 0.004);
     }
-    this.lastDt = dt;
     this.igniteFrame(t);
     // she looks at the player, sways, blinks (never during the transformation)
     if (this.life) {
@@ -1185,7 +1158,6 @@ export class WashGame implements PointerClaim {
   /** where loadModel stood each model on the floor; the paint masks are baked for exactly this pose */
   private carRest = new THREE.Vector3();
   private fireOn = false;
-  private lastDt = 0;
   private robotRest = new THREE.Vector3();
 
   /** behind the flash: hide the car, show her covered in foam with the face free, retarget the camera */

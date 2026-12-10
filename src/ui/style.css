@@ -285,10 +285,9 @@ header{background:#08080ad9;border-bottom:0}
 /* ten hearts: she starts up. The last empty hearts pulse first ("almost"), then the row catches fire */
 #heartsBox.almost .hearts i:not(.on){animation:heartAlmost .9s ease-in-out infinite}
 @keyframes heartAlmost{0%,100%{transform:scale(1);opacity:.7}50%{transform:scale(1.22);opacity:1;filter:drop-shadow(0 0 5px #ff3b47)}}
-#heartsBox.fire{box-shadow:0 0 18px #ff5a1f66,inset 0 0 12px #ff3b1f33;animation:boxFire 2.4s ease-in-out infinite}
-#heartsBox.fire .nm{text-shadow:0 0 12px #ff7a1a,0 0 26px #ff3b1f,0 0 2px #fff}
-#heartsBox.fire .hearts i,#heartsBox.fire.beat .hearts i.on:last-of-type{animation:heartFire .42s ease-in-out infinite alternate}
-#heartsBox.fire .hearts i:nth-child(odd){animation-delay:-.21s}
-#heartsBox.fire .hearts i:nth-child(3n){animation-duration:.37s}
-@keyframes heartFire{0%{transform:translateY(0) scale(1);filter:drop-shadow(0 0 4px #ff6a00) drop-shadow(0 -3px 4px #ffb000) hue-rotate(0deg) brightness(1.1)}100%{transform:translateY(-1px) scale(1.14);filter:drop-shadow(0 0 7px #ff3b00) drop-shadow(0 -6px 6px #ffd23a) hue-rotate(22deg) brightness(1.45)}}
-@keyframes boxFire{0%,100%{box-shadow:0 0 14px #ff5a1f55,inset 0 0 10px #ff3b1f22}50%{box-shadow:0 0 26px #ff7a1f88,inset 0 0 16px #ff5a1f44}}
+#heartsBox.fire{box-shadow:0 0 18px #ff1f2f55,inset 0 0 12px #ff1f2f22;animation:boxFire 2.4s ease-in-out infinite}
+#heartsBox.fire .nm{text-shadow:0 0 12px #ff2a3a,0 0 26px #ff1f2f,0 0 2px #fff}
+#heartsBox.fire .hearts i,#heartsBox.fire.beat .hearts i.on:last-of-type{animation:heartFire 1.1s ease-in-out infinite alternate}
+#heartsBox.fire .hearts i:nth-child(odd){animation-delay:-.55s}
+@keyframes heartFire{0%{transform:scale(1);filter:drop-shadow(0 0 3px #ff1f2f) brightness(1)}100%{transform:scale(1.1);filter:drop-shadow(0 0 7px #ff1f2f) drop-shadow(0 0 12px #ff3b47aa) brightness(1.25)}}
+@keyframes boxFire{0%,100%{box-shadow:0 0 12px #ff1f2f44,inset 0 0 8px #ff1f2f22}50%{box-shadow:0 0 22px #ff1f2f77,inset 0 0 14px #ff1f2f33}}
