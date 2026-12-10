@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { loadModel } from '../assets/loadModel';
 
 /** wheels of a car in the normalised model: metres, relative to the car's rest position (floor = 0) */
 export interface WheelDef {
@@ -12,6 +13,11 @@ export interface WheelDef {
   z: number[];
   /** tyre width as a share of the radius (measured; for a later spin of the real wheel) */
   w?: number;
+  /**
+   * a real wheel model (one wheel, axle along its z, hub face at -z) instead of the blurred disc: four copies
+   * sit over the car's own wheels, a touch bigger so they cover them, and roll for the whole drive-in
+   */
+  model?: string;
 }
 
 /**
@@ -35,6 +41,9 @@ export class WheelFX {
   private angle = 0;
   private lastZ: number | null = null;
   private speed = 0;
+  /** model wheels: a holder per wheel (turned so the hub faces out) with the spinning wheel inside */
+  private spinners: THREE.Object3D[] = [];
+  private loadId = 0;
 
   constructor(scene: THREE.Scene, private camera?: THREE.Camera) {
     this.mat = new THREE.MeshStandardMaterial({
@@ -49,10 +58,31 @@ export class WheelFX {
   setup(def: WheelDef | undefined) {
     for (const d of this.discs) { this.inner.remove(d); d.geometry.dispose(); }
     for (const m of this.mats) m.dispose();
-    this.discs = []; this.mats = [];
+    for (const s of this.spinners) this.inner.remove(s.parent!);
+    this.discs = []; this.mats = []; this.spinners = [];
     this.def = def ?? null;
     this.lastZ = null;
+    const id = ++this.loadId;
     if (!def) return;
+    if (def.model) {
+      const D = def.y * 2 * 1.03; // tyre diameter, a little over the car's own wheel
+      loadModel(def.model, D, 0, 'height').then((m) => {
+        if (id !== this.loadId) return;
+        const size = new THREE.Box3().setFromObject(m.root).getSize(new THREE.Vector3());
+        m.root.position.y -= D / 2; // centred on the axle (loadModel stood it on the floor)
+        for (const z of def.z) for (const side of [1, -1]) {
+          const holder = new THREE.Group(), spin = new THREE.Group();
+          holder.position.set(side * (def.x - size.z / 2), def.y, z);
+          holder.rotation.y = -side * Math.PI / 2; // hub (-z) outwards
+          spin.add(side === 1 ? m.root : m.root.clone());
+          spin.userData.side = side;
+          holder.add(spin);
+          this.inner.add(holder);
+          this.spinners.push(spin);
+        }
+      }).catch((e) => console.warn('[wheels]', e));
+      return;
+    }
     const geo = new THREE.CircleGeometry(def.r, 48);
     for (const z of def.z) for (const side of [1, -1]) {
       const mat = this.mat.clone(); this.mats.push(mat);
@@ -79,6 +109,12 @@ export class WheelFX {
     // rolling without slip: ω = v / r; the disc on the left side spins the other way in its own frame
     this.angle += (this.speed / this.def.y) * dt;
     for (const d of this.discs) d.rotation.z = this.angle * d.userData.side;
+    if (this.def.model) {
+      // the model wheels roll the whole drive-in (no fade: they look like the car's own wheels)
+      for (const w of this.spinners) w.rotation.z = -this.angle * w.userData.side;
+      this.group.visible = this.spinners.length > 0;
+      return;
+    }
     const a = Math.min(1, Math.abs(this.speed) / 0.6);
     this.group.visible = a > 0.01;
     if (!this.group.visible) return;
