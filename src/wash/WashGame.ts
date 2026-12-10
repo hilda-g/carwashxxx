@@ -309,6 +309,8 @@ export class WashGame implements PointerClaim {
     if (this.robot) {
       const c = new THREE.Color(def.robot?.lampColor ?? '#000');
       this.robot.uniforms.uLampTint.value.set(c.r, c.g, c.b, def.robot?.lampColor ? def.robot.lampGain ?? 6 : 0);
+      const z = new THREE.Color(def.robot?.zap ?? '#000');
+      this.robot.uniforms.uZap.value.set(z.r, z.g, z.b, def.robot?.zap ? 6 : 0);
     }
     if (this.robot) {
       this.lift.fit(this.robot.model.height);

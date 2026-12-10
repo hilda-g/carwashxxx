@@ -33,6 +33,8 @@ export interface WashUniforms {
   uLampOn: { value: number };
   /** rgb = a set colour for her lamps, a = its strength (0 = glow in the texture's own colour) */
   uLampTint: { value: THREE.Vector4 };
+  /** rgb = colour of the current running over her once she's started, a = strength (0 = none) */
+  uZap: { value: THREE.Vector4 };
 }
 
 const NOISE = /* glsl */ `
@@ -182,7 +184,7 @@ export function applyWashShader(material: THREE.MeshStandardMaterial, u: WashUni
 
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>
-        uniform float uLampOn; uniform vec4 uLampTint; varying float vLamp;
+        uniform float uLampOn; uniform vec4 uLampTint, uZap; varying float vLamp;
         uniform sampler2D uMask, uReach; uniform float uCarH, uTime, uHint, uSweep, uSweepOn, uBuffOn, uWater, uBlushR, uBlushT, uHoseOn; uniform vec3 uBlushPos, uHosePos; uniform int uHintMode; uniform vec3 uBuffPos;
         varying vec2 vWashUv; varying vec3 vWashPos; varying vec3 vWashN;
         ${NOISE}
@@ -324,6 +326,16 @@ export function applyWashShader(material: THREE.MeshStandardMaterial, u: WashUni
           else
             totalEmissiveRadiance += hue * (2.2 + 5.0 * smoothstep(0.3, 0.6, lum)) * smoothstep(0.06, 0.22, mx) * vLamp * uLampOn;
         }
+        // an electric current runs up over her every few seconds once she's started: thin wiggly arcs in a band
+        if (uZap.a > 0.0 && uLampOn > 0.001) {
+          vec3 q = vWashPos / uCarH * 7.0;
+          float n = wNoise(q + vec3(0.0, uTime * 1.3, uTime * 0.7)) * 0.65 + wNoise(q * 2.3 - vec3(uTime * 2.1)) * 0.35;
+          float arc = 1.0 - smoothstep(0.0, 0.025, abs(n - 0.5));
+          float ph = fract(uTime / 2.6), hh = vWashPos.y / uCarH;
+          float wave = exp(-pow((hh - (ph * 1.5 - 0.25)) / 0.1, 2.0));
+          float crackle = 0.75 + 0.25 * wHash(vec3(floor(uTime * 30.0), 1.0, 2.0));
+          totalEmissiveRadiance += uZap.rgb * uZap.a * arc * wave * crackle * uLampOn;
+        }
         // pulse on reachable spots that still need the current tool
         vec2 rc = texture2D(uReach, vWashUv).rg;
         float reach = step(0.03, rc.r) * step(0.5, rc.g); // same rule as PaintMask (PAINTABLE + exterior)
@@ -361,6 +373,6 @@ export function makeWashUniforms(): WashUniforms {
     uTime: { value: 0 }, uHint: { value: 0 }, uHintMode: { value: 0 }, uSweep: { value: -9 }, uSweepOn: { value: 0 },
     uBuffPos: { value: new THREE.Vector3() }, uBuffOn: { value: 0 }, uWater: { value: 1 },
     uBlushPos: { value: new THREE.Vector3() }, uBlushR: { value: 0.3 }, uBlushT: { value: -99 },
-    uHosePos: { value: new THREE.Vector3(0, -99, 0) }, uHoseOn: { value: 0 }, uLampOn: { value: 0 }, uLampTint: { value: new THREE.Vector4(0, 0, 0, 0) },
+    uHosePos: { value: new THREE.Vector3(0, -99, 0) }, uHoseOn: { value: 0 }, uLampOn: { value: 0 }, uLampTint: { value: new THREE.Vector4(0, 0, 0, 0) }, uZap: { value: new THREE.Vector4(0, 0, 0, 0) },
   };
 }

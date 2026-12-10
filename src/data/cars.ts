@@ -58,6 +58,8 @@ export interface CarDef {
     /** a set glow colour for her lamps (e.g. dark tail lights that would barely show) and its strength (default 6) */
     lampColor?: string;
     lampGain?: number;
+    /** colour of an electric current that runs over her body once she's started (none if unset) */
+    zap?: string;
     /** tailpipes in mesh coordinates: where the smoke comes out and which way it blows */
     exhaust?: { at: [number, number, number]; dir: [number, number, number] }[];
   };
@@ -210,7 +212,8 @@ export const CARS: CarDef[] = [
     robot: { url: 'assets/cars/wendora/robot.glb', height: 3.2, rotY: 0,
       // the van's tail lights, the red clip in her hair, the amber lights on her arms and shoulders, the red ones on her feet
       lamps: [[-0.618, -0.106, -0.019], [-0.277, -0.106, 0.196], [0.345, 0.466, -0.058], [0.277, -0.34, 0.167],
-        [0.198, -0.156, 0.109], [0.589, -0.14, -0.157], [-0.931, -0.529, 0.391], [-0.789, -0.529, 0.517]], lampR: 0.07 },
+        [0.251, -0.106, -0.118], [0.589, -0.14, -0.157], [-0.931, -0.529, 0.391], [-0.789, -0.529, 0.517],
+        [0.724, -0.363, -0.395], [-0.419, -0.51, 0.304]], lampR: 0.07 }, // both chest lamps, forearms, the shin lamp
     engine: { cyl: 8, idle: 600, rev: 3600, rough: 0.35, drive: 3.2 }, // a big, grumbling van V8
     // on all fours, the van on her back: head at +x looking at the player, hips and knees towards -x
     life: {
@@ -419,7 +422,7 @@ export const CARS: CarDef[] = [
     name: { ru: 'Тоя', en: 'Toya' }, // placeholder name: a cheerful martial-arts girl
     car: 'assets/cars/toyota/car.glb',
     robot: { url: 'assets/cars/toyota/robot.glb', height: 3.9, rotY: 0,
-      lamps: [[-0.051, 0.395, -0.217], [0.537, 0.408, -0.443]], lampR: 0.1 }, // the headlights on her shoulders
+      lamps: [[-0.051, 0.395, -0.217], [0.537, 0.408, -0.443], [0.51, 0.405, -0.682], [-0.08, 0.398, -0.459]], lampR: 0.1 }, // the headlights on her shoulders, front and back
     engine: { cyl: 6, idle: 900, rev: 7200, rough: 0.2, drive: 1.8, turbo: 1 }, // a turbo six that whistles
     // fighting stance: wide legs, one hand raised by her face, the other low and open, ribbons from the hair buns
     life: {
@@ -472,7 +475,9 @@ export const CARS: CarDef[] = [
     car: 'assets/cars/dmc/car.glb',
     robot: { url: 'assets/cars/dmc/robot.glb', height: 3.6, rotY: 0,
       // the tail lights on her rear and the lights at the tips of the gull-wing doors
-      lamps: [[0.169, -0.311, 0.376], [0.26, -0.31, 0.25], [-0.5, 0.277, 0.768], [0.53, 0.39, -0.69]], lampR: 0.08 },
+      lamps: [[0.169, -0.311, 0.376], [0.26, -0.31, 0.25], [0.28, -0.31, 0.17], [0.304, -0.31, -0.12], [0.295, -0.31, -0.21], [0.285, -0.31, -0.27],
+        [-0.5, 0.277, 0.768], [0.53, 0.39, -0.69]], lampR: 0.08,
+      zap: '#4fb8ff' }, // blue current runs over her body once she's started
     engine: { cyl: 6, idle: 800, rev: 5000, rough: 0.3, drive: 1.6 }, // a soft V6
     // kneeling, turned three-quarters, hands on her thighs, the gull-wing doors spread from her back, tail lights on her rear
     life: {
@@ -486,7 +491,7 @@ export const CARS: CarDef[] = [
       lidSkin: '#d9d6dc', lidShadow: '#9d93a6',
       bounce: [-0.65, -0.4],
       hips: { pivot: [0, 0, 0.05], axis: [0.45, -0.6, 0.66], band: [0.05, 0.35], floor: [-0.8, -0.55] },
-      chest: { c: [-0.4, 0.28, 0.2], r: [0.1, 0.2], dir: [0, 1, 0.3], amp: 0.01 },
+      chest: { c: [-0.4, 0.27, 0.07], s: [0.8, 0.8, 1.4], r: [0.12, 0.2], dir: [-0.5, 1, 0], amp: 0.012 }, // both breasts (she faces -x)
       wings: [
         { pivot: [-0.165, 0.317, 0.318], seed: [-0.48, 0.35, 0.76], box: [[-0.7, 0.2, 0.3], [0, 0.55, 0.9]] },
         { pivot: [0.053, 0.413, -0.29], seed: [0.527, 0.383, -0.682], box: [[0.05, 0.25, -0.85], [0.75, 0.65, -0.25]] },
@@ -530,8 +535,10 @@ export const CARS: CarDef[] = [
     car: 'assets/cars/hammer/car.glb',
     robot: { url: 'assets/cars/hammer/robot.glb', height: 3.7, rotY: 0,
       // helmet light bar, grille headlights and small lamps on her chest, shoulder lamps
-      lamps: [[-0.104, 0.818, -0.33], [0.05, 0.83, -0.33], [0.2, 0.81, -0.33], [-0.18, -0.03, -0.026], [0.269, -0.03, -0.036],
-        [-0.119, 0.07, -0.071], [0.219, 0.07, -0.07], [-0.329, 0.251, -0.252], [0.319, 0.311, -0.297]], lampR: 0.06 },
+      lamps: [[-0.075, 0.772, -0.33], [0.085, 0.75, -0.32], [0.25, 0.723, -0.32], [-0.129, 0.452, -0.348], [0.198, 0.386, -0.354],
+        [-0.2, -0.07, -0.03], [0.3, -0.075, -0.034], [-0.165, 0.04, -0.072], [0.27, 0.038, -0.083],
+        [-0.33, 0.235, -0.238], [-0.245, 0.21, -0.25], [0.32, 0.275, -0.247], [0.345, 0.24, -0.2]], lampR: 0.08,
+      lampColor: '#ffcf6a', lampGain: 8 }, // warm white: her lenses are already bright yellow, so they need a real glow
     engine: { cyl: 8, idle: 650, rev: 4600, rough: 0.4, drive: 2.4 }, // a big army V8
     // sitting, one knee up with her hand resting on it, the other hand on the floor, helmet with an antenna
     life: {
