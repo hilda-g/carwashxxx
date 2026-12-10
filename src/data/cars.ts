@@ -431,6 +431,24 @@ export const CARS: CarDef[] = [
     name: { ru: 'Делла', en: 'Della' }, // placeholder name: a retro-futurist from the future
     car: 'assets/cars/dmc/car.glb',
     robot: { url: 'assets/cars/dmc/robot.glb', height: 3.6, rotY: 0 },
+    // kneeling, turned three-quarters, hands on her thighs, the gull-wing doors spread from her back, tail lights on her rear
+    life: {
+      neck: [-0.35, 0.45, -0.03], neckBand: [5, 6], neckR: [0.1, 0.16], headBand: [0.62, 0.72],
+      headBall: { c: [-0.42, 0.7, -0.02], r: [0.26, 0.36] },
+      look: [0.2, 0.1, 1], hip: [0, 0, 0], hipBand: [5, 6], // no upper-body sway: the hands rest on her thighs
+      eyes: [
+        { c: [-0.346, 0.664, 0.152], tilt: 27, a: 0.046, up: 0.016, down: 0.02 },
+        { c: [-0.481, 0.604, 0.222], tilt: 0, a: 0.023, up: 0.016, down: 0.018 },
+      ],
+      lidSkin: '#d9d6dc', lidShadow: '#9d93a6',
+      bounce: [-0.65, -0.4],
+      hips: { pivot: [0, 0, 0.05], axis: [0.45, -0.6, 0.66], band: [0.05, 0.35], floor: [-0.8, -0.55] },
+      chest: { c: [-0.4, 0.28, 0.2], r: [0.1, 0.2], dir: [0, 1, 0.3], amp: 0.01 },
+      wings: [
+        { pivot: [-0.165, 0.317, 0.318], seed: [-0.48, 0.35, 0.76], box: [[-0.7, 0.2, 0.3], [0, 0.55, 0.9]] },
+        { pivot: [0.053, 0.413, -0.29], seed: [0.527, 0.383, -0.682], box: [[0.05, 0.25, -0.85], [0.75, 0.65, -0.25]] },
+      ],
+    },
     zones: [
       { id: 'face', at: 'head', r: 0.08, rude: ['hose'], lines: {
         hose: [{ ru: 'Ты замкнёшь мне схемы!', en: "You'll short my circuits!" }],

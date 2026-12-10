@@ -69,6 +69,11 @@ export interface LifeDef {
    * the chest rises along `dir` with each breath (`amp` mesh units) and wobbles a little after the hip bob
    */
   chest?: { c: V3; s?: V3; r: [number, number]; dir?: V3; amp?: number };
+  /**
+   * wings (gull-wing doors): the piece connected to `seed` inside `box` flaps slowly up and down about
+   * `pivot` (its inner end), `deg` degrees; it eases in over the first few cm so it bends off the body
+   */
+  wings?: { pivot: V3; seed: V3; box: [V3, V3]; deg?: number; phase?: number }[];
   /** closed eyelid colours (sRGB hex): skin and the eyeshadow near the lashes */
   lidSkin?: string;
   lidShadow?: string;
@@ -89,6 +94,7 @@ export class RobotLife {
   private wHips: Float32Array | null = null;
   private wHair: Float32Array | null = null;
   private wChest: Float32Array | null = null;
+  private wings: { w: Float32Array; pivot: THREE.Vector3; axis: THREE.Vector3; deg: number; phase: number; m: THREE.Matrix3 }[] = [];
   private chestDir = new THREE.Vector3(0, 1, 0.3).normalize();
   private chestAmp = 0.008;
   /** the chest's own spring: follows the hip bob a beat late, so it overshoots a little */
@@ -211,6 +217,18 @@ export class RobotLife {
         const d = Math.hypot((this.rest[i * 3] - ch.c[0]) / s[0], (this.rest[i * 3 + 1] - ch.c[1]) / s[1], (this.rest[i * 3 + 2] - ch.c[2]) / s[2]);
         this.wChest[i] = 1 - ss(ch.r[0], ch.r[1], d);
       }
+    }
+    for (const wd of def.wings ?? []) {
+      const mask = this.floodMask(wd.seed, wd.box, g.index);
+      const pivot = new THREE.Vector3(...wd.pivot), dir = new THREE.Vector3(...wd.seed).sub(pivot).normalize();
+      const axis = new THREE.Vector3().crossVectors(dir, new THREE.Vector3(0, 1, 0)).normalize();
+      const w = new Float32Array(n);
+      for (let i = 0; i < n; i++) {
+        if (!mask[i]) continue;
+        const along = (this.rest[i * 3] - pivot.x) * dir.x + (this.rest[i * 3 + 1] - pivot.y) * dir.y + (this.rest[i * 3 + 2] - pivot.z) * dir.z;
+        w[i] = ss(0, 0.12, along);
+      }
+      this.wings.push({ w, pivot, axis, deg: wd.deg ?? 4, phase: wd.phase ?? 0, m: new THREE.Matrix3() });
     }
     if (def.hand) this.wHand = this.handWeights(def.hand, g.index);
 
@@ -414,6 +432,11 @@ export class RobotLife {
       const breath = 0.5 - 0.5 * Math.cos(t * 1.6);
       this.chestNow = this.chestAmp * breath + (j.y - bob.y) * 1.6;
     }
+    // --- wings: a slow, uneven flap (a lift with each breath of the hips)
+    for (const wg of this.wings) {
+      const a = D(wg.deg) * (0.65 * Math.sin(t * 0.75 + wg.phase) + 0.35 * Math.sin(t * 1.4 + wg.phase * 2 + 1)) - bob.y * 3;
+      wg.m.setFromMatrix4(this.m4.makeRotationAxis(wg.axis, a));
+    }
     // --- hand: a slow flex of the wrist, now and then a little flick of the fingers
     const f = this.flick;
     if (this.wHand && t >= f.next) { f.v += 2.2; f.next = t + 3 + Math.random() * 4; }
@@ -466,7 +489,7 @@ export class RobotLife {
     const wH = this.wHead, wB = this.wBody, wK = this.wHand, wY = this.wBounce, wP = this.wHips;
     const S = this.mHips.elements, px = this.hipsPivot.x, py = this.hipsPivot.y, pz = this.hipsPivot.z;
     const wR = this.wHair, hA = this.hairAmp, tt = this.tNow;
-    const wC = this.wChest, cd = this.chestDir, ca = this.chestNow;
+    const wC = this.wChest, cd = this.chestDir, ca = this.chestNow, wgs = this.wings;
     for (let i = 0, j = 0; i < wH.length; i++, j += 3) {
       let x = R[j], y = R[j + 1], z = R[j + 2], a = RN[j], b = RN[j + 1], c = RN[j + 2];
       if (wY) y += dy * wY[i];
@@ -505,6 +528,16 @@ export class RobotLife {
         z += wh * (nz + H[2] * dx + H[5] * dy + H[8] * dz - z);
         const ra = H[0] * a + H[3] * b + H[6] * c, rb = H[1] * a + H[4] * b + H[7] * c, rc = H[2] * a + H[5] * b + H[8] * c;
         a += wh * (ra - a); b += wh * (rb - b); c += wh * (rc - c);
+      }
+      for (const wg of wgs) {
+        const ww = wg.w[i];
+        if (ww <= 0) continue;
+        const e = wg.m.elements, p = wg.pivot, dx = x - p.x, dy3 = y - p.y, dz = z - p.z;
+        x += ww * (p.x + e[0] * dx + e[3] * dy3 + e[6] * dz - x);
+        y += ww * (p.y + e[1] * dx + e[4] * dy3 + e[7] * dz - y);
+        z += ww * (p.z + e[2] * dx + e[5] * dy3 + e[8] * dz - z);
+        const ra = e[0] * a + e[3] * b + e[6] * c, rb = e[1] * a + e[4] * b + e[7] * c, rc = e[2] * a + e[5] * b + e[8] * c;
+        a += ww * (ra - a); b += ww * (rb - b); c += ww * (rc - c);
       }
       const wc = wC ? wC[i] : 0;
       if (wc > 0) { x += wc * cd.x * ca; y += wc * cd.y * ca; z += wc * cd.z * ca; }
