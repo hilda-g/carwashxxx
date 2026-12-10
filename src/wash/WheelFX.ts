@@ -10,12 +10,16 @@ export interface WheelDef {
   r: number;
   /** axle positions along the car */
   z: number[];
+  /** tyre width as a share of the radius (measured; for a later spin of the real wheel) */
+  w?: number;
 }
 
 /**
  * Fake spinning wheels for the short drive-in: a disc with a dark tyre ring and motion-blurred
  * spokes sits on the outer face of each wheel and spins with the car's speed. It fades in with
  * speed and is gone when the car stands still, so up close the real wheel is what you see.
+ * A flat disc seen from the side floats off the round tyre, so each disc also fades out the more
+ * edge-on the camera sees it: full face-on, gone below ~50° off the axle.
  */
 export class WheelFX {
   /** follows the car's root (position + body pitch); `inner` puts the discs back in rest coordinates */
@@ -23,12 +27,16 @@ export class WheelFX {
   private inner = new THREE.Group();
   private discs: THREE.Mesh[] = [];
   private mat: THREE.MeshStandardMaterial;
+  private mats: THREE.MeshStandardMaterial[] = [];
+  private tmpN = new THREE.Vector3();
+  private tmpP = new THREE.Vector3();
+  private tmpQ = new THREE.Quaternion();
   private def: WheelDef | null = null;
   private angle = 0;
   private lastZ: number | null = null;
   private speed = 0;
 
-  constructor(scene: THREE.Scene) {
+  constructor(scene: THREE.Scene, private camera?: THREE.Camera) {
     this.mat = new THREE.MeshStandardMaterial({
       map: makeTexture(), transparent: true, depthWrite: false, metalness: 0.55, roughness: 0.45,
       opacity: 0,
@@ -40,13 +48,15 @@ export class WheelFX {
 
   setup(def: WheelDef | undefined) {
     for (const d of this.discs) { this.inner.remove(d); d.geometry.dispose(); }
-    this.discs = [];
+    for (const m of this.mats) m.dispose();
+    this.discs = []; this.mats = [];
     this.def = def ?? null;
     this.lastZ = null;
     if (!def) return;
     const geo = new THREE.CircleGeometry(def.r, 48);
     for (const z of def.z) for (const side of [1, -1]) {
-      const m = new THREE.Mesh(geo, this.mat);
+      const mat = this.mat.clone(); this.mats.push(mat);
+      const m = new THREE.Mesh(geo, mat);
       m.position.set(side * (def.x + 0.004), def.y, z);
       m.rotation.y = side * Math.PI / 2;  // faces outwards
       m.userData.side = side;
@@ -70,8 +80,21 @@ export class WheelFX {
     this.angle += (this.speed / this.def.y) * dt;
     for (const d of this.discs) d.rotation.z = this.angle * d.userData.side;
     const a = Math.min(1, Math.abs(this.speed) / 0.6);
-    this.mat.opacity = a * 0.95;
     this.group.visible = a > 0.01;
+    if (!this.group.visible) return;
+    this.group.updateMatrixWorld(true);
+    const cam = this.camera?.position;
+    for (const d of this.discs) {
+      let face = 1;
+      if (cam) {
+        d.getWorldQuaternion(this.tmpQ); d.getWorldPosition(this.tmpP);
+        this.tmpN.set(0, 0, 1).applyQuaternion(this.tmpQ);
+        const f = this.tmpN.dot(this.tmpP.sub(cam).negate().normalize());   // 1 = facing the camera
+        face = THREE.MathUtils.smoothstep(f, 0.6, 0.85);
+      }
+      (d.material as THREE.MeshStandardMaterial).opacity = a * 0.95 * face;
+      d.visible = face > 0.01;
+    }
   }
 
   hide() { this.group.visible = false; this.lastZ = null; this.speed = 0; }

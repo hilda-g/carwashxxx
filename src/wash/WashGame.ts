@@ -200,7 +200,7 @@ export class WashGame implements PointerClaim {
       if (this.tut.wishStep) this.sayWishSoon(k ? 3.2 : 0.6); // her comment first, then the wish
     };
     this.tut.onEnd = () => { this.updateWishUI(); this.sayWishSoon(); };
-    this.wheels = new WheelFX(stage.scene);
+    this.wheels = new WheelFX(stage.scene, stage.camera);
     this.steam = new SteamFX(stage.scene);
     this.hero = new HeroLights(stage.scene);
     this.heartFx = new HeartFX(stage.scene);
@@ -254,7 +254,6 @@ export class WashGame implements PointerClaim {
     this.robot?.mask.dispose();
     this.life = null;
     this.def = def;
-    this.wheels.setup(def.wheels);
     const make = (model: LoadedModel, cabin: boolean): Subject => {
       const mesh = model.mesh;
       addFoamNormals(mesh.geometry);
@@ -293,6 +292,7 @@ export class WashGame implements PointerClaim {
     this.carRest.copy(carModel.root.position);
     if (robotModel) { this.robotRest.copy(robotModel.root.position); this.robotScale = robotModel.root.scale.x; }
     this.car = make(carModel, true);
+    this.wheels.setup(def.wheels);
     this.robot = robotModel ? make(robotModel, false) : null;
     if (this.robot) {
       this.lift.fit(this.robot.model.height);

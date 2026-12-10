@@ -203,7 +203,7 @@ export const CARS: CarDef[] = [
     artScale: 1.25,
     rotY: -Math.PI / 2,
     length: 2.55, // a van: shorter than the Impala but taller
-    wheels: { x: 0.555, y: 0.268, r: 0.15, z: [0.68, -0.85] }, // measured from the model's tyres
+    wheels: { x: 0.555, y: 0.268, r: 0.15, z: [0.68, -0.85], w: 0.55 }, // measured from the model's tyres
     orbit: { yaw: 0.6, pitch: 0.16, dist: 4.4 },
     demo: true,
     lines: {
@@ -414,7 +414,7 @@ export const CARS: CarDef[] = [
     art: 'assets/cars/hammer/art.webp',
     rotY: -Math.PI / 2,
     length: 2.8,
-    wheels: { x: 0.664, y: 0.336, r: 0.165, z: [0.86, -1.04] }, // measured from the model's tyres
+    wheels: { x: 0.664, y: 0.336, r: 0.165, z: [0.86, -1.04], w: 0.55 }, // measured from the model's tyres
     orbit: { yaw: 0.6, pitch: 0.14, dist: 4.4 },
     demo: false,
     lines: {
@@ -449,7 +449,7 @@ export const CARS: CarDef[] = [
     art: 'assets/cars/monster/art.webp',
     rotY: -Math.PI / 2,
     length: 3.0,
-    wheels: { x: 0.95, y: 0.504, r: 0.28, z: [0.86, -1.01] }, // measured from the model's tyres
+    wheels: { x: 0.95, y: 0.504, r: 0.28, z: [0.86, -1.01], w: 0.85 }, // measured from the model's tyres
     orbit: { yaw: 0.6, pitch: 0.14, dist: 4.4 },
     demo: false,
     lines: {
