@@ -159,20 +159,22 @@ export const CARS: CarDef[] = [
     name: { ru: 'Сакура', en: 'Sakura' }, // placeholder name: a cool samurai beauty, black lacquer and cherry blossoms
     car: 'assets/cars/chevrolet/car.glb',
     robot: { url: 'assets/cars/chevrolet/robot.glb', height: 4.2, rotY: 0,
-      lamps: [[0.488, 0.448, 0.146], [0.582, 0.413, -0.155]], lampR: 0.09, lampColor: '#ff2a5c', lampGain: 7 }, // the round tail lights on her rear, bright red-pink
+      lamps: [[0.45, 0.405, 0.31], [0.62, 0.387, 0.035]], lampR: 0.09, lampColor: '#ff2a5c', lampGain: 7 }, // the two pairs of round tail lights on her rear, bright red-pink
     engine: { cyl: 8, idle: 750, rev: 5200, rough: 0.5, drive: 2.6 }, // a muscle-car V8
-    // bent over, leaning on her katana: head at -x looking at the player, hips up at +x, legs straight
+    // bent over, one hand on her katana, a finger at her lips: head at -x looking at the player, hips up at +x
     life: {
-      neck: [-0.38, 0.7, 0.1], neckBand: [5, 6], neckR: [0.1, 0.16], headBand: [0.72, 0.8],
-      headBall: { c: [-0.43, 0.81, 0.12], r: [0.12, 0.28] },
-      look: [-0.2, -0.1, 1], hip: [0, 0, 0], hipBand: [5, 6], // no upper-body sway: the hands hold the katana
+      neck: [-0.42, 0.7, 0.04], neckBand: [5, 6], neckR: [0.1, 0.16], headBand: [0.9, 0.98],
+      // the whole face turns as one, and the finger at her lips goes with it (the forearm stays)
+      headBall: { c: [-0.44, 0.85, 0.03], r: [0.19, 0.3] },
+      look: [-0.2, 0, 1], hip: [0, 0, 0], hipBand: [5, 6], // no upper-body sway: one hand holds the katana
       eyes: [
-        { c: [-0.494, 0.849, 0.194], tilt: 17, a: 0.025, up: 0.013, down: 0.009 },
-        { c: [-0.388, 0.8125, 0.221], tilt: -20, a: 0.027, up: 0.012, down: 0.008 },
+        { c: [-0.496, 0.834, 0.037], tilt: 22, a: 0.02, up: 0.011, down: 0.008 },
+        { c: [-0.396, 0.792, 0.084], tilt: -15, a: 0.027, up: 0.012, down: 0.009 },
       ],
       lidSkin: '#efe0de', lidShadow: '#b89aa0',
       hips: { pivot: [0.05, 0.42, 0.1], axis: [1, 0, 0], band: [0.05, 0.3], floor: [-0.6, -0.1] },
-      hair: { seed: [-0.5, 0.3, -0.013], box: [[-0.68, -0.2, -0.25], [-0.32, 0.72, 0.3]], root: 0.7, len: 0.6, amp: 0.02 },
+      // the hair hanging behind her raised arm (the box keeps the arm, breast and face out: the mesh is one piece)
+      hair: { seed: [-0.509, 0.15, -0.181], box: [[-0.72, -0.2, -0.4], [-0.4, 0.74, -0.05]], root: 0.7, len: 0.6, amp: 0.02 },
     },
     zones: [
       { id: 'face', at: 'head', r: 0.08, rude: ['hose'], lines: {
