@@ -5,6 +5,22 @@ import { getLang } from '../i18n';
 
 type Loop = { src: AudioScheduledSourceNode[]; gain: GainNode; filter?: BiquadFilterNode };
 
+/** a synthesized engine: firing rate from rpm and cylinders, a lumpy half order, a distorted roar */
+export interface EngineSound {
+  cyl: number;
+  /** idle and the top of a blip, rpm */
+  idle: number;
+  rev: number;
+  /** lumpiness of the idle (0 smooth .. 1 a lopey cam) */
+  rough?: number;
+  /** how dirty the roar is (1 clean .. 4 raw) */
+  drive?: number;
+  /** turbo whistle (0 none .. 1 loud) */
+  turbo?: number;
+}
+/** when the engine catches and when she revs, seconds after the key turns (shared with the animation) */
+export const IGNITE = { catch: 0.75, revs: [1.25, 2.1, 2.5, 3.55] };
+
 export class GameAudio {
   private ctx: AudioContext | null = null;
   private sfxBus!: GainNode;
@@ -120,6 +136,61 @@ export class GameAudio {
       return [o, lfo];
     }, (ctx) => { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 240; return f; });
     this.set(l, level * 0.35, 0.15);
+  }
+
+  private eng: { srcs: AudioScheduledSourceNode[]; out: GainNode } | null = null;
+
+  /** the key turns: the starter cranks, she catches, revs a few times and settles into a quiet idle that stays */
+  ignite(p: EngineSound) {
+    if (!this.ctx) return;
+    this.stopEngine(0.05);
+    const ctx = this.ctx, t0 = ctx.currentTime + 0.02;
+    for (let i = 0; i < 3; i++) { this.burst(0.15, 0.16, 'bandpass', 1100, 600, 2.5, i * 0.21); this.tone(64, 46, 0.14, 0.1, 'square', i * 0.21); }
+    const out = ctx.createGain(); out.gain.value = 0; out.connect(this.sfxBus);
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 3; lp.connect(out);
+    const shaper = ctx.createWaveShaper(), k = (p.drive ?? 2) * 8, n = 1024, curve = new Float32Array(n);
+    for (let i = 0; i < n; i++) { const x = (i / (n - 1)) * 2 - 1; curve[i] = ((1 + k) * x) / (1 + k * Math.abs(x)); }
+    shaper.curve = curve; shaper.connect(lp);
+    const pre = ctx.createGain(); pre.gain.value = 0.5; pre.connect(shaper);
+    const am = ctx.createGain(); am.gain.value = 1; am.connect(pre);
+    const o1 = ctx.createOscillator(); o1.type = 'sawtooth'; o1.connect(am);
+    const o2 = ctx.createOscillator(); o2.type = 'square'; const g2 = ctx.createGain(); g2.gain.value = 0.45; o2.connect(g2); g2.connect(am);
+    // the lope: loudness wobbling at half the crank speed
+    const lfo = ctx.createOscillator(); lfo.type = 'triangle'; const lg = ctx.createGain(); lg.gain.value = (p.rough ?? 0.4) * 0.7; lfo.connect(lg); lg.connect(am.gain);
+    // exhaust breath
+    const ns = ctx.createBufferSource(); ns.buffer = this.noise; ns.loop = true;
+    const nf = ctx.createBiquadFilter(); nf.type = 'bandpass'; nf.Q.value = 0.9; const ng = ctx.createGain(); ng.gain.value = 0.18;
+    ns.connect(nf); nf.connect(ng); ng.connect(lp);
+    // turbo whistle
+    const tw = ctx.createOscillator(); tw.type = 'sine'; const tg = ctx.createGain(); tg.gain.value = 0; tw.connect(tg); tg.connect(out);
+    const fire = (rpm: number) => (rpm / 60) * (p.cyl / 2);
+    const set = (at: number, rpm: number, tc: number) => {
+      o1.frequency.setTargetAtTime(fire(rpm), at, tc); o2.frequency.setTargetAtTime(fire(rpm) / 2, at, tc);
+      lfo.frequency.setTargetAtTime(rpm / 120, at, tc);
+      lp.frequency.setTargetAtTime(200 + rpm * 0.33, at, tc); nf.frequency.setTargetAtTime(250 + rpm * 0.45, at, tc);
+      tw.frequency.setTargetAtTime(900 + rpm * 0.9, at, tc);
+      tg.gain.setTargetAtTime((p.turbo ?? 0) * 0.05 * Math.max(0, rpm - p.idle) / (p.rev - p.idle), at, tc * 1.6);
+    };
+    set(t0, p.idle * 0.3, 0.005);
+    const c = t0 + IGNITE.catch;
+    set(c, p.idle * 2, 0.05); set(c + 0.3, p.idle, 0.2);
+    for (const r of IGNITE.revs) { set(t0 + r, p.rev * (0.75 + Math.random() * 0.25), 0.07); set(t0 + r + 0.24, p.idle * 1.1, 0.16); }
+    const last = t0 + IGNITE.revs[IGNITE.revs.length - 1];
+    set(last + 0.8, p.idle, 0.4);
+    out.gain.setValueAtTime(0, t0); out.gain.setTargetAtTime(0.45, c, 0.03);
+    out.gain.setTargetAtTime(0.13, last + 1.2, 0.9); // she keeps purring quietly
+    const srcs = [o1, o2, lfo, ns, tw];
+    for (const s of srcs) s.start(t0);
+    this.eng = { srcs, out };
+  }
+
+  /** the idle dies down (end of the wash, another car) */
+  stopEngine(fade = 0.8) {
+    if (!this.eng || !this.ctx) return;
+    const e = this.eng, t = this.ctx.currentTime;
+    this.eng = null;
+    e.out.gain.cancelScheduledValues(t); e.out.gain.setTargetAtTime(0, t, fade / 3);
+    for (const s of e.srcs) s.stop(t + fade + 0.3);
   }
 
   stopLoops() { for (const l of Object.values(this.loops)) this.set(l, 0, 0.05); }

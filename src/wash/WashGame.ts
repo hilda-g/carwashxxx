@@ -10,7 +10,7 @@ import { RobotLife } from './RobotLife';
 import { FoamFX } from './FoamFX';
 import { CarGlass } from './glass';
 import { Tutorial } from '../ui/Tutorial';
-import { addFoamNormals, applyWashShader, makeWashUniforms, type WashUniforms } from './surfaceShader';
+import { addFoamNormals, addLampWeights, applyWashShader, makeWashUniforms, type WashUniforms } from './surfaceShader';
 import { markExterior } from './exterior';
 import { HoseFX } from './HoseFX';
 import { ClothFX } from './ClothFX';
@@ -22,12 +22,16 @@ import { Reactions } from './Reactions';
 import { HeartFX } from './HeartFX';
 import { WheelFX } from './WheelFX';
 import { FireTrailFX } from './FireTrailFX';
-import { audio } from '../audio/Audio';
+import { audio, IGNITE, type EngineSound } from '../audio/Audio';
 import { t as tx, tr, type Key, type L } from '../i18n';
 import { Lift, LIFT_EYE } from '../scene/Lift';
 
 THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
 THREE.Mesh.prototype.raycast = acceleratedRaycast;
+
+/** a plain V8 for robots without their own engine sound */
+const DEFAULT_ENGINE: EngineSound = { cyl: 8, idle: 700, rev: 4500, rough: 0.4, drive: 2 };
+const IGNITE_LINE = { ru: 'Ох… ты меня завёл.', en: 'Oh… you got me going.' };
 
 type Step = 'arrive' | 'foam' | 'trans' | 'comic' | 'rinse' | 'polish' | 'final' | 'done';
 type Tool = BrushMode;
@@ -134,7 +138,7 @@ export class WashGame implements PointerClaim {
   /** a comic to show right after the transformation (behind the flash); null = none */
   transformComic: (def: CarDef) => Promise<void> | null = () => null;
   /** the wash is complete; return true if a screen was shown instead of the done panel */
-  finished: (def: CarDef, result: { seconds: number; hearts: number; secrets: number; secretsTotal: number; wishes: number; wishesTotal: number }) => boolean = () => false;
+  finished: (def: CarDef, result: { seconds: number; hearts: number; ignited: boolean; secrets: number; secretsTotal: number; wishes: number; wishesTotal: number }) => boolean = () => false;
   private washStart = 0;
   private lift: Lift;
   private drips: DripFX;
@@ -297,6 +301,8 @@ export class WashGame implements PointerClaim {
     this.car = make(carModel, true);
     this.wheels.setup(def.wheels);
     this.robot = robotModel ? make(robotModel, false) : null;
+    this.unignite();
+    if (this.robot && def.robot?.lamps) addLampWeights(this.robot.model.mesh.geometry, def.robot.lamps, def.robot.lampR ?? 0.05);
     if (this.robot) {
       this.lift.fit(this.robot.model.height);
       bake(this.robot, carModel, true);
@@ -361,6 +367,7 @@ export class WashGame implements PointerClaim {
 
   /** @param arrive the car drives in through the entrance first (new car); false = wash it again in place */
   restart(arrive = false) {
+    this.unignite();
     this.active = 'car';
     this.car?.mask.reset();
     this.robot?.mask.reset();
@@ -396,6 +403,7 @@ export class WashGame implements PointerClaim {
     if (this.line && this.def) audio.say(this.def.id, lineKey);
     if (s === 'trans') audio.transformStart();
     if (s === 'final') audio.shine();
+    if (s === 'done') audio.stopEngine(1.5);
     if (s === 'arrive') audio.door();
     if (s !== 'arrive') { audio.engine(0); this.wheels.hide(); if (this.fireOn) { this.fire.stop(); this.fireOn = false; } }
     this.uniforms.uHint.value = 0;
@@ -404,7 +412,7 @@ export class WashGame implements PointerClaim {
     this.orbit.auto = s === 'final' ? 0.6 : 0;
     this.tool = STEPS[s].tool; // the step's tool is in hand right away
     let handled = false;
-    if (s === 'done' && this.def) handled = this.finished(this.def, { seconds: (performance.now() - this.washStart) / 1000, hearts: this.reactions.hearts, secrets: this.reactions.secretsFound.size, secretsTotal: this.reactions.secretsTotal, wishes: this.reactions.wishesMet.size, wishesTotal: this.reactions.wishesTotal });
+    if (s === 'done' && this.def) handled = this.finished(this.def, { seconds: (performance.now() - this.washStart) / 1000, hearts: this.reactions.hearts, ignited: this.ignitedAt > 0, secrets: this.reactions.secretsFound.size, secretsTotal: this.reactions.secretsTotal, wishes: this.reactions.wishesMet.size, wishesTotal: this.reactions.wishesTotal });
     // her wish comes a beat after the rinse line; the first time, the tutorial comes first and brings it
     this.wishSaid = false;
     if (this.tut.active && s !== (this.tut.which === 'car' ? 'foam' : 'rinse')) this.tut.end(); // its phase is over
@@ -524,6 +532,53 @@ export class WashGame implements PointerClaim {
       this.toastUntil = t + 2.5;
     }
     this.updateWishUI(); // a quest may be done, the hearts changed
+    if (!this.ignitedAt && this.reactions.hearts >= 10) this.ignite(t);
+  }
+
+  // ---------- full heart scale: she starts up ----------
+  /** when the key turned (0 = not this wash) and which rev blips have fired */
+  private ignitedAt = 0;
+  private revsDone = 0;
+  private igniteSaid = false;
+
+  /** ten hearts: the engine starts, her lamps light up, she shudders and revs; it stays on until the end */
+  private ignite(t: number) {
+    if (!this.def) return;
+    this.ignitedAt = t; this.revsDone = 0; this.igniteSaid = false;
+    audio.ignite(this.def.engine ?? DEFAULT_ENGINE);
+  }
+
+  private unignite() {
+    this.ignitedAt = 0;
+    audio.stopEngine(0.3);
+    if (this.robot) this.robot.uniforms.uLampOn.value = 0;
+    if (this.life) this.life.shake = 0;
+    this.canvas.parentElement?.querySelector('#heartsBox')?.classList.remove('fire', 'almost');
+  }
+
+  /** every frame while she runs: lamps, shudder, rev jolts, the fiery hearts */
+  private igniteFrame(t: number) {
+    const box = this.canvas.parentElement?.querySelector<HTMLElement>('#heartsBox');
+    box?.classList.toggle('almost', !this.ignitedAt && this.reactions.hearts >= 8);
+    if (!this.ignitedAt || !this.robot) return;
+    const k = t - this.ignitedAt, C = IGNITE.catch;
+    // the starter: tiny jolts; then she catches with a big one
+    if (this.life) this.life.shake = k < C ? 0.002 * (Math.sin(k * 30) > 0 ? 1 : 0) : k < IGNITE.revs[IGNITE.revs.length - 1] + 1.2 ? 0.0045 : 0.002;
+    while (this.revsDone < IGNITE.revs.length && k >= IGNITE.revs[this.revsDone]) {
+      this.revsDone++; this.life?.rev(1); this.orbit.shake(0.004);
+    }
+    if (k >= C && box && !box.classList.contains('fire')) {
+      box.classList.add('fire'); this.life?.rev(1.4); this.life?.reactTo(true, t); this.orbit.shake(0.006);
+    }
+    // lamps: flicker on as she catches, then a steady glow with a faint pulse of the idle
+    const on = k < C ? 0 : k < C + 0.45 ? (Math.random() < 0.55 ? 1 : 0.15) : 1;
+    this.robot.uniforms.uLampOn.value = on * (0.92 + 0.08 * Math.sin(t * 40));
+    if (!this.igniteSaid && k > C + 0.5 && this.def) {
+      this.igniteSaid = true;
+      const line = this.def.lines.ignite ?? IGNITE_LINE;
+      this.say(tr(line)); this.sayUntil = t + 4;
+      audio.say(this.def.id, 'ignite');
+    }
   }
 
   /** dev: show the touch zones as wire spheres */
@@ -1040,6 +1095,7 @@ export class WashGame implements PointerClaim {
     if (this.robot && this.active === 'robot' && this.step !== 'trans') {
       this.setRobotScale(1, 1 + Math.sin(t * 1.6) * 0.004);
     }
+    this.igniteFrame(t);
     // she looks at the player, sways, blinks (never during the transformation)
     if (this.life) {
       if (this.robot && this.active === 'robot' && this.step !== 'trans') this.life.update(dt, t, this.stage.camera.position);

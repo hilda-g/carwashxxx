@@ -29,6 +29,8 @@ export interface WashUniforms {
   /** where the hose jet hits and how hard it is running (0..1): foamy water runs down below it */
   uHosePos: { value: THREE.Vector3 };
   uHoseOn: { value: number };
+  /** her lamps light up (0 off .. 1 on; vertices marked by addLampWeights) */
+  uLampOn: { value: number };
 }
 
 const NOISE = /* glsl */ `
@@ -149,21 +151,36 @@ export function patchDepthForFoam(material: THREE.Material, u: Pick<WashUniforms
   material.needsUpdate = true;
 }
 
+/** marks her lamps: vertices within `r` of any of `lamps` (mesh-local) glow when uLampOn rises */
+export function addLampWeights(geo: THREE.BufferGeometry, lamps: [number, number, number][], r: number) {
+  const P = geo.attributes.position, n = P.count, w = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const x = P.getX(i), y = P.getY(i), z = P.getZ(i);
+    for (const l of lamps) {
+      const d = Math.hypot(x - l[0], y - l[1], z - l[2]);
+      if (d < r) w[i] = Math.max(w[i], 1 - Math.pow(d / r, 4));
+    }
+  }
+  geo.setAttribute('lampW', new THREE.BufferAttribute(w, 1));
+}
+
 export function applyWashShader(material: THREE.MeshStandardMaterial, u: WashUniforms) {
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, u);
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>
         ${FOAM_PUSH}
+        attribute float lampW; varying float vLamp;
         varying vec2 vWashUv; varying vec3 vWashPos; varying vec3 vWashN;`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
-        vWashUv = uv;
+        vWashUv = uv; vLamp = lampW;
         vWashN = normalize(mat3(modelMatrix) * objectNormal);
         transformed += wFoamPush(position, objectNormal, uv);
         vWashPos = (modelMatrix * vec4(transformed, 1.0)).xyz;`);
 
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>
+        uniform float uLampOn; varying float vLamp;
         uniform sampler2D uMask, uReach; uniform float uCarH, uTime, uHint, uSweep, uSweepOn, uBuffOn, uWater, uBlushR, uBlushT, uHoseOn; uniform vec3 uBlushPos, uHosePos; uniform int uHintMode; uniform vec3 uBuffPos;
         varying vec2 vWashUv; varying vec3 vWashPos; varying vec3 vWashN;
         ${NOISE}
@@ -294,6 +311,11 @@ export function applyWashShader(material: THREE.MeshStandardMaterial, u: WashUni
           material.clearcoatRoughness = mix(material.clearcoatRoughness, 0.0525 + geometryRoughness, wGloss);
         #endif`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        // her lamps: the bright lens texels glow in their own colour, the rest of the lamp warms a little
+        if (vLamp > 0.001 && uLampOn > 0.001) {
+          float lum = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11));
+          totalEmissiveRadiance += (diffuseColor.rgb * 7.0 * smoothstep(0.3, 0.6, lum) + vec3(1.0, 0.8, 0.55) * 0.5) * vLamp * uLampOn;
+        }
         // pulse on reachable spots that still need the current tool
         vec2 rc = texture2D(uReach, vWashUv).rg;
         float reach = step(0.03, rc.r) * step(0.5, rc.g); // same rule as PaintMask (PAINTABLE + exterior)
@@ -331,6 +353,6 @@ export function makeWashUniforms(): WashUniforms {
     uTime: { value: 0 }, uHint: { value: 0 }, uHintMode: { value: 0 }, uSweep: { value: -9 }, uSweepOn: { value: 0 },
     uBuffPos: { value: new THREE.Vector3() }, uBuffOn: { value: 0 }, uWater: { value: 1 },
     uBlushPos: { value: new THREE.Vector3() }, uBlushR: { value: 0.3 }, uBlushT: { value: -99 },
-    uHosePos: { value: new THREE.Vector3(0, -99, 0) }, uHoseOn: { value: 0 },
+    uHosePos: { value: new THREE.Vector3(0, -99, 0) }, uHoseOn: { value: 0 }, uLampOn: { value: 0 },
   };
 }

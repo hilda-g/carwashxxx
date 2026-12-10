@@ -1,5 +1,6 @@
 // Every car is data: adding a car = a new entry + its GLB files, no code changes.
 import type { WheelDef } from '../wash/WheelFX';
+import type { EngineSound } from '../audio/Audio';
 import type { L } from '../i18n';
 import type { LifeDef } from '../wash/RobotLife';
 import type { GlassDef } from '../wash/glass';
@@ -51,7 +52,12 @@ export interface CarDef {
     /** centre of her face in the GLB mesh's coordinates, a little behind the skin (foam clearing, face zone,
      *  camera); without it (and without life eyes) the face is guessed as the top of the model */
     face?: [number, number, number];
+    /** her lamps (headlights, tail lights) in mesh coordinates: they light up when she starts; `lampR` = radius */
+    lamps?: [number, number, number][];
+    lampR?: number;
   };
+  /** her engine when ten hearts start her up */
+  engine?: EngineSound;
   /** Yaw applied after import so the car's nose points down the tunnel (-z) */
   rotY: number;
   /** Length of the car in scene units (metres) after normalisation */
@@ -68,7 +74,7 @@ export interface CarDef {
   demo: boolean;
   /** arrives leaving two burning tyre tracks (the DeLorean) */
   fireTrails?: boolean;
-  lines: { start?: L; rinse?: L; polish?: L; finish?: L };
+  lines: { start?: L; rinse?: L; polish?: L; finish?: L; ignite?: L };
   /** touch reactions of the robot */
   zones?: Zone[];
   /** wheel discs for the drive-in (fake spinning wheels); metres in the normalised car */
@@ -89,7 +95,11 @@ export const CARS: CarDef[] = [
     name: { ru: 'Импи', en: 'Impy' }, // placeholder name
     car: 'assets/cars/impala/car.glb',
     glass: { belt: 0.15, maxZ: 0.29 },
-    robot: { url: 'assets/cars/impala/robot.glb', height: 3.6, rotY: 0 },
+    robot: { url: 'assets/cars/impala/robot.glb', height: 3.6, rotY: 0,
+      // the four headlights on her grille-chest and the two pairs on her hair pieces
+      lamps: [[-0.091, 0.13, 0.52], [0.001, 0.13, 0.522], [0.461, 0.138, 0.446], [0.545, 0.138, 0.34],
+        [-0.175, 0.655, 0.19], [-0.112, 0.655, 0.195], [0.35, 0.794, 0.065], [0.437, 0.805, 0.014]], lampR: 0.05 },
+    engine: { cyl: 8, idle: 620, rev: 4300, rough: 0.6, drive: 2.2 }, // a lazy, lopey big-block V8
     life: {
       neck: [0.13, 0.47, 0.06], neckBand: [0.43, 0.53], neckR: [0.25, 0.32], headBand: [0.555, 0.62],
       look: [0.25, 0.25, 1], hip: [0, -0.4, 0.05], hipBand: [-0.5, 0.05],
@@ -128,7 +138,8 @@ export const CARS: CarDef[] = [
     orbit: { yaw: 0.6, pitch: 0.16, dist: 4.2 },
     demo: true,
     lines: {
-      start: { ru: 'Давай быстрее, я тороплюсь.', en: "Come on, hurry up, I'm in a rush." }, // nothing yet gives away that the car is a girl
+      start: { ru: 'Давай быстрее, я тороплюсь.', en: "Come on, hurry up, I'm in a rush." },
+      ignite: { ru: 'Ммм… ты меня завёл, красавчик. Слышишь, как урчу?', en: 'Mmm… you got me going, handsome. Hear me purr?' }, // nothing yet gives away that the car is a girl
       rinse: { ru: 'Что, язык проглотил? Бери шланг и окати меня как следует.', en: "Cat got your tongue? Grab the hose and drench me properly." },
       polish: { ru: 'А теперь протри меня насухо… медленно. Да, я передумала торопиться.', en: "Now wipe me dry… slowly. Yes, I've changed my mind about hurrying." },
       finish: { ru: 'Ммм, блестяще. Я опаздываю… но ради тебя заеду ещё. И не раз.', en: "Mmm, brilliant. I'm late… but I'll come back for you. More than once." },

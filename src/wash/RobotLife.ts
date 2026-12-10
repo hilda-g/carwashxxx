@@ -372,6 +372,13 @@ export class RobotLife {
     mat.needsUpdate = true;
   }
 
+  /** engine running: a fine shudder of everything above the knees (mesh units), set by the game */
+  shake = 0;
+  private sh = { x: 0, y: 0, z: 0 };
+
+  /** a blip of the throttle: her hips jolt */
+  rev(strength = 1) { this.bob.v -= 0.07 * strength; this.bob.next = Math.max(this.bob.next, this.tNow + 1.5); }
+
   /** the player touched her: pleased (head tilts, eyes half close) or not (she jerks back, blinks) */
   reactTo(pleased: boolean, t: number) {
     if (pleased) { this.react.vRoll += 0.9; this.react.vPitch += 0.25; this.squintUntil = t + 0.7; }
@@ -392,6 +399,10 @@ export class RobotLife {
   update(dt: number, t: number, cam: THREE.Vector3) {
     dt = Math.min(dt, 0.05);
     this.tNow = t;
+    const a = this.shake;
+    this.sh.x = a * (Math.sin(t * 301) * 0.6 + Math.sin(t * 173 + 1) * 0.4);
+    this.sh.y = a * (Math.sin(t * 263 + 2) * 0.6 + Math.sin(t * 197) * 0.4);
+    this.sh.z = a * 0.5 * Math.sin(t * 229 + 3);
     // --- head: look towards the player (clamped), drifting a little on its own
     this.mesh.updateWorldMatrix(true, false);
     this.camL.copy(cam);
@@ -489,10 +500,11 @@ export class RobotLife {
     const wH = this.wHead, wB = this.wBody, wK = this.wHand, wY = this.wBounce, wP = this.wHips;
     const S = this.mHips.elements, px = this.hipsPivot.x, py = this.hipsPivot.y, pz = this.hipsPivot.z;
     const wR = this.wHair, hA = this.hairAmp, tt = this.tNow;
+    const sx = this.sh.x, sy = this.sh.y, sz = this.sh.z;
     const wC = this.wChest, cd = this.chestDir, ca = this.chestNow, wgs = this.wings;
     for (let i = 0, j = 0; i < wH.length; i++, j += 3) {
       let x = R[j], y = R[j + 1], z = R[j + 2], a = RN[j], b = RN[j + 1], c = RN[j + 2];
-      if (wY) y += dy * wY[i];
+      if (wY) { const k = wY[i]; y += (dy + sy) * k; x += sx * k; z += sz * k; }
       const wp = wP ? wP[i] : 0;
       if (wp > 0) {
         const dx = x - px, dy2 = y - py, dz = z - pz;

@@ -104,7 +104,8 @@ game.finished = (def, r) => {
     line: tr(def.lines.finish) || t('pack.happy', { name: tr(def.name) }),
     chips: [{ label: t('pack.clean'), value: '100%' }, { label: t('pack.time'), value: fmtTime(r.seconds) }, { label: t('pack.like'), value: `+${r.hearts} ♥` },
       ...(r.wishesTotal ? [{ label: t('pack.wishes'), value: `${r.wishes}/${r.wishesTotal}` }] : []),
-      ...(r.secretsTotal ? [{ label: t('pack.secrets'), value: `${r.secrets}/${r.secretsTotal}` }] : [])],
+      ...(r.secretsTotal ? [{ label: t('pack.secrets'), value: `${r.secrets}/${r.secretsTotal}` }] : []),
+      ...(r.ignited ? [{ label: t('pack.ignited'), value: '🔥' }] : [])],
     next: t(isLast() ? 'btn.continue' : 'btn.pick'),
   }, () => game.restart(), () => game.onNext()), 900);
   return true;
