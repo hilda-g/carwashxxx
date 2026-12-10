@@ -154,6 +154,7 @@ export const CARS: CarDef[] = [
     art: 'assets/cars/chevrolet/art.webp',
     rotY: -Math.PI / 2,
     length: 2.7,
+    wheels: { x: 0.582, y: 0.264, r: 0.182, z: [0.78, -0.78] }, // measured from the model's tyres
     orbit: { yaw: 0.6, pitch: 0.14, dist: 4.4 },
     demo: false,
     lines: {
@@ -202,6 +203,7 @@ export const CARS: CarDef[] = [
     artScale: 1.25,
     rotY: -Math.PI / 2,
     length: 2.55, // a van: shorter than the Impala but taller
+    wheels: { x: 0.555, y: 0.268, r: 0.15, z: [0.68, -0.85] }, // measured from the model's tyres
     orbit: { yaw: 0.6, pitch: 0.16, dist: 4.4 },
     demo: true,
     lines: {
@@ -236,6 +238,7 @@ export const CARS: CarDef[] = [
     art: 'assets/cars/bmw/art.webp',
     rotY: -Math.PI / 2,
     length: 2.7,
+    wheels: { x: 0.564, y: 0.282, r: 0.195, z: [0.79, -0.83] }, // measured from the model's tyres
     orbit: { yaw: 0.6, pitch: 0.14, dist: 4.4 },
     demo: false,
     lines: {
@@ -272,6 +275,7 @@ export const CARS: CarDef[] = [
     art: 'assets/cars/pagani/art.webp',
     rotY: -Math.PI / 2,
     length: 2.6, // a low hypercar
+    wheels: { x: 0.591, y: 0.251, r: 0.173, z: [0.79, -0.66] }, // measured from the model's tyres
     orbit: { yaw: 0.6, pitch: 0.14, dist: 4.2 },
     demo: false,
     lines: {
@@ -305,6 +309,7 @@ export const CARS: CarDef[] = [
     art: 'assets/cars/dodge/art.webp',
     rotY: -Math.PI / 2,
     length: 2.7,
+    wheels: { x: 0.595, y: 0.244, r: 0.169, z: [0.83, -0.71] }, // measured from the model's tyres
     orbit: { yaw: 0.6, pitch: 0.14, dist: 4.4 },
     demo: false,
     lines: {
@@ -339,6 +344,7 @@ export const CARS: CarDef[] = [
     art: 'assets/cars/toyota/art.webp',
     rotY: -Math.PI / 2,
     length: 2.5,
+    wheels: { x: 0.539, y: 0.242, r: 0.167, z: [0.74, -0.72] }, // measured from the model's tyres
     orbit: { yaw: 0.6, pitch: 0.14, dist: 4.4 },
     demo: false,
     lines: {
@@ -373,6 +379,7 @@ export const CARS: CarDef[] = [
     art: 'assets/cars/dmc/art.webp',
     rotY: -Math.PI / 2,
     length: 2.5,
+    wheels: { x: 0.526, y: 0.22, r: 0.152, z: [0.68, -0.74] }, // measured from the model's tyres
     orbit: { yaw: 0.6, pitch: 0.14, dist: 4.4 },
     demo: false,
     lines: {
@@ -407,6 +414,7 @@ export const CARS: CarDef[] = [
     art: 'assets/cars/hammer/art.webp',
     rotY: -Math.PI / 2,
     length: 2.8,
+    wheels: { x: 0.664, y: 0.336, r: 0.165, z: [0.86, -1.04] }, // measured from the model's tyres
     orbit: { yaw: 0.6, pitch: 0.14, dist: 4.4 },
     demo: false,
     lines: {
@@ -441,6 +449,7 @@ export const CARS: CarDef[] = [
     art: 'assets/cars/monster/art.webp',
     rotY: -Math.PI / 2,
     length: 3.0,
+    wheels: { x: 0.95, y: 0.504, r: 0.28, z: [0.86, -1.01] }, // measured from the model's tyres
     orbit: { yaw: 0.6, pitch: 0.14, dist: 4.4 },
     demo: false,
     lines: {
