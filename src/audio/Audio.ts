@@ -1,5 +1,5 @@
 // All game sound. Effects are synthesised with WebAudio (no files, no licences); music and voice lines are
-// plain files that are played when they exist (assets/music/theme.mp3, assets/voice/<lang>/<car>_<line>.mp3).
+// plain files that are played when they exist (assets/music/wash.mp3 during the wash, assets/voice/<lang>/<car>_<line>.mp3).
 import { settings } from '../meta/state';
 import { getLang } from '../i18n';
 
@@ -50,11 +50,11 @@ export class GameAudio {
     const d = this.noise.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     this.applyVolumes();
-    this.startMusic();
+    if (this.musicLevel > 0) void this.music?.play().catch(() => {}); // asked for before the first tap
   }
 
   applyVolumes() {
-    if (this.music) this.music.volume = settings.music * 0.5;
+    if (this.music && !this.musicTimer) this.music.volume = settings.music * 0.5 * this.musicLevel;
     if (this.voice) this.voice.volume = settings.voice;
     if (!this.ctx) return;
     this.sfxBus.gain.value = settings.sfx;
@@ -273,13 +273,34 @@ export class GameAudio {
 
   // ---------- files ----------
 
-  private startMusic() {
-    if (this.music || this.missing.has('music')) return;
-    const a = new Audio('assets/music/theme.mp3');
-    a.loop = true; a.volume = settings.music * 0.5;
-    a.addEventListener('error', () => { this.missing.add('music'); this.music = null; });
-    this.music = a;
-    void a.play().catch(() => {});
+  private musicLevel = 0;
+  private musicTimer = 0;
+  /**
+   * Background music of the wash (sponge → hose → cloth): 1 = full, between 0 and 1 = ducked (the transformation),
+   * 0 = fades out and pauses; it picks up where it stopped. Volume eases over ~1.5 s.
+   */
+  washMusic(level: number) {
+    this.musicLevel = level;
+    if (level > 0 && !this.music && !this.missing.has('music')) {
+      const a = new Audio('assets/music/wash.mp3');
+      a.loop = true; a.volume = 0;
+      a.addEventListener('error', () => { this.missing.add('music'); this.music = null; });
+      this.music = a;
+    }
+    const a = this.music;
+    if (!a) return;
+    if (level > 0 && a.paused) void a.play().catch(() => {});
+    if (this.musicTimer) return;
+    this.musicTimer = window.setInterval(() => {
+      const m = this.music, target = settings.music * 0.5 * this.musicLevel;
+      if (!m) { clearInterval(this.musicTimer); this.musicTimer = 0; return; }
+      const v = m.volume + (target - m.volume) * 0.12;
+      m.volume = Math.abs(target - v) < 0.004 ? target : Math.min(1, Math.max(0, v));
+      if (m.volume === target) {
+        if (target === 0) m.pause();
+        clearInterval(this.musicTimer); this.musicTimer = 0;
+      }
+    }, 50);
   }
 
   /** a character's line, if its voice file exists */

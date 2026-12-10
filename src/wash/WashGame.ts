@@ -429,6 +429,8 @@ export class WashGame implements PointerClaim {
     const lineKey = s === 'foam' ? 'start' : s === 'rinse' ? 'rinse' : s === 'polish' ? 'polish' : s === 'done' ? 'finish' : '';
     if (this.line && this.def) audio.say(this.def.id, lineKey);
     if (s === 'trans') audio.transformStart();
+    // music through the wash: full while washing, softer under the transformation and the final shine
+    audio.washMusic(s === 'foam' || s === 'rinse' || s === 'polish' ? 1 : s === 'trans' || s === 'comic' ? 0.35 : s === 'final' ? 0.6 : 0);
     if (s === 'final') audio.shine();
     if (s === 'done') audio.stopEngine(1.5);
     if (s === 'arrive') audio.door();
