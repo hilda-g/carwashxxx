@@ -79,7 +79,9 @@ export interface WashUI {
  * How far the player reaches on the lift while washing a giant: up/down from the eye and straight-line
  * distance. Hand tools need the lift at the right level; the hose throws farther.
  */
-const REACH = { band: { sponge: 1.1, cloth: 1.1, hose: 1.6 }, dist: { sponge: 99, cloth: 99, hose: 99 } }; // only the height matters (use the lift); distance never blocks
+// band = how far above/below eye level a tool reaches, as a share of her height (Impy 3.6 m: sponge ±0.72 m,
+// hose ±0.9 m). From the floor that is up to her waist; shoulders need the middle stop, the face the top one.
+const REACH = { band: { sponge: 0.2, cloth: 0.2, hose: 0.25 }, dist: { sponge: 99, cloth: 99, hose: 99 } }; // distance never blocks
 /**
  * Hose pressure 1 soft · 2 medium · 3 strong: how fast it rinses, how wide the spot is, how far it throws.
  * Medium is the old hose; soft is a wide gentle fan, strong a tight hard jet.
@@ -682,7 +684,7 @@ export class WashGame implements PointerClaim {
   private reachOf(p: THREE.Vector3) {
     const tool = this.tool;
     if (this.active !== 'robot' || !tool) return 0;
-    const dy = p.y - this.orbit.eyeY, band = REACH.band[tool];
+    const dy = p.y - this.orbit.eyeY, band = REACH.band[tool] * (this.robot?.model.height ?? 3.6);
     if (dy > band) return 1;
     if (dy < -band) return -1;
     const dist = tool === 'hose' ? PRESSURE.dist[this.pressure - 1] : REACH.dist[tool];
