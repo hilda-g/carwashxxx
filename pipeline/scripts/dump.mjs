@@ -1,0 +1,16 @@
+import { NodeIO } from '@gltf-transform/core';
+import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
+import { MeshoptDecoder } from 'meshoptimizer';
+import fs from 'fs';
+await MeshoptDecoder.ready;
+const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({'meshopt.decoder': MeshoptDecoder});
+const doc = await io.read(process.argv[2]);
+const root = doc.getRoot();
+const node = root.listNodes()[0];
+const prim = root.listMeshes()[0].listPrimitives()[0];
+const get = (n)=>{const a=prim.getAttribute(n);const out=new Float32Array(a.getCount()*a.getElementSize());const t=[];for(let i=0;i<a.getCount();i++){a.getElement(i,t);out.set(t,i*a.getElementSize());}return out;};
+fs.writeFileSync('pos.bin', Buffer.from(get('POSITION').buffer));
+fs.writeFileSync('uv.bin', Buffer.from(get('TEXCOORD_0').buffer));
+fs.writeFileSync('idx.bin', Buffer.from(new Uint32Array(prim.getIndices().getArray()).buffer));
+for (const t of root.listTextures()) fs.writeFileSync(t.getName()+'.webp', Buffer.from(t.getImage()));
+console.log(node.getTranslation(), node.getScale(), prim.getAttribute('POSITION').getCount(), prim.getIndices().getCount()/3, root.listTextures().map(t=>t.getName()));

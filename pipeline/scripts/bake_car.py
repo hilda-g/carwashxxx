@@ -1,5 +1,8 @@
 """Meshy HD FBX -> low-poly + new UV + baked 2K textures -> GLB.
-Usage: python3 -P bake_car.py -- <src_dir> <out_dir> <target_tris> <tex_size> [max_source_faces]
+Usage: python3 -P bake_car.py -- <src_dir> <out_dir> <target_tris> <tex_size> [max_source_faces] [smooth_angle_deg]
+smooth_angle_deg: shading normals are split only at edges sharper than this (default 180 = fully smooth;
+the baked tangent-space normal map keeps hard edges looking hard, and unsplit normals keep foam and
+other displacement from tearing the mesh)
 src_dir must contain car.fbx, car.png, car_normal.png, car_roughness.png, car_metallic.png
 """
 import bpy, sys, os, time, math
@@ -11,7 +14,7 @@ T0 = time.time()
 def log(*a): print(f'[{time.time()-T0:6.1f}s]', *a, flush=True)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
-bpy.ops.import_scene.fbx(filepath=os.path.join(SRC, 'car.fbx'), use_image_search=False)
+bpy.ops.import_scene.fbx(filepath=os.path.join(SRC, 'car.fbx'), use_image_search=False, use_custom_normals=False)
 hi = [o for o in bpy.data.objects if o.type == 'MESH'][0]
 hi.name = 'HI'
 bpy.context.view_layer.objects.active = hi
@@ -65,8 +68,15 @@ bpy.ops.object.modifier_apply(modifier='dec')
 lo.data.calc_loop_triangles()
 log('decimated to', len(lo.data.loop_triangles), 'tris')
 
-# smooth shading with auto-smooth by angle so hard edges stay crisp
-bpy.ops.object.shade_smooth_by_angle(angle=math.radians(40))
+# smooth shading: one normal per vertex (a decimated Meshy mesh is noisy; split normals there tear apart
+# anything pushed along them). The normal map is baked against these normals, so hard edges still read.
+ANG = float(args[5]) if len(args) > 5 else 180.0
+if lo.data.has_custom_normals:  # the FBX's own normals ride along through the decimation as split normals
+    bpy.ops.mesh.customdata_custom_splitnormals_clear()
+for e in lo.data.edges: e.use_edge_sharp = False
+if ANG >= 180: bpy.ops.object.shade_smooth()
+else: bpy.ops.object.shade_smooth_by_angle(angle=math.radians(ANG))
+log('shading: smooth' if ANG >= 180 else f'shading: split above {ANG} deg')
 
 # --- new UV (xatlas, per-loop, no vertex split)
 import numpy as np, xatlas
@@ -76,7 +86,7 @@ me = lo.data
 V = np.array([v.co[:] for v in me.vertices], dtype=np.float32)
 F = np.array([p.vertices[:] for p in me.polygons], dtype=np.uint32)
 atlas = xatlas.Atlas(); atlas.add_mesh(V, F)
-co = xatlas.ChartOptions(); co.max_iterations = 2
+co = xatlas.ChartOptions(); co.max_iterations = 4  # fewer, larger charts: fewer seams
 po = xatlas.PackOptions(); po.resolution = SIZE; po.padding = 6; po.bilinear = True; po.bruteForce = False
 atlas.generate(co, po)
 vmap, idx, uvs = atlas[0]
