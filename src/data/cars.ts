@@ -284,6 +284,20 @@ export const CARS: CarDef[] = [
     name: { ru: 'Паола', en: 'Paola' }, // placeholder name: an Italian diva
     car: 'assets/cars/pagani/car.glb',
     robot: { url: 'assets/cars/pagani/robot.glb', height: 3.7, rotY: 0, face: [0.5, 0.57, -0.35] }, // the helmet fin is her top
+    // sitting back on her folded legs, the car's tail as her rear towards the player, hands on the floor, looking over her shoulder
+    life: {
+      neck: [0.45, 0.45, -0.4], neckBand: [5, 6], neckR: [0.1, 0.16], headBand: [0.42, 0.6], // soft: the bob hangs low behind her
+      headBall: { c: [0.48, 0.66, -0.47], r: [0.2, 0.32] },
+      look: [0.45, -0.1, 0.9], hip: [0, 0, 0], hipBand: [5, 6], // no upper-body sway: the hands stay planted
+      eyes: [
+        { c: [0.47, 0.627, -0.304], tilt: -17, a: 0.0575, up: 0.028, down: 0.024 },
+        { c: [0.63, 0.7, -0.388], tilt: 26.6, a: 0.0335, up: 0.019, down: 0.017 },
+      ],
+      lidSkin: '#f1dcd8', lidShadow: '#c2a4ae',
+      bounce: [-0.7, -0.45],
+      hips: { pivot: [0.2, -0.1, 0], axis: [-0.8, -0.3, 0.52], band: [0.05, 0.4], floor: [-0.8, -0.55] },
+      chest: { c: [0.53, 0.18, -0.12], r: [0.1, 0.2], dir: [0.6, 1, 0.2], amp: 0.01 },
+    },
     zones: [
       { id: 'face', at: 'head', r: 0.09, rude: ['hose'], lines: {
         hose: [{ ru: 'Ma che fai?! Мой макияж!', en: 'Ma che fai?! My makeup!' }],
