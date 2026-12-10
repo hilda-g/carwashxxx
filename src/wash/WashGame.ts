@@ -13,6 +13,7 @@ import { Tutorial } from '../ui/Tutorial';
 import { addFoamNormals, addLampWeights, applyWashShader, makeWashUniforms, type WashUniforms } from './surfaceShader';
 import { markExterior } from './exterior';
 import { HoseFX } from './HoseFX';
+import { SlapFX } from './SlapFX';
 import { ClothFX } from './ClothFX';
 import { SpongeFX } from './SpongeFX';
 import { DripFX } from './DripFX';
@@ -63,6 +64,8 @@ export interface WashUI {
   flash: HTMLElement;
   done: HTMLElement;
   tools: Record<Tool, HTMLButtonElement>;
+  /** the slap glove (rinse and cloth steps) */
+  hand?: HTMLButtonElement;
   /** lift controls (▲/▼ buttons with data-dir, level dots) */
   lift: HTMLElement;
   /** "can't reach" hint */
@@ -130,6 +133,9 @@ export class WashGame implements PointerClaim {
   private auto: { t0: number } | null = null;
   private hose: HoseFX;
   private cloth: ClothFX;
+  private slapFx: SlapFX;
+  /** the glove is in hand instead of the step's tool (rinse and cloth steps): a click slaps, nothing is washed */
+  private slapMode = false;
   private sponge: SpongeFX;
   private sparkleT = 0;
   /** last point/normal under the pointer on the car, for aiming the hose */
@@ -200,6 +206,7 @@ export class WashGame implements PointerClaim {
     stage.scene.add(this.cursor);
     this.hose = new HoseFX(stage.camera, stage.scene);
     this.cloth = new ClothFX(stage.scene);
+    this.slapFx = new SlapFX(stage.scene);
     this.sponge = new SpongeFX(stage.scene);
     this.lift = new Lift(stage.scene);
     this.drips = new DripFX(stage.scene);
@@ -236,8 +243,9 @@ export class WashGame implements PointerClaim {
     }
 
     for (const [k, b] of Object.entries(ui.tools) as [Tool, HTMLButtonElement][]) {
-      b.addEventListener('click', () => { if (!b.disabled) { audio.click(); this.tool = k; this.updateTools(); } });
+      b.addEventListener('click', () => { if (!b.disabled) { audio.click(); this.tool = k; this.slapMode = false; this.updateTools(); } });
     }
+    ui.hand?.addEventListener('click', () => { if (!ui.hand!.disabled) { audio.click(); this.slapMode = true; this.updateTools(); } });
     for (const b of ui.pressure.querySelectorAll<HTMLButtonElement>('[data-p]')) {
       b.addEventListener('click', () => this.setPressure(Number(b.dataset.p) as Pressure));
     }
@@ -245,7 +253,8 @@ export class WashGame implements PointerClaim {
     addEventListener('keydown', (e) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement || e.ctrlKey || e.metaKey || e.altKey) return;
       const k = ({ Digit1: 'sponge', Digit2: 'hose', Digit3: 'cloth', Numpad1: 'sponge', Numpad2: 'hose', Numpad3: 'cloth' } as Record<string, Tool>)[e.code];
-      if (k && !ui.tools[k].disabled) { this.tool = k; this.updateTools(); }
+      if (k && !ui.tools[k].disabled) { this.tool = k; this.slapMode = false; this.updateTools(); }
+      if (e.code === 'KeyF' && ui.hand && !ui.hand.disabled) { this.slapMode = !this.slapMode; this.updateTools(); } // F: glove on / back to the step's tool
       if (MOVE_KEYS.has(e.code)) { e.preventDefault(); this.keys.add(e.code); }
       if (e.repeat) return;
       if (e.code === 'PageUp') { e.preventDefault(); this.liftGo(1); }
@@ -451,6 +460,7 @@ export class WashGame implements PointerClaim {
     this.stage.bay.brushesOn = s === 'foam';
     this.orbit.auto = s === 'final' ? 0.6 : 0;
     this.tool = STEPS[s].tool; // the step's tool is in hand right away
+    this.slapMode = false;
     let handled = false;
     if (s === 'done' && this.def) handled = this.finished(this.def, { seconds: (performance.now() - this.washStart) / 1000, hearts: this.reactions.hearts, ignited: this.ignitedAt > 0, secrets: this.reactions.secretsFound.size, secretsTotal: this.reactions.secretsTotal, wishes: this.reactions.wishesMet.size, wishesTotal: this.reactions.wishesTotal });
     // her wish comes a beat after the rinse line; the first time, the tutorial comes first and brings it
@@ -799,13 +809,28 @@ export class WashGame implements PointerClaim {
     el.style.transformOrigin = right ? 'bottom left' : 'bottom right';
   }
 
+  /** the glove is offered while she stands there wet: the hose and the cloth steps */
+  private slapAllowed() { return this.active === 'robot' && (this.step === 'rinse' || this.step === 'polish'); }
+
+  /** the glove lands: the slap sound, she gives a little jolt that ripples through her */
+  private slapAt() {
+    this.slapFx.strike(() => {
+      audio.slap();
+      this.life?.rev(0.45);
+      this.orbit.shake(0.004);
+    });
+  }
+
   private updateTools() {
     const want = STEPS[this.step].tool;
+    const slapOk = this.slapAllowed();
+    if (!slapOk) this.slapMode = false;
     for (const [k, b] of Object.entries(this.ui.tools) as [Tool, HTMLButtonElement][]) {
       b.disabled = k !== want;
-      b.classList.toggle('on', k === this.tool);
-      b.classList.toggle('want', k === want && this.tool !== k);
+      b.classList.toggle('on', k === this.tool && !this.slapMode);
+      b.classList.toggle('want', k === want && (this.tool !== k || this.slapMode));
     }
+    if (this.ui.hand) { this.ui.hand.disabled = !slapOk; this.ui.hand.classList.toggle('on', this.slapMode); }
     this.canvas.style.cursor = this.tool ? 'none' : 'grab';
     this.updatePressureUI();
   }
@@ -859,6 +884,12 @@ export class WashGame implements PointerClaim {
     }
     const want = STEPS[this.step].tool;
     if (!want) return false;
+    if (this.slapMode) {
+      const hit = this.pick(e);
+      this.placeCursor(hit, e);
+      if (hit) this.slapAt();
+      return true; // the pointer is ours (no camera drag), but nothing gets washed
+    }
     if (this.tool !== want) { this.tool = want; this.updateTools(); }
     this.painting = true;
     this.say();
@@ -905,7 +936,7 @@ export class WashGame implements PointerClaim {
     this.aimUv = hit?.uv ? hit.uv.clone() : null;
     if (hit?.face) {
       this.aimNormal.copy(hit.face.normal).transformDirection(this.model!.mesh.matrixWorld);
-      const r = this.reachOf(hit.point);
+      const r = this.slapMode ? 0 : this.reachOf(hit.point); // a slap lands anywhere
       if (r) {
         this.reachHint(r);
         this.outOfReach = true;
@@ -995,7 +1026,8 @@ export class WashGame implements PointerClaim {
     this.sponge.ghost(this.outOfReach);
     this.cloth.ghost(this.outOfReach);
     this.sponge.update(dt, t, spongeInHand && !!this.aimPoint, this.aimPoint, this.aimNormal, spongeInHand && this.painting && !!this.lastHit, movedNow);
-    const clothInHand = this.tool === 'cloth' && this.step === 'polish';
+    const clothInHand = this.tool === 'cloth' && this.step === 'polish' && !this.slapMode;
+    this.slapFx.update(dt, this.slapMode && this.slapAllowed(), this.aimPoint, this.aimNormal, this.stage.camera);
     const rubbing = clothInHand && this.painting && !!this.lastHit;
     this.cloth.update(dt, t, this.model.mesh, clothInHand && !!this.aimPoint, this.aimPoint, this.aimNormal, rubbing, movedNow);
     u.uBuffOn.value += ((rubbing ? 1 : 0) - u.uBuffOn.value) * Math.min(1, dt * 8);
@@ -1005,7 +1037,7 @@ export class WashGame implements PointerClaim {
       this.sparkleT += dt * (this.step === 'final' ? 22 : 6);
       while (this.sparkleT > 1) { this.sparkleT -= 1; const q = this.randomVisiblePoint(); if (q) this.cloth.sparkle(q, 0.08 + Math.random() * 0.12); if (Math.random() < 0.15) audio.twinkle(); }
     }
-    const hoseInHand = this.tool === 'hose' && this.step === 'rinse';
+    const hoseInHand = this.tool === 'hose' && this.step === 'rinse' && !this.slapMode;
     this.hose.pressure = this.pressure;
     // the jet on her body: foamy water runs down below it, and where there is still foam it knocks clumps off
     const spraying = hoseInHand && this.painting && this.active === 'robot' && !!this.aimPoint && !!this.lastHit && !this.outOfReach;

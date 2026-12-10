@@ -27,6 +27,8 @@ const MUSIC_GAIN = 0.1;
 const TRANSFORM_SFX = 'assets/sfx/transform.mp3';
 /** water running and dripping off her, looped while she's wet (rinse and cloth) */
 const DRIPS_SFX = 'assets/sfx/drips.mp3';
+/** the glove landing on her: pitch and level vary a little so a run of slaps doesn't sound stamped */
+const SLAP_SFX = 'assets/sfx/slap.mp3';
 /**
  * A car driving into the bay, three layers: her own engine (0–4 s, one file per car, named by car id),
  * the brakes (from 3.2 s, the same for all, pitch varied a little each time) and the engine off (from 4.0 s).
@@ -76,6 +78,7 @@ export class GameAudio {
     if (this.musicLevel > 0) void this.music?.play().catch(() => {}); // asked for before the first tap
     this.loadSample(TRANSFORM_SFX);
     this.loadSample(DRIPS_SFX);
+    this.loadSample(SLAP_SFX);
     this.loadSample(ARRIVE_STOP); this.loadSample(ARRIVE_OFF);
     if (this.arriveCar) this.loadSample(arriveUrl(this.arriveCar));
   }
@@ -260,6 +263,10 @@ export class GameAudio {
     return p;
   }
 
+  slap() {
+    if (!this.sample(SLAP_SFX, 0.85 + Math.random() * 0.15, 0.92 + Math.random() * 0.16)) this.burst(0.08, 0.5, 'lowpass', 1800, 400);
+  }
+
   /** load a car's arrival sound ahead of time (when the car is chosen) */
   prepareArrival(car: string) {
     this.arriveCar = car;
@@ -319,11 +326,11 @@ export class GameAudio {
   }
 
   /** play a decoded effect file on the effects bus; false if it isn't loaded (then the caller synthesises) */
-  private sample(url: string, gain = 1) {
+  private sample(url: string, gain = 1, rate = 1) {
     const ctx = this.ctx, buf = this.buffers.get(url);
     if (!ctx || !buf) return false;
     const src = ctx.createBufferSource(), g = ctx.createGain();
-    src.buffer = buf; g.gain.value = gain;
+    src.buffer = buf; g.gain.value = gain; src.playbackRate.value = rate;
     src.connect(g); g.connect(this.sfxBus);
     src.start();
     return true;

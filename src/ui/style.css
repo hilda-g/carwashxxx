@@ -291,3 +291,8 @@ header{background:#08080ad9;border-bottom:0}
 #heartsBox.fire .hearts i:nth-child(odd){animation-delay:-.55s}
 @keyframes heartFire{0%{transform:scale(1);filter:drop-shadow(0 0 3px #ff1f2f) brightness(1)}100%{transform:scale(1.1);filter:drop-shadow(0 0 7px #ff1f2f) drop-shadow(0 0 12px #ff3b47aa) brightness(1.25)}}
 @keyframes boxFire{0%,100%{box-shadow:0 0 12px #ff1f2f44,inset 0 0 8px #ff1f2f22}50%{box-shadow:0 0 22px #ff1f2f77,inset 0 0 14px #ff1f2f33}}
+
+/* the slap glove: not a wash step, an extra in the hose and cloth steps, so it stands apart from 1-2-3 */
+.tool.slapbtn{margin-left:22px;flex:0 1 120px;border-color:#f2b70566}
+.tool.slapbtn i{font-style:normal;margin-right:6px}
+.tool.slapbtn.on{border-color:#f2b705;background:#3a2e08}
