@@ -138,6 +138,8 @@ export class WashGame implements PointerClaim {
   private time = 0;
   /** this arrival plays her recorded engine/brakes/shutdown (else the synthesised rumble) */
   private arriveFile = false;
+  /** no arrival sound (the car drives in behind the title and the start comic) */
+  arriveQuiet = false;
   /** called when the player presses "next car" on the done panel */
   onNext: () => void = () => {};
   /** a comic to show right after the transformation (behind the flash); null = none */
@@ -442,7 +444,7 @@ export class WashGame implements PointerClaim {
     audio.washMusic(s === 'foam' || s === 'rinse' || s === 'polish' ? 1 : s === 'trans' ? 0.35 : s === 'final' ? 0.6 : 0);
     if (s === 'final') audio.shine();
     if (s === 'done') audio.stopEngine(1.5);
-    if (s === 'arrive') { audio.door(); this.arriveFile = !!this.def && audio.arrival(this.def.id); } else audio.stopArrival();
+    if (s === 'arrive') { audio.door(); this.arriveFile = this.arriveQuiet || (!!this.def && audio.arrival(this.def.id)); } else audio.stopArrival();
     if (s !== 'arrive') { audio.engine(0); this.wheels.hide(); if (this.fireOn) { this.fire.stop(); this.fireOn = false; } }
     this.uniforms.uHint.value = 0;
     this.uniforms.uHintMode.value = s === 'rinse' ? 1 : s === 'polish' ? 2 : 0;
@@ -1088,7 +1090,7 @@ export class WashGame implements PointerClaim {
         if (this.fireOn && n >= 1) { this.fire.stop(); this.fireOn = false; }
       }
       // her recorded arrival plays from setStep; the synthesised rumble only if it couldn't load
-      if (!this.arriveFile) audio.engine(k < START ? k / START : k < stopT ? 1 - n * 0.6 : Math.max(0, 0.4 - (k - stopT) * 0.8));
+      if (!this.arriveFile && !this.arriveQuiet) audio.engine(k < START ? k / START : k < stopT ? 1 - n * 0.6 : Math.max(0, 0.4 - (k - stopT) * 0.8));
       // camera: faces the entrance while she rolls in, then, after a beat, swings round to the washing angle
       const yawIn = 2.35, yawOut = this.def?.orbit.yaw ?? 0.6;
       this.orbit.yaw = yawIn + (yawOut - yawIn) * smooth((k - stopT - PAUSE) / SWING);

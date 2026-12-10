@@ -115,7 +115,10 @@ game.finished = (def, r) => {
 $('start').addEventListener('click', async () => {
   $('title').classList.remove('show');
   markSeen('intro');
+  game.arriveQuiet = true; // the car may still be driving in behind the comic: no engine over it
+  audio.stopArrival(); audio.engine(0);
   await comic.play('assets/comics/comic1.webp');
+  game.arriveQuiet = false;
   // the car loaded behind the title and the comic and has already driven in: drive in again, now in view
   // (if it is still loading, it drives in by itself once it arrives)
   if (game.loaded) game.restart(true);
