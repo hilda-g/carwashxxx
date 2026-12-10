@@ -165,16 +165,28 @@ export const CARS: CarDef[] = [
     id: 'wendora',
     name: { ru: 'Ванда', en: 'Wanda' }, // placeholder name
     car: 'assets/cars/wendora/car.glb',
-    robot: { url: 'assets/cars/wendora/robot.glb', height: 4.1, rotY: 0 },
+    robot: { url: 'assets/cars/wendora/robot.glb', height: 3.2, rotY: 0 },
+    // on all fours, the van on her back: head at +x looking at the player, hips and knees towards -x
+    life: {
+      neck: [0.32, 0.17, -0.22], neckBand: [0.13, 0.22], neckR: [0.1, 0.16], headBand: [0.24, 0.3],
+      look: [0.15, 0.1, 1], hip: [0, 0, 0], hipBand: [0.7, 0.8], // no upper-body sway: the hands stay planted
+      eyes: [
+        { c: [0.317, 0.306, -0.067], tilt: -6.6, a: 0.031, up: 0.010, down: 0.008 },
+        { c: [0.420, 0.338, -0.070], tilt: 28, a: 0.026, up: 0.012, down: 0.008 },
+      ],
+      lidSkin: '#cdc3c4', lidShadow: '#9f8c90',
+      bounce: [-0.42, -0.25],
+      hips: { pivot: [-0.05, -0.1, 0], axis: [-0.8, 0, 0.6], band: [0, 0.35], floor: [-0.45, -0.2] },
+    },
     zones: [
       { id: 'face', at: 'head', r: 0.08, rude: ['hose'], lines: {
         hose: [{ ru: 'Душ для лица я не заказывала!', en: "I didn't order a face shower!" }],
         cloth: [{ ru: 'Ммм, приятно.', en: 'Mmm, nice.' }, { ru: 'Смотри мне в глаза, когда трёшь.', en: 'Look me in the eyes while you wipe.' }] } },
-      { id: 'rear', want: 3, at: [0, 0.48, -0.12], r: 0.12, lines: {
+      { id: 'rear', want: 3, at: [-0.43, 0.5, 0], r: 0.14, lines: {
         any: [{ ru: 'Да-да, вот здесь! Не останавливайся.', en: "Yes, right there! Don't stop." }, { ru: 'Мм, хороший мальчик… сильнее.', en: 'Mmm, good boy… harder.' }, { ru: 'Ещё чуть-чуть — и я вся твоя. Шучу. Наверное.', en: "A little more and I'm all yours. Kidding. Probably." }] } },
-      { id: 'thighs', want: 2, at: [0, 0.35, 0.06], r: 0.12, lines: {
+      { id: 'thighs', want: 2, at: [-0.26, 0.24, 0.15], r: 0.12, lines: {
         any: [{ ru: 'Смелый какой. Мне нравится.', en: "Aren't you bold. I like it." }, { ru: 'Руки выше не задирай… пока.', en: 'Keep those hands low… for now.' }] } },
-      { id: 'feet', at: [0, 0.03, 0.05], r: 0.1, secret: true, lines: {
+      { id: 'feet', at: [-0.68, 0.07, 0.33], r: 0.1, secret: true, lines: {
         any: [{ ru: 'О, нашёл моё местечко…', en: 'Oh, you found my spot…' }, { ru: 'Ах… хватит, а то влюблюсь.', en: "Ah… stop, or I'll fall in love." }] } },
     ],
     wishes: {

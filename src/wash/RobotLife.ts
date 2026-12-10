@@ -49,6 +49,11 @@ export interface LifeDef {
   hand?: { wrist: V3; seed: V3; box: [V3, V3] };
   /** springy hips: everything above this y band bobs up and down (knees and feet stay put) */
   bounce?: [number, number];
+  /**
+   * hips of a crawling pose: whatever lies past `pivot` along `axis` (fading in over `band`)
+   * sways and rolls slowly about the pivot; below the `floor` y band (knees, shins) stays put
+   */
+  hips?: { pivot: V3; axis: V3; band: [number, number]; floor: [number, number] };
   /** closed eyelid colours (sRGB hex): skin and the eyeshadow near the lashes */
   lidSkin?: string;
   lidShadow?: string;
@@ -66,6 +71,9 @@ export class RobotLife {
   private wBody: Float32Array;
   private wHand: Float32Array | null = null;
   private wBounce: Float32Array | null = null;
+  private wHips: Float32Array | null = null;
+  private hipsPivot = new THREE.Vector3();
+  private mHips = new THREE.Matrix3();
   private wrist = new THREE.Vector3();
   private mHand = new THREE.Matrix3();
   /** hip spring: offset (mesh units) and velocity; kicked every few seconds */
@@ -138,6 +146,16 @@ export class RobotLife {
       this.bounceBand = def.bounce;
       this.wBounce = new Float32Array(n);
       for (let i = 0; i < n; i++) this.wBounce[i] = ss(def.bounce[0], def.bounce[1], this.rest[i * 3 + 1]);
+    }
+    if (def.hips) {
+      const h = def.hips, ax = new THREE.Vector3(...h.axis).normalize();
+      this.hipsPivot.set(...h.pivot);
+      this.wHips = new Float32Array(n);
+      for (let i = 0; i < n; i++) {
+        const x = this.rest[i * 3] - h.pivot[0], y = this.rest[i * 3 + 1], z = this.rest[i * 3 + 2] - h.pivot[2];
+        const along = x * ax.x + (y - h.pivot[1]) * ax.y + z * ax.z;
+        this.wHips[i] = ss(h.band[0], h.band[1], along) * ss(h.floor[0], h.floor[1], y);
+      }
     }
     if (def.hand) this.wHand = this.handWeights(def.hand, g.index);
 
@@ -294,6 +312,11 @@ export class RobotLife {
     const bob = this.bob;
     if (this.wBounce && t >= bob.next) { bob.v -= 0.055 + Math.random() * 0.025; bob.next = t + 2 + Math.random() * 2; }
     bob.v += (-bob.y * 60 - bob.v * 4) * dt; bob.y += bob.v * dt;
+    // --- crawling hips: a slow side-to-side sway with a little roll, like a lazy figure of eight
+    if (this.wHips) {
+      this.tmpE.set(D(1.2) * Math.sin(t * 0.31 + 0.5) + bob.y * 2, D(3.2) * Math.sin(t * 0.62), D(2.0) * Math.sin(t * 0.62 + 1.2));
+      this.mHips.setFromMatrix4(this.m4.makeRotationFromEuler(this.tmpE));
+    }
     // --- hand: a slow flex of the wrist, now and then a little flick of the fingers
     const f = this.flick;
     if (this.wHand && t >= f.next) { f.v += 2.2; f.next = t + 3 + Math.random() * 4; }
@@ -343,10 +366,20 @@ export class RobotLife {
     };
     const { x: nx, y: ny, z: nz } = sway(this.neck, this.neckNow);
     const { x: kx, y: ky, z: kz } = sway(this.wrist, this.wristNow);
-    const wH = this.wHead, wB = this.wBody, wK = this.wHand, wY = this.wBounce;
+    const wH = this.wHead, wB = this.wBody, wK = this.wHand, wY = this.wBounce, wP = this.wHips;
+    const S = this.mHips.elements, px = this.hipsPivot.x, py = this.hipsPivot.y, pz = this.hipsPivot.z;
     for (let i = 0, j = 0; i < wH.length; i++, j += 3) {
       let x = R[j], y = R[j + 1], z = R[j + 2], a = RN[j], b = RN[j + 1], c = RN[j + 2];
       if (wY) y += dy * wY[i];
+      const wp = wP ? wP[i] : 0;
+      if (wp > 0) {
+        const dx = x - px, dy2 = y - py, dz = z - pz;
+        x += wp * (px + S[0] * dx + S[3] * dy2 + S[6] * dz - x);
+        y += wp * (py + S[1] * dx + S[4] * dy2 + S[7] * dz - y);
+        z += wp * (pz + S[2] * dx + S[5] * dy2 + S[8] * dz - z);
+        const ra = S[0] * a + S[3] * b + S[6] * c, rb = S[1] * a + S[4] * b + S[7] * c, rc = S[2] * a + S[5] * b + S[8] * c;
+        a += wp * (ra - a); b += wp * (rb - b); c += wp * (rc - c);
+      }
       const wb = wB[i];
       if (wb > 0) {
         const dx = x - hx, dy = y - hy, dz = z - hz;
