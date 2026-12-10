@@ -84,7 +84,8 @@ const REACH = { band: { sponge: 1.1, cloth: 1.1, hose: 1.6 }, dist: { sponge: 3.
  * Hose pressure 1 soft · 2 medium · 3 strong: how fast it rinses, how wide the spot is, how far it throws.
  * Medium is the old hose; soft is a wide gentle fan, strong a tight hard jet.
  */
-const PRESSURE = { rate: [0.55, 1, 1.6], spot: [1.18, 1, 0.85], dist: [4.2, 5.2, 6.4] };
+// hose reach per pressure: from the robot camera's resting spot (FAR, ~6.5 m from her axis) every pressure reaches her
+const PRESSURE = { rate: [0.55, 1, 1.6], spot: [1.18, 1, 0.85], dist: [6.6, 7.6, 8.8] };
 /** movement keys by physical position (works on any layout, e.g. ЦФЫВ on a Russian keyboard) */
 const MOVE_KEYS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
 
