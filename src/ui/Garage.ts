@@ -31,12 +31,18 @@ export class Garage {
       const b = document.createElement('button');
       b.className = 'card' + (rec ? '' : open ? ' mystery' : ' locked') + (i === current ? ' current' : '');
       b.disabled = !open;
-      if (car.art) { const img = document.createElement('img'); img.src = car.art; img.alt = ''; img.style.scale = String(car.artScale ?? 1); b.append(img); }
+      // not washed yet: only the car's silhouette, the girl stays a surprise
+      const src = rec ? car.art : car.car.replace(/car\.glb$/, 'silhouette.webp');
+      if (src) {
+        const img = document.createElement('img'); img.src = src; img.alt = '';
+        if (rec) img.style.scale = String(car.artScale ?? 1); else img.className = 'sil';
+        b.append(img);
+      }
       if (open && !rec) { const bd = document.createElement('span'); bd.className = 'badge'; bd.textContent = t('garage.new'); b.append(bd); }
       const name = document.createElement('b');
       name.textContent = rec ? tr(car.name) : t('garage.secret');
       const sub = document.createElement('small');
-      sub.textContent = rec ? `${t('garage.best', { time: fmtTime(rec.best) })} · ${t('garage.washed', { n: rec.count })}` : open ? '' : t('garage.locked');
+      sub.textContent = rec ? `${t('garage.best', { time: fmtTime(rec.best) })} · ${t('garage.washed', { n: rec.count })}` : '';
       b.append(name, sub);
       b.addEventListener('click', () => { this.hide(); this.onPick(i); });
       this.cards.append(b);
