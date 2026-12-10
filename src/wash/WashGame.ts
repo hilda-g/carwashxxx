@@ -191,7 +191,7 @@ export class WashGame implements PointerClaim {
     this.lift = new Lift(stage.scene);
     this.drips = new DripFX(stage.scene);
     this.foam = new FoamFX(stage.scene);
-    this.tut = new Tutorial(canvas.parentElement!);
+    this.tut = new Tutorial(document.body); // over the whole screen: it also points at the tool bar and the progress bar
     // her wish card and the wish line come with the tutorial's last step (or right away if it is skipped)
     this.tut.onStep = () => {
       this.updateWishUI();
@@ -402,10 +402,12 @@ export class WashGame implements PointerClaim {
     if (s === 'done' && this.def) handled = this.finished(this.def, { seconds: (performance.now() - this.washStart) / 1000, hearts: this.reactions.hearts, secrets: this.reactions.secretsFound.size, secretsTotal: this.reactions.secretsTotal, wishes: this.reactions.wishesMet.size, wishesTotal: this.reactions.wishesTotal });
     // her wish comes a beat after the rinse line; the first time, the tutorial comes first and brings it
     this.wishSaid = false;
-    if (s !== 'rinse' && this.tut.active) this.tut.end();
-    const teach = s === 'rinse' && this.active === 'robot' && !Tutorial.seen;
+    if (this.tut.active && s !== (this.tut.which === 'car' ? 'foam' : 'rinse')) this.tut.end(); // its phase is over
+    const teach = s === 'rinse' && this.active === 'robot' && !Tutorial.seen('robot');
     this.wishSayAt = s === 'rinse' && this.def?.wishes && !teach ? this.time + 4.5 : 0;
-    if (teach) this.tut.begin(this.probe());
+    if (teach) this.tut.begin('robot', this.probe());
+    // the very first car: how the sponge works
+    else if (s === 'foam' && this.active === 'car' && !Tutorial.seen('car')) this.tut.begin('car', this.probe());
     this.ui.done.classList.toggle('show', s === 'done' && !handled);
     this.setProgress(s === 'final' || s === 'done' || s === 'trans' ? 1 : 0);
     this.updateTools();
@@ -434,12 +436,14 @@ export class WashGame implements PointerClaim {
   }
 
   /** what the tutorial checks: has the player zoomed, turned, switched pressure, ridden the lift */
-  private probe() { return { radius: this.orbit.radius, yaw: this.orbit.yaw, pressure: this.pressure, liftLevel: this.lift.level }; }
+  private probe() { return { radius: this.orbit.radius, dist: this.orbit.dist, foam: this.lastStats.foam, yaw: this.orbit.yaw, pressure: this.pressure, liftLevel: this.lift.level }; }
   private wishSaid = false;
   /** settings: show the tutorial again — right away during the rinse, otherwise at the next one */
   replayTutorial() {
     Tutorial.forget();
-    if (this.step === 'rinse' && this.active === 'robot' && !this.tut.active) { this.ui.wish.classList.remove('show'); this.tut.begin(this.probe()); this.updateWishUI(); }
+    if (this.tut.active) return;
+    if (this.step === 'rinse' && this.active === 'robot') { this.tut.begin('robot', this.probe()); this.updateWishUI(); }
+    else if (this.step === 'foam' && this.active === 'car') this.tut.begin('car', this.probe());
   }
   private sayWishSoon(delay = 0.6) {
     if (this.wishSaid || this.step !== 'rinse' || !this.def?.wishes) return;
