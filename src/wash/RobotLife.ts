@@ -63,6 +63,11 @@ export interface LifeDef {
    * 0..1 attribute baked by the pipeline (e.g. '_hair'), used in place of seed/box.
    */
   hair?: { seed?: V3; box?: [V3, V3]; attr?: string; root: number; len: number; amp?: number };
+  /**
+   * breathing chest: inside the ellipsoid (centre `c`, radii scaled by `s`, full within r[0], none past r[1])
+   * the chest rises along `dir` with each breath (`amp` mesh units) and wobbles a little after the hip bob
+   */
+  chest?: { c: V3; s?: V3; r: [number, number]; dir?: V3; amp?: number };
   /** closed eyelid colours (sRGB hex): skin and the eyeshadow near the lashes */
   lidSkin?: string;
   lidShadow?: string;
@@ -82,6 +87,12 @@ export class RobotLife {
   private wBounce: Float32Array | null = null;
   private wHips: Float32Array | null = null;
   private wHair: Float32Array | null = null;
+  private wChest: Float32Array | null = null;
+  private chestDir = new THREE.Vector3(0, 1, 0.3).normalize();
+  private chestAmp = 0.008;
+  /** the chest's own spring: follows the hip bob a beat late, so it overshoots a little */
+  private jig = { y: 0, v: 0 };
+  private chestNow = 0;
   private hairAmp = 0.02;
   private tNow = 0;
   private hipsPivot = new THREE.Vector3();
@@ -181,6 +192,16 @@ export class RobotLife {
       for (let i = 0; i < n; i++) {
         const m = baked ? baked.getX(i) : mask![i];
         if (m > 0) this.wHair[i] = m * ss(0, h.len, h.root - this.rest[i * 3 + 1]);
+      }
+    }
+    if (def.chest) {
+      const ch = def.chest, s = ch.s ?? [1, 1, 1];
+      if (ch.dir) this.chestDir.set(...ch.dir).normalize();
+      this.chestAmp = ch.amp ?? 0.008;
+      this.wChest = new Float32Array(n);
+      for (let i = 0; i < n; i++) {
+        const d = Math.hypot((this.rest[i * 3] - ch.c[0]) / s[0], (this.rest[i * 3 + 1] - ch.c[1]) / s[1], (this.rest[i * 3 + 2] - ch.c[2]) / s[2]);
+        this.wChest[i] = 1 - ss(ch.r[0], ch.r[1], d);
       }
     }
     if (def.hand) this.wHand = this.handWeights(def.hand, g.index);
@@ -378,6 +399,13 @@ export class RobotLife {
       this.tmpE.set(D(1.2) * Math.sin(t * 0.31 + 0.5) + bob.y * 2, D(3.2) * Math.sin(t * 0.62), D(2.0) * Math.sin(t * 0.62 + 1.2));
       this.mHips.setFromMatrix4(this.m4.makeRotationFromEuler(this.tmpE));
     }
+    // --- chest: a slow breath (about 15 a minute) plus a soft wobble trailing the hip bob
+    if (this.wChest) {
+      const j = this.jig;
+      j.v += ((bob.y - j.y) * 70 - j.v * 5) * dt; j.y += j.v * dt;
+      const breath = 0.5 - 0.5 * Math.cos(t * 1.6);
+      this.chestNow = this.chestAmp * breath + (j.y - bob.y) * 1.6;
+    }
     // --- hand: a slow flex of the wrist, now and then a little flick of the fingers
     const f = this.flick;
     if (this.wHand && t >= f.next) { f.v += 2.2; f.next = t + 3 + Math.random() * 4; }
@@ -430,6 +458,7 @@ export class RobotLife {
     const wH = this.wHead, wB = this.wBody, wK = this.wHand, wY = this.wBounce, wP = this.wHips;
     const S = this.mHips.elements, px = this.hipsPivot.x, py = this.hipsPivot.y, pz = this.hipsPivot.z;
     const wR = this.wHair, hA = this.hairAmp, tt = this.tNow;
+    const wC = this.wChest, cd = this.chestDir, ca = this.chestNow;
     for (let i = 0, j = 0; i < wH.length; i++, j += 3) {
       let x = R[j], y = R[j + 1], z = R[j + 2], a = RN[j], b = RN[j + 1], c = RN[j + 2];
       if (wY) y += dy * wY[i];
@@ -469,6 +498,8 @@ export class RobotLife {
         const ra = H[0] * a + H[3] * b + H[6] * c, rb = H[1] * a + H[4] * b + H[7] * c, rc = H[2] * a + H[5] * b + H[8] * c;
         a += wh * (ra - a); b += wh * (rb - b); c += wh * (rc - c);
       }
+      const wc = wC ? wC[i] : 0;
+      if (wc > 0) { x += wc * cd.x * ca; y += wc * cd.y * ca; z += wc * cd.z * ca; }
       const wr = wR ? wR[i] : 0;
       if (wr > 0) {
         // a slow breeze: a wave runs down the strands, the tips swing most

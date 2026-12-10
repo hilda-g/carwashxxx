@@ -247,6 +247,7 @@ export const CARS: CarDef[] = [
       bounce: [-0.65, -0.4],
       hips: { pivot: [0, -0.35, 0.05], axis: [0, 0, -1], band: [0, 0.25], floor: [-0.8, -0.6] },
       hair: { attr: '_hair', root: 0.55, len: 0.7, amp: 0.025 }, // marked by colour in the pipeline (it grows into her back)
+      chest: { c: [0, 0.22, 0.28], s: [1.6, 1, 1], r: [0.2, 0.4], dir: [0, 1, 0.35], amp: 0.01 }, // the grille and the hands on it breathe together
     },
     zones: [
       { id: 'face', at: 'head', r: 0.08, rude: ['hose'], lines: {
