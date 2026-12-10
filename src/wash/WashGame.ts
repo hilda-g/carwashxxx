@@ -41,8 +41,8 @@ const STEPS: Record<Step, { tool: Tool | null; msg: Key }> = {
 };
 /** share of the reachable surface needed to finish a step; the rest is done automatically */
 const GOAL = { foam: 0.55, rinse: 0.8, polish: 0.8 };
-/** the camera's distance from the robot after the transformation: the far end of the zoom (OrbitCamera) */
-const FAR = 8;
+/** the camera's distance from the robot after the transformation: two wheel notches in from the far end of the zoom (8 m) */
+const FAR = 8 * Math.exp(-0.2);
 
 /** brush radius as a share of screen height, from the prototype (72/80/76 px of 1312) */
 const BRUSH = { sponge: 0.07, hose: 0.061, cloth: 0.058 };
@@ -909,7 +909,7 @@ export class WashGame implements PointerClaim {
         if (r > 0.55 && !this.landed) { this.landed = true; this.orbit.shake(0.05); audio.land(); }
         // the camera starts low and close, looking up, and pulls back as she unfolds
         const c = 1 - Math.pow(1 - Math.min(1, (k - 1.3) / 1.6), 3);
-        this.orbit.radius = 2.3 + (FAR - 2.3) * c;   // all the way back: she is seen whole
+        this.orbit.radius = 2.3 + (FAR - 2.3) * c;   // pulls back so she is seen whole
         this.orbit.look = 0.78 - 0.6 * c;
         this.orbit.yaw = 0.25 - 0.7 * (1 - c);
       }
@@ -993,7 +993,7 @@ export class WashGame implements PointerClaim {
     // from here on the player is a person on the floor next to a giant: eye height, looking up at her
     this.orbit.mode = 'human';
     this.orbit.yaw = 0.25;
-    this.orbit.radius = FAR; // as far back as the zoom allows
+    this.orbit.radius = FAR;
     this.orbit.look = 0.18;
     this.lift.setLevel(0);
     this.orbit.eyeY = this.lift.eye;
