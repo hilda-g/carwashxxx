@@ -525,16 +525,35 @@ export const CARS: CarDef[] = [
     id: 'hammer',
     name: { ru: 'Хэмми', en: 'Hammy' }, // placeholder name: an army sergeant
     car: 'assets/cars/hammer/car.glb',
-    robot: { url: 'assets/cars/hammer/robot.glb', height: 3.7, rotY: 0 },
+    robot: { url: 'assets/cars/hammer/robot.glb', height: 3.7, rotY: 0,
+      // helmet light bar, grille headlights and small lamps on her chest, shoulder lamps
+      lamps: [[-0.104, 0.818, -0.33], [0.05, 0.83, -0.33], [0.2, 0.81, -0.33], [-0.18, -0.03, -0.026], [0.269, -0.03, -0.036],
+        [-0.119, 0.07, -0.071], [0.219, 0.07, -0.07], [-0.329, 0.251, -0.252], [0.319, 0.311, -0.297]], lampR: 0.06 },
+    engine: { cyl: 8, idle: 650, rev: 4600, rough: 0.4, drive: 2.4 }, // a big army V8
+    // sitting, one knee up with her hand resting on it, the other hand on the floor, helmet with an antenna
+    life: {
+      neck: [0.05, 0.38, -0.42], neckBand: [5, 6], neckR: [0.1, 0.16], headBand: [0.66, 0.74],
+      headBall: { c: [0.06, 0.6, -0.45], r: [0.17, 0.3] },
+      look: [0.1, 0.1, 1], hip: [0, 0, 0], hipBand: [5, 6], // no upper-body sway: one hand is planted
+      eyes: [
+        { c: [-0.012, 0.556, -0.311], tilt: 14, a: 0.047, up: 0.014, down: 0.0097 },
+        { c: [0.14, 0.533, -0.316], tilt: -6, a: 0.037, up: 0.012, down: 0.011 },
+      ],
+      lidSkin: '#e2b99c', lidShadow: '#a87a66',
+      hand: { wrist: [0.621, 0.151, 0.366], seed: [0.681, 0.02, 0.534], box: [[0.55, -0.1, 0.3], [0.85, 0.2, 0.7]] },
+      bounce: [-0.75, -0.5],
+      chest: { c: [0.05, 0, -0.1], s: [1.5, 1, 1], r: [0.16, 0.3], dir: [0, 1, 0.3], amp: 0.01 },
+      hair: { boxes: [[[-0.22, 0.8, -0.8], [-0.05, 1.0, -0.6]]], root: 0.82, len: 0.16, amp: 0.02 }, // the antenna sways
+    },
     zones: [
       { id: 'face', at: 'head', r: 0.08, rude: ['hose'], lines: {
         hose: [{ ru: 'Отставить! Кто учил целиться в лицо командиру?!', en: "As you were! Who taught you to aim at your commander's face?!" }],
         cloth: [{ ru: 'Мм… вольно.', en: 'Mm… at ease.' }, { ru: 'Продолжать, рядовой. Не останавливаться.', en: "Carry on, private. Don't stop." }] } },
-      { id: 'pauldrons', want: 3, at: [0.26, 0.55, 0.12], r: 0.12, lines: {
+      { id: 'pauldrons', want: 3, at: [-0.165, 0.626, -0.126], r: 0.13, lines: {
         any: [{ ru: 'Мои шины-погоны? Трогай с уважением.', en: 'My tyre pauldrons? Touch with respect.' }, { ru: 'Хм… а ты крепкий парень.', en: "Hm… you're a sturdy lad." }, { ru: 'Всё, рядовой, свободен!', en: "That's all, private, dismissed!" }] } },
-      { id: 'thighs', want: 2, at: [0.03, 0.28, 0.1], r: 0.13, lines: {
+      { id: 'thighs', want: 2, at: [0.225, 0.425, 0], r: 0.14, lines: {
         any: [{ ru: 'Эй, это не по уставу… но продолжай.', en: "Hey, that's against regulations… but carry on." }, { ru: 'Рядовой, ты покраснел. Приказ — не краснеть.', en: "Private, you're blushing. That's an order — stop." }] } },
-      { id: 'boots', at: [0.0, 0.04, 0.15], r: 0.1, secret: true, lines: {
+      { id: 'boots', at: [0.306, 0.07, 0.251], r: 0.1, secret: true, lines: {
         any: [{ ru: 'Мои ботинки?.. Солдат, ты меня удивил.', en: 'My boots?.. Soldier, you surprised me.' }, { ru: 'Сапоги блестят — и я тоже.', en: 'Boots shining — and so am I.' }] } },
     ],
     wishes: {
@@ -551,6 +570,7 @@ export const CARS: CarDef[] = [
     demo: false,
     lines: {
       start: { ru: 'Рядовой! Машина в грязи — позор батальона. Приступить к помывке!', en: 'Private! A dirty vehicle shames the battalion. Commence washing!' },
+      ignite: { ru: 'Двигатель запущен! Рядовой, ты заслужил благодарность.', en: 'Engine started! Private, you\'ve earned a commendation.' },
       rinse: { ru: 'Шланг к бою! Напор полный! Не стесняйся, солдат.', en: "Hose at the ready! Full pressure! Don't be shy, soldier." },
       polish: { ru: 'Полировать до уставного блеска. И нежно — это приказ.', en: "Polish to regulation shine. And gently — that's an order." },
       finish: { ru: 'Отлично, рядовой. Объявляю благодарность… лично. Вечером.', en: "Excellent, private. You'll get my thanks… personally. Tonight." },
@@ -560,16 +580,34 @@ export const CARS: CarDef[] = [
     id: 'monster',
     name: { ru: 'Монти', en: 'Monty' }, // placeholder name: a huge wild hooligan, the final boss
     car: 'assets/cars/monster/car.glb',
-    robot: { url: 'assets/cars/monster/robot.glb', height: 4.6, rotY: 0 },
+    robot: { url: 'assets/cars/monster/robot.glb', height: 4.6, rotY: 0,
+      // the light bar on her head, the lamps on her shoulders and on her thighs
+      lamps: [[-0.24, 0.92, -0.25], [-0.122, 0.941, -0.214], [-0.02, 0.959, -0.173], [0.101, 0.97, -0.358],
+        [-0.319, 0.5, -0.158], [0.4, 0.5, -0.134], [-0.5, -0.379, -0.068], [0.421, -0.4, 0.112]], lampR: 0.07 },
+    engine: { cyl: 8, idle: 550, rev: 4400, rough: 0.8, drive: 3.6 }, // a huge supercharged monster-truck V8
+    // kneeling, hugging two giant tyres to her chest, long wild hair, a light bar on her head
+    life: {
+      neck: [0, 0.5, -0.38], neckBand: [5, 6], neckR: [0.1, 0.16], headBand: [0.82, 0.9],
+      headBall: { c: [0, 0.68, -0.38], r: [0.16, 0.28] },
+      look: [0.1, 0.1, 1], hip: [0, -0.3, 0], hipBand: [-0.4, -0.1],
+      eyes: [
+        { c: [0.077, 0.69, -0.207], tilt: 35, a: 0.049, up: 0.009, down: 0.009 },
+        { c: [-0.068, 0.625, -0.258], tilt: -8, a: 0.035, up: 0.01, down: 0.012 },
+      ],
+      lidSkin: '#f3e3ef', lidShadow: '#b89ac4',
+      bounce: [-0.8, -0.55],
+      chest: { c: [0, 0.15, 0.05], s: [2.2, 1, 1], r: [0.2, 0.36], dir: [0, 1, 0.3], amp: 0.012 }, // the tyres breathe with her
+      hair: { attr: '_hair', root: 0.6, len: 0.6, amp: 0.03 }, // marked by colour in the pipeline
+    },
     zones: [
       { id: 'face', at: 'head', r: 0.08, rude: ['hose'], lines: {
         hose: [{ ru: 'ЭЙ! Сейчас кто-то полетит в стену!', en: "HEY! Someone's about to fly into the wall!" }],
         cloth: [{ ru: 'Хм… а ты не боишься.', en: "Hm… you're not scared." }, { ru: 'Мне нравятся смелые.', en: 'I like the brave ones.' }] } },
-      { id: 'tires', want: 3, at: [0, 0.67, 0.08], r: 0.13, lines: {
+      { id: 'tires', want: 3, at: [0, 0.575, 0.05], r: 0.2, lines: {
         any: [{ ru: 'Мои шины огромные, да? Все так говорят.', en: 'My tyres are huge, right? Everyone says so.' }, { ru: 'Ммм, потри протектор…', en: 'Mmm, rub the tread…' }, { ru: 'Всё, у меня закипает радиатор!', en: "That's it, my radiator's boiling!" }] } },
-      { id: 'flames', want: 2, at: [0, 0.43, 0.09], r: 0.12, lines: {
+      { id: 'flames', want: 2, at: [0, 0.275, 0.115], r: 0.17, lines: {
         any: [{ ru: 'Языки пламени горячие… осторожно, обожжёшься.', en: "The flames are hot… careful, you'll get burned." }, { ru: 'Ещё, малыш! Раздуй огонь!', en: 'More, little guy! Fan the fire!' }] } },
-      { id: 'lights', at: [0, 0.98, 0], r: 0.08, secret: true, lines: {
+      { id: 'lights', at: [0, 0.975, -0.125], r: 0.09, secret: true, lines: {
         any: [{ ru: 'Мои прожекторы на макушке?! Ах ты хитрец.', en: 'The spotlights on my head?! You sly one.' }, { ru: 'Свечу только для тебя.', en: 'Shining just for you.' }] } },
     ],
     wishes: {
@@ -586,6 +624,7 @@ export const CARS: CarDef[] = [
     demo: false,
     lines: {
       start: { ru: 'ХА! Глянь на меня — вся в грязи после ралли. Отмывай, малыш, если сможешь!', en: 'HA! Look at me — all muddy after the rally. Wash me, little guy, if you can!' },
+      ignite: { ru: 'ВРУМ-ВРУМ! Слышишь, малыш? Вот это мотор!', en: 'VROOM-VROOM! Hear that, little guy? Now THAT\'s an engine!' },
       rinse: { ru: 'Тебе понадобится шланг побольше. Намного побольше!', en: "You're gonna need a bigger hose. A lot bigger!" },
       polish: { ru: 'Полируй всю меня — это много работы. Надеюсь, ты выносливый.', en: "Polish all of me — that's a lot of work. Hope you've got stamina." },
       finish: { ru: 'Р-р-р! Блестящая и дикая. Поехали кататься, малыш?', en: 'Grrr! Shiny and wild. Wanna go for a ride, little guy?' },
