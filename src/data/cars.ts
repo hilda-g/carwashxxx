@@ -128,6 +128,40 @@ export const CARS: CarDef[] = [
     },
   },
   {
+    id: 'chevrolet',
+    name: { ru: 'Сакура', en: 'Sakura' }, // placeholder name: a cool samurai beauty, black lacquer and cherry blossoms
+    car: 'assets/cars/chevrolet/car.glb',
+    robot: { url: 'assets/cars/chevrolet/robot.glb', height: 4.2, rotY: 0 },
+    zones: [
+      { id: 'face', at: 'head', r: 0.08, rude: ['hose'], lines: {
+        hose: [{ ru: 'Вода в лицо? Ты смелый. Или глупый.', en: "Water in my face? You're brave. Or foolish." }],
+        cloth: [{ ru: 'Мм… у тебя лёгкая рука.', en: 'Mm… you have a light hand.' }, { ru: 'Не останавливайся, ученик.', en: "Don't stop, apprentice." }] } },
+      { id: 'rear', want: 2, at: [0.24, 0.63, 0.05], r: 0.14, lines: {
+        any: [{ ru: 'Нравится вид, да? Я знаю.', en: 'Like the view, huh? I know.' }, { ru: 'Тщательнее. Самурай не спешит.', en: 'More thoroughly. A samurai never hurries.' }, { ru: 'Довольно. Ты уже весь красный.', en: "Enough. You've gone all red." }] } },
+      { id: 'blossoms', want: 1, at: [0.12, 0.4, 0.11], r: 0.12, lines: {
+        any: [{ ru: 'Сакура на моих бёдрах цветёт от твоих прикосновений.', en: 'The blossoms on my thighs bloom at your touch.' }, { ru: 'Ещё… пусть лепестки опадут.', en: 'More… let the petals fall.' }] } },
+      { id: 'heels', at: [0.05, 0.03, 0.1], r: 0.1, secret: true, lines: {
+        any: [{ ru: 'Мои каблуки?.. Как дерзко. Мне нравится.', en: 'My heels?.. How bold. I like it.' }, { ru: 'Никто не смел касаться их раньше.', en: 'No one has dared touch them before.' }] } },
+    ],
+    wishes: {
+      text: { ru: 'Сакуру на мне — только мягко, лепестки облетят. Спину — ровным средним напором.', en: 'The blossoms on me — only soft, or the petals fall. My back — steady medium pressure.' },
+      soft: [{ ru: 'Слишком робко. Самурай не колеблется.', en: 'Too timid. A samurai does not hesitate.' }, { ru: 'Чуть твёрже. Вода, как и меч, должна быть уверенной.', en: 'A little firmer. Water, like a blade, must be sure.' }],
+      hard: [{ ru: 'Стой. Ты сбиваешь лепестки.', en: "Stop. You're knocking off the petals." }, { ru: 'Сила без меры — это грубость.', en: 'Strength without measure is rudeness.' }],
+    },
+    tooMuch: [{ ru: 'Остановись, пока я не достала катану.', en: 'Stop before I draw my katana.' }, { ru: 'Ты забываешься, смертный.', en: 'You forget yourself, mortal.' }, { ru: 'Терпение — добродетель. Твоё кончилось.', en: 'Patience is a virtue. Yours ran out.' }],
+    art: 'assets/cars/chevrolet/art.webp',
+    rotY: -Math.PI / 2,
+    length: 2.7,
+    orbit: { yaw: 0.6, pitch: 0.14, dist: 4.4 },
+    demo: false,
+    lines: {
+      start: { ru: 'Пыль на моём лаке — это бесчестье. Смой её… и не торопись.', en: 'Dust on my lacquer is a dishonour. Wash it away… and take your time.' },
+      rinse: { ru: 'Ты смотришь на меня снизу вверх. Правильно. Теперь — шланг.', en: 'You look up at me. As you should. Now — the hose.' },
+      polish: { ru: 'Протирай медленно, как точат клинок. Я почувствую каждую ошибку.', en: "Wipe slowly, the way a blade is sharpened. I'll feel every mistake." },
+      finish: { ru: 'Безупречно. Можешь поцеловать рукоять моей катаны… шучу. Почти.', en: "Flawless. You may kiss my katana's hilt… kidding. Almost." },
+    },
+  },
+  {
     id: 'wendora',
     name: { ru: 'Ванда', en: 'Wanda' }, // placeholder name
     car: 'assets/cars/wendora/car.glb',
@@ -231,42 +265,8 @@ export const CARS: CarDef[] = [
     },
   },
   {
-    id: 'chevrolet',
-    name: { ru: 'Сакура', en: 'Sakura' }, // placeholder name: a cool samurai beauty, black lacquer and cherry blossoms
-    car: 'assets/cars/chevrolet/car.glb',
-    robot: { url: 'assets/cars/chevrolet/robot.glb', height: 4.2, rotY: 0 },
-    zones: [
-      { id: 'face', at: 'head', r: 0.08, rude: ['hose'], lines: {
-        hose: [{ ru: 'Вода в лицо? Ты смелый. Или глупый.', en: "Water in my face? You're brave. Or foolish." }],
-        cloth: [{ ru: 'Мм… у тебя лёгкая рука.', en: 'Mm… you have a light hand.' }, { ru: 'Не останавливайся, ученик.', en: "Don't stop, apprentice." }] } },
-      { id: 'rear', want: 2, at: [0.24, 0.63, 0.05], r: 0.14, lines: {
-        any: [{ ru: 'Нравится вид, да? Я знаю.', en: 'Like the view, huh? I know.' }, { ru: 'Тщательнее. Самурай не спешит.', en: 'More thoroughly. A samurai never hurries.' }, { ru: 'Довольно. Ты уже весь красный.', en: "Enough. You've gone all red." }] } },
-      { id: 'blossoms', want: 1, at: [0.12, 0.4, 0.11], r: 0.12, lines: {
-        any: [{ ru: 'Сакура на моих бёдрах цветёт от твоих прикосновений.', en: 'The blossoms on my thighs bloom at your touch.' }, { ru: 'Ещё… пусть лепестки опадут.', en: 'More… let the petals fall.' }] } },
-      { id: 'heels', at: [0.05, 0.03, 0.1], r: 0.1, secret: true, lines: {
-        any: [{ ru: 'Мои каблуки?.. Как дерзко. Мне нравится.', en: 'My heels?.. How bold. I like it.' }, { ru: 'Никто не смел касаться их раньше.', en: 'No one has dared touch them before.' }] } },
-    ],
-    wishes: {
-      text: { ru: 'Сакуру на мне — только мягко, лепестки облетят. Спину — ровным средним напором.', en: 'The blossoms on me — only soft, or the petals fall. My back — steady medium pressure.' },
-      soft: [{ ru: 'Слишком робко. Самурай не колеблется.', en: 'Too timid. A samurai does not hesitate.' }, { ru: 'Чуть твёрже. Вода, как и меч, должна быть уверенной.', en: 'A little firmer. Water, like a blade, must be sure.' }],
-      hard: [{ ru: 'Стой. Ты сбиваешь лепестки.', en: "Stop. You're knocking off the petals." }, { ru: 'Сила без меры — это грубость.', en: 'Strength without measure is rudeness.' }],
-    },
-    tooMuch: [{ ru: 'Остановись, пока я не достала катану.', en: 'Stop before I draw my katana.' }, { ru: 'Ты забываешься, смертный.', en: 'You forget yourself, mortal.' }, { ru: 'Терпение — добродетель. Твоё кончилось.', en: 'Patience is a virtue. Yours ran out.' }],
-    art: 'assets/cars/chevrolet/art.webp',
-    rotY: -Math.PI / 2,
-    length: 2.7,
-    orbit: { yaw: 0.6, pitch: 0.14, dist: 4.4 },
-    demo: false,
-    lines: {
-      start: { ru: 'Пыль на моём лаке — это бесчестье. Смой её… и не торопись.', en: 'Dust on my lacquer is a dishonour. Wash it away… and take your time.' },
-      rinse: { ru: 'Ты смотришь на меня снизу вверх. Правильно. Теперь — шланг.', en: 'You look up at me. As you should. Now — the hose.' },
-      polish: { ru: 'Протирай медленно, как точат клинок. Я почувствую каждую ошибку.', en: "Wipe slowly, the way a blade is sharpened. I'll feel every mistake." },
-      finish: { ru: 'Безупречно. Можешь поцеловать рукоять моей катаны… шучу. Почти.', en: "Flawless. You may kiss my katana's hilt… kidding. Almost." },
-    },
-  },
-  {
     id: 'dodge',
-    name: { ru: 'Дина', en: 'Dina' }, // placeholder name: a racer, all adrenaline
+    name: { ru: 'Вайпер', en: 'Viper' }, // a racer, all adrenaline
     car: 'assets/cars/dodge/car.glb',
     robot: { url: 'assets/cars/dodge/robot.glb', height: 3.6, rotY: 0 },
     zones: [
