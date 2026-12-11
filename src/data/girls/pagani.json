@@ -207,8 +207,8 @@
             "en": "No. Never."
           },
           {
-            "ru": "Всё, я обиделась. На минуту.",
-            "en": "That's it, I'm offended. For a minute."
+            "ru": "Всё. Это теперь семейное дело.",
+            "en": "That's it. Now it's a family matter."
           }
         ]
       },
@@ -402,6 +402,10 @@
           {
             "ru": "Basta! Ноги — это не для тебя.",
             "en": "Basta! My legs are not for you."
+          },
+          {
+            "ru": "Тронешь ноги ещё раз — проснёшься в моём багажнике.",
+            "en": "Touch my legs again and you'll wake up in my trunk."
           }
         ],
         "on": [
@@ -513,6 +517,10 @@
     {
       "ru": "Ещё раз — и я позвоню своему адвокату в Модену.",
       "en": "Once more and I'm calling my lawyer in Modena."
+    },
+    {
+      "ru": "Ещё раз — и мои кузены из Палермо приедут на тебя посмотреть.",
+      "en": "Once more and my cousins from Palermo will come and have a look at you."
     }
   ],
   "slap": {
@@ -530,6 +538,10 @@
       {
         "ru": "Я итальянка. Я предупреждала.",
         "en": "I'm Italian. I warned you."
+      },
+      {
+        "ru": "Я сделала тебе предложение, от которого нельзя отказаться: отойди.",
+        "en": "I made you an offer you can't refuse: back off."
       }
     ],
     "like": [
@@ -546,6 +558,10 @@
       {
         "ru": "Ещё раз — и я тебя расцелую.",
         "en": "Once more and I'll smother you in kisses."
+      },
+      {
+        "ru": "Дядя Винченцо не одобрил бы… но его тут нет, amore.",
+        "en": "Uncle Vincenzo wouldn't approve… but he's not here, amore."
       }
     ],
     "miss": [
