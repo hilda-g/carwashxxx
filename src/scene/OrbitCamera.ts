@@ -11,7 +11,7 @@ export class OrbitCamera {
   dist = 5.2;
   /** auto-rotation speed, rad/s (used on the final screen) */
   auto = 0;
-  /** held A/D (←/→): −1 walks/drives left round the subject, +1 right */
+  /** held ←/→: −1 walks/drives left round the subject, +1 right */
   spin = 0;
   private spinV = 0;
   readonly target = new THREE.Vector3(0, 0.6, 0);

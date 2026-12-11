@@ -330,3 +330,12 @@ header{background:#08080ad9;border-bottom:0}
 #pressure.dim>span,#pressure.dim .row{opacity:.35}
 #pressure.dim .note{display:block}
 @media(max-width:900px){.tool small{display:none}.tool,.tool.on{height:52px;padding:0 10px;gap:8px}.stages li.cur #msg{display:none}}
+
+/* tools still to come: locked, small and dim, a padlock instead of the key */
+.tool .lock{display:none}
+.tool.locked{order:2;height:52px;padding:0 12px 0 10px;gap:8px;background:#08080a99;color:#6a6a72;font-size:13px;cursor:default;box-shadow:none}
+.tool.locked .ic svg{width:20px;height:20px;stroke:#5a5a62}
+.tool.locked small,.tool.locked b{display:none}
+.tool.locked .lock{display:block}
+.tool.locked .lock svg{display:block;width:16px;height:16px;fill:none;stroke:#8d8d95;stroke-width:2.2;stroke-linecap:round}
+#tools .row{align-items:center}

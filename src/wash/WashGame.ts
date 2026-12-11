@@ -94,7 +94,8 @@ const REACH = { band: { sponge: 0.2, cloth: 0.2, hose: 0.25 }, dist: { sponge: 9
 // pressure = how hard it strips foam (rate) and how wide the jet is (spot); the hose reaches her from anywhere
 const PRESSURE = { rate: [0.6, 1, 1.5], spot: [0.82, 1, 1.25], dist: [99, 99, 99] };
 /** movement keys by physical position (works on any layout, e.g. ЦФЫВ on a Russian keyboard) */
-const MOVE_KEYS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
+// W/S lift, ←/→ round her (A/D pick the tool: A the step's tool, D the glove)
+const MOVE_KEYS = new Set(['KeyW', 'KeyS', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
 
 /** Something the player washes: the car, then (after the transformation) the robot. */
 interface Subject {
@@ -251,13 +252,13 @@ export class WashGame implements PointerClaim {
     for (const b of ui.pressure.querySelectorAll<HTMLButtonElement>('[data-p]')) {
       b.addEventListener('click', () => this.setPressure(Number(b.dataset.p) as Pressure));
     }
-    // W/S (↑/↓) hold to raise/lower the lift, A/D (←/→) hold to walk/drive round her; Q/E hose pressure
+    // W/S (↑/↓) hold to raise/lower the lift, ←/→ hold to walk/drive round her; A/D tool; Q/E hose pressure
     addEventListener('keydown', (e) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement || e.ctrlKey || e.metaKey || e.altKey) return;
-      // 1: the step's tool · 2: the glove (hose and cloth steps) · F flips between them
+      // A (or 1): the step's tool · D (or 2): the glove (hose and cloth steps) · F flips between them
       const stageTool = STEPS[this.step].tool;
-      if ((e.code === 'Digit1' || e.code === 'Numpad1') && stageTool) { this.tool = stageTool; this.slapMode = false; this.updateTools(); }
-      if ((e.code === 'Digit2' || e.code === 'Numpad2') && ui.hand && !ui.hand.disabled) { this.slapMode = true; this.updateTools(); }
+      if ((e.code === 'KeyA' || e.code === 'Digit1' || e.code === 'Numpad1') && stageTool) { this.tool = stageTool; this.slapMode = false; this.updateTools(); }
+      if ((e.code === 'KeyD' || e.code === 'Digit2' || e.code === 'Numpad2') && ui.hand && !ui.hand.disabled) { this.slapMode = true; this.updateTools(); }
       if (e.code === 'KeyF' && ui.hand && !ui.hand.disabled) { this.slapMode = !this.slapMode; this.updateTools(); }
       if (MOVE_KEYS.has(e.code)) { e.preventDefault(); this.keys.add(e.code); }
       if (e.repeat) return;
@@ -725,7 +726,7 @@ export class WashGame implements PointerClaim {
     const k = this.keys, has = (a: string, b: string) => k.has(a) || k.has(b);
     this.lift.hold = this.liftUsable() ? (has('KeyW', 'ArrowUp') ? 1 : 0) - (has('KeyS', 'ArrowDown') ? 1 : 0) : 0;
     const washing = this.step === 'foam' || this.step === 'rinse' || this.step === 'polish';
-    this.orbit.spin = washing ? (has('KeyD', 'ArrowRight') ? 1 : 0) - (has('KeyA', 'ArrowLeft') ? 1 : 0) : 0;
+    this.orbit.spin = washing ? (has('ArrowRight', 'ArrowRight') ? 1 : 0) - (has('ArrowLeft', 'ArrowLeft') ? 1 : 0) : 0;
   }
 
   /** 0 = reachable; 1 too high, -1 too low (move the lift), 2 too far (step closer) */
@@ -840,18 +841,29 @@ export class WashGame implements PointerClaim {
     const want = STEPS[this.step].tool;
     const slapOk = this.slapAllowed();
     if (!slapOk) this.slapMode = false;
-    // only what can be pressed is shown: the step's tool and, on the hose and cloth steps, the glove
+    // what can be pressed: the step's tool and, on the hose and cloth steps, the glove; tools still to come
+    // are shown locked (no key, a padlock), tools already used are gone
+    const order: Tool[] = ['sponge', 'hose', 'cloth'], s = this.step;
+    const cur = s === 'arrive' || s === 'foam' ? 0 : s === 'trans' || s === 'comic' || s === 'rinse' ? 1 : s === 'polish' ? 2 : 3;
     for (const [k, b] of Object.entries(this.ui.tools) as [Tool, HTMLButtonElement][]) {
+      const i = order.indexOf(k), locked = i > cur || (i === cur && k !== want);
       b.disabled = k !== want;
-      b.classList.toggle('off', k !== want);
+      b.classList.toggle('locked', locked);
+      b.classList.toggle('off', i < cur);
       b.classList.toggle('on', k === this.tool && !this.slapMode);
       b.classList.toggle('want', false);
     }
-    if (this.ui.hand) { this.ui.hand.disabled = !slapOk; this.ui.hand.classList.toggle('off', !slapOk); this.ui.hand.classList.toggle('on', this.slapMode); }
+    if (this.ui.hand) {
+      const h = this.ui.hand;
+      h.disabled = !slapOk;
+      h.classList.toggle('locked', !slapOk && cur < 1 || (!slapOk && cur === 1));
+      h.classList.toggle('off', !slapOk && cur > 2);
+      h.classList.toggle('on', this.slapMode);
+    }
     const hint = this.ui.toolHint;
     if (hint) {
-      const key = (s: string) => s.replace(/\[(\d)\]/g, '<b>$1</b>');
-      hint.innerHTML = !slapOk || !want ? '' : key(this.slapMode ? tx('tools.back', { tool: tx(`tool.${want}.acc` as Key) }) : tx('tools.switch'));
+      const key = (s: string) => s.replace(/\[(\w)\]/g, '<b>$1</b>');
+      hint.innerHTML = slapOk && want && this.slapMode ? key(tx('tools.back', { tool: tx(`tool.${want}.acc` as Key) })) : ''; // only when the glove is on: the way back
       hint.classList.toggle('back', this.slapMode);
     }
     this.ui.pressure.classList.toggle('dim', this.slapMode);
