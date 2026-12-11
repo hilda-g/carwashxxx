@@ -856,33 +856,18 @@ export class WashGame implements PointerClaim {
     if (this.ui.hand) {
       const h = this.ui.hand;
       h.disabled = !slapOk;
-      h.classList.toggle('locked', !slapOk && cur < 1 || (!slapOk && cur === 1));
-      h.classList.toggle('off', !slapOk && cur > 2);
+      h.classList.toggle('locked', !slapOk && cur === 1);   // waiting for the hose (transformation)
+      h.classList.toggle('off', !slapOk && cur !== 1);      // not offered on the sponge, gone after the wash
       h.classList.toggle('on', this.slapMode);
     }
     const hint = this.ui.toolHint;
     if (hint) {
-      const key = (s: string) => s.replace(/\[(\w)\]/g, '<b>$1</b>');
-      hint.innerHTML = slapOk && want && this.slapMode ? key(tx('tools.back', { tool: tx(`tool.${want}.acc` as Key) })) : ''; // only when the glove is on: the way back
+      hint.innerHTML = ''; // no hint line: the two buttons (A / D) say it all
       hint.classList.toggle('back', this.slapMode);
     }
     this.ui.pressure.classList.toggle('dim', this.slapMode);
-    this.updateStages();
     this.canvas.style.cursor = this.tool ? 'none' : 'grab';
     this.updatePressureUI();
-  }
-
-  /** the stages in the header: done (ticked), now (with the task and the progress bar), next */
-  private updateStages() {
-    const ol = document.querySelector('header .stages'), now = document.querySelector('header .now');
-    if (!ol || !now) return;
-    const s = this.step;
-    const cur = s === 'arrive' || s === 'foam' ? 0 : s === 'trans' || s === 'comic' || s === 'rinse' ? 1 : s === 'polish' ? 2 : 3;
-    ol.querySelectorAll<HTMLElement>('li').forEach((li, i) => {
-      li.classList.toggle('done', i < cur);
-      li.classList.toggle('cur', i === Math.min(cur, 2));
-      if (i === Math.min(cur, 2) && now.parentElement !== li) li.appendChild(now);
-    });
   }
 
   private setProgress(p: number) {

@@ -292,21 +292,7 @@ header{background:#08080ad9;border-bottom:0}
 @keyframes heartFire{0%{transform:scale(1);filter:drop-shadow(0 0 3px #ff1f2f) brightness(1)}100%{transform:scale(1.1);filter:drop-shadow(0 0 7px #ff1f2f) drop-shadow(0 0 12px #ff3b47aa) brightness(1.25)}}
 @keyframes boxFire{0%,100%{box-shadow:0 0 12px #ff1f2f44,inset 0 0 8px #ff1f2f22}50%{box-shadow:0 0 22px #ff1f2f77,inset 0 0 14px #ff1f2f33}}
 
-/* ===== stages as a read-only stepper; at the bottom only the tools you can press (2026-12 rework) ===== */
-.step{flex-direction:row;align-items:flex-end;gap:0}
-.stages{flex:1;display:flex;align-items:flex-end;gap:10px;margin:0;padding:0;list-style:none}
-.stages li{flex:1;display:flex;flex-direction:column;gap:5px;min-width:0;font:13px Rubik,sans-serif;color:#7d7d85}
-.stages li::after{content:"";display:block;height:8px;border-radius:4px;background:#ffffff14}
-.stages li.done{color:#9a9aa2}
-.stages li.done .sn::before{content:"✓ ";color:#9a9aa2}
-.stages li.done::after{background:#ff3b4773}
-.stages li.cur{flex:2.4;flex-direction:row;flex-wrap:wrap;align-items:baseline;column-gap:6px;color:#fff}
-.stages li.cur::after{display:none}
-.stages li.cur .sn{font:700 14px Rubik,sans-serif}
-.stages li.cur .now{flex:1 0 100%;display:contents}
-.stages li.cur #msg{flex:1;min-width:0;font-size:14px;color:#c9c9cf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.stages li.cur #msg::before{content:"· "}
-.stages li.cur .bar{flex:1 0 100%;margin-top:5px}
+/* ===== at the bottom only the tools you can press, upcoming ones locked (2026-12 rework) ===== */
 #tools{flex-direction:column;align-items:center;gap:8px}
 #tools .row{display:flex;gap:6px;padding:6px;background:#08080ad1;border-radius:14px}
 #toolHint{padding:4px 12px;border-radius:8px;background:#08080abf;font:13px Rubik,sans-serif;color:#c9c9cf;text-align:center}
@@ -328,8 +314,8 @@ header{background:#08080ad9;border-bottom:0}
 .tool.slapbtn.on .ic svg{stroke:#f2b705}
 #pressure .note{display:none;padding:0 4px;font:12px Rubik,sans-serif;font-style:normal;color:#c9c9cf}
 #pressure.dim>span,#pressure.dim .row{opacity:.35}
-#pressure.dim .note{display:block}
-@media(max-width:900px){.tool small{display:none}.tool,.tool.on{height:52px;padding:0 10px;gap:8px}.stages li.cur #msg{display:none}}
+#pressure.dim .note{display:none} /* no extra line: the panel keeps its size, it just dims */
+@media(max-width:900px){.tool small{display:none}.tool,.tool.on{height:52px;padding:0 10px;gap:8px}}
 
 /* tools still to come: locked, small and dim, a padlock instead of the key */
 .tool .lock{display:none}
@@ -339,3 +325,7 @@ header{background:#08080ad9;border-bottom:0}
 .tool.locked .lock{display:block}
 .tool.locked .lock svg{display:block;width:16px;height:16px;fill:none;stroke:#8d8d95;stroke-width:2.2;stroke-linecap:round}
 #tools .row{align-items:center}
+
+/* the glove stands apart from the stage tools */
+#tools .rows{display:flex;align-items:center;gap:16px}
+#tools .row.solo:has(.tool.off){display:none}
