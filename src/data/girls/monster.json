@@ -1,4 +1,5 @@
 {
+  "about": "Монти — огромная дикая хулиганка-монстр-трак, финальный босс, ненасытная: ей всегда мало. Громкая, «ХА!», зовёт игрока «малыш», шутит про размер (огромная, всего много), рычит, жадно требует ещё. Шины — огромные, её гордость, мощно и очень любит. Пламя на бёдрах — средне. Попа — пожёстче. Ступни — мягкий массаж. Пуговица (lights) — секрет, заводит её моментально. Горячо, но без откровенностей.",
   "lines": {
     "start": {
       "ru": "ХА! Глянь на меня — вся в грязи после ралли. Отмывай, малыш, если сможешь!",
@@ -33,7 +34,7 @@
         "hose": [
           {
             "ru": "ЭЙ! Сейчас кто-то полетит в стену!",
-            "en": "HEY! Someone's about to fly into the wall!"
+            "en": "HEY! Someone's about to fly into a wall!"
           }
         ],
         "cloth": [
@@ -44,85 +45,548 @@
           {
             "ru": "Мне нравятся смелые.",
             "en": "I like the brave ones."
+          },
+          {
+            "ru": "Ммм… а теперь всё остальное, малыш. Его много.",
+            "en": "Mmm… now the rest of me, little guy. There's a lot."
           }
         ]
-      }
+      },
+      "name": {
+        "ru": "Лицо",
+        "en": "Face"
+      },
+      "slap": {}
     },
     {
       "id": "tires",
-      "want": 3,
       "at": [
-        0,
-        0.575,
-        0.05
+        -0.145,
+        0.537,
+        0.058
       ],
-      "r": 0.2,
+      "r": 0.185,
       "lines": {
-        "any": [
+        "hose": [
           {
             "ru": "Мои шины огромные, да? Все так говорят.",
-            "en": "My tyres are huge, right? Everyone says so."
+            "en": "My tires are huge, right? Everyone says so."
           },
+          {
+            "ru": "Мощнее! Их одной струёй не обхватишь.",
+            "en": "Harder! One stream can't cover them."
+          },
+          {
+            "ru": "А-ах… да! Ещё! Мне всегда мало!",
+            "en": "A-ah… yes! More! It's never enough!"
+          }
+        ],
+        "cloth": [
           {
             "ru": "Ммм, потри протектор…",
             "en": "Mmm, rub the tread…"
+          },
+          {
+            "ru": "Обеими руками, малыш. Одной не справишься.",
+            "en": "Both hands, little guy. One won't do."
           },
           {
             "ru": "Всё, у меня закипает радиатор!",
             "en": "That's it, my radiator's boiling!"
           }
         ]
-      }
+      },
+      "secret": true,
+      "name": {
+        "ru": "Шины",
+        "en": "Tires"
+      },
+      "slap": {
+        "off": [
+          {
+            "ru": "ХА! Чувствуешь, какие упругие? Ещё!",
+            "en": "HA! Feel how bouncy they are? Again!"
+          }
+        ],
+        "on": [
+          {
+            "ru": "Ммм-а! Ещё, малыш, я не наелась!",
+            "en": "Mmm-ah! Again, little guy, I'm still hungry!"
+          }
+        ]
+      },
+      "want": 3
     },
     {
       "id": "flames",
-      "want": 2,
       "at": [
-        0,
-        0.275,
-        0.115
+        0.123,
+        0.218,
+        0.224
       ],
-      "r": 0.17,
+      "r": 0.09,
       "lines": {
-        "any": [
+        "hose": [
+          {
+            "ru": "Средне, малыш! Огонь мой не туши.",
+            "en": "Medium, little guy! Don't put out my fire."
+          },
           {
             "ru": "Языки пламени горячие… осторожно, обожжёшься.",
             "en": "The flames are hot… careful, you'll get burned."
           },
           {
+            "ru": "Ммм… вот так, ровно.",
+            "en": "Mmm… like that, steady."
+          }
+        ],
+        "cloth": [
+          {
             "ru": "Ещё, малыш! Раздуй огонь!",
             "en": "More, little guy! Fan the fire!"
+          },
+          {
+            "ru": "Ох… медленно по пламени…",
+            "en": "Oh… slowly along the flames…"
+          },
+          {
+            "ru": "Горячо? Это я ещё не завелась.",
+            "en": "Hot? I haven't even started yet."
+          }
+        ]
+      },
+      "name": {
+        "ru": "Бёдра",
+        "en": "Thighs"
+      },
+      "slap": {
+        "off": [
+          {
+            "ru": "Ох! Раздул пламя. Теперь туши… или нет.",
+            "en": "Oh! You fanned the flames. Now put them out… or don't."
+          }
+        ],
+        "on": [
+          {
+            "ru": "А-ах! Я вся горю, малыш!",
+            "en": "A-ah! I'm all on fire, little guy!"
+          }
+        ]
+      },
+      "want": 2
+    },
+    {
+      "id": "lights",
+      "at": [
+        -0.02,
+        0.341,
+        0.029
+      ],
+      "r": 0.05,
+      "secret": true,
+      "lines": {
+        "hose": [
+          {
+            "ru": "Ах! Ты нашёл мою кнопку старта!",
+            "en": "Ah! You found my start button!"
+          },
+          {
+            "ru": "Ммм… сразу на полный газ…",
+            "en": "Mmm… straight to full throttle…"
+          },
+          {
+            "ru": "А-а-ах! Всё, малыш, держись — я завелась!",
+            "en": "A-a-ah! That's it, little guy, hold on — I'm revved!"
+          }
+        ],
+        "cloth": [
+          {
+            "ru": "Ох… хитрец. Медленно…",
+            "en": "Oh… sly one. Slowly…"
+          },
+          {
+            "ru": "Нажми ещё… да-а…",
+            "en": "Press it again… yesss…"
+          },
+          {
+            "ru": "Ещё! Я никогда не насыщаюсь!",
+            "en": "More! I never get enough!"
+          }
+        ]
+      },
+      "name": {
+        "ru": "Пуговица",
+        "en": "Button"
+      },
+      "slap": {
+        "off": [
+          {
+            "ru": "А-АХ! Кнопка! Ещё! Немедленно!",
+            "en": "A-AH! The button! Again! Now!"
+          }
+        ],
+        "on": [
+          {
+            "ru": "А-а-ах! Малыш, ты меня с ручника сорвал!",
+            "en": "A-a-ah! Little guy, you knocked my handbrake off!"
           }
         ]
       }
     },
     {
-      "id": "lights",
+      "id": "tires2",
       "at": [
-        0,
-        0.975,
-        -0.125
+        0.138,
+        0.553,
+        -0.004
       ],
-      "r": 0.09,
+      "r": 0.165,
       "secret": true,
       "lines": {
-        "any": [
+        "hose": [
           {
-            "ru": "Мои прожекторы на макушке?! Ах ты хитрец.",
-            "en": "The spotlights on my head?! You sly one."
+            "ru": "И вторую! Она ревнует.",
+            "en": "The other one too! She gets jealous."
           },
           {
-            "ru": "Свечу только для тебя.",
-            "en": "Shining just for you."
+            "ru": "Ха! Утонул в моём протекторе?",
+            "en": "Ha! Drowning in my tread?"
+          },
+          {
+            "ru": "Сильнее! Я ещё даже не разогрелась.",
+            "en": "Harder! I haven't even warmed up."
+          }
+        ],
+        "cloth": [
+          {
+            "ru": "Ммм… большие, тёплые и все твои.",
+            "en": "Mmm… big, warm and all yours."
+          },
+          {
+            "ru": "Не торопись, тут на всю ночь работы.",
+            "en": "No rush, there's a whole night of work here."
+          },
+          {
+            "ru": "Ах… ещё круг, малыш. И ещё.",
+            "en": "Ah… another lap, little guy. And another."
           }
         ]
-      }
+      },
+      "name": {
+        "ru": "Шины",
+        "en": "Tires"
+      },
+      "slap": {
+        "off": [
+          {
+            "ru": "ХА! Чувствуешь, какие упругие? Ещё!",
+            "en": "HA! Feel how bouncy they are? Again!"
+          }
+        ],
+        "on": [
+          {
+            "ru": "Ммм-а! Ещё, малыш, я не наелась!",
+            "en": "Mmm-ah! Again, little guy, I'm still hungry!"
+          }
+        ]
+      },
+      "want": 3
+    },
+    {
+      "id": "flames2",
+      "at": [
+        -0.178,
+        0.223,
+        0.211
+      ],
+      "r": 0.1,
+      "lines": {
+        "hose": [
+          {
+            "ru": "И тут средне… ммм.",
+            "en": "Medium here too… mmm."
+          },
+          {
+            "ru": "Ха, ты прям пожарник.",
+            "en": "Ha, you're a real firefighter."
+          },
+          {
+            "ru": "Ох… огонь ползёт выше.",
+            "en": "Oh… the fire's creeping higher."
+          }
+        ],
+        "cloth": [
+          {
+            "ru": "Не останавливайся…",
+            "en": "Don't stop…"
+          },
+          {
+            "ru": "Ты знаешь, где поддать жару.",
+            "en": "You know where to turn up the heat."
+          },
+          {
+            "ru": "Ммм… вот теперь я тлею.",
+            "en": "Mmm… now I'm smouldering."
+          }
+        ]
+      },
+      "name": {
+        "ru": "Бёдра",
+        "en": "Thighs"
+      },
+      "slap": {
+        "off": [
+          {
+            "ru": "Ох! Раздул пламя. Теперь туши… или нет.",
+            "en": "Oh! You fanned the flames. Now put them out… or don't."
+          }
+        ],
+        "on": [
+          {
+            "ru": "А-ах! Я вся горю, малыш!",
+            "en": "A-ah! I'm all on fire, little guy!"
+          }
+        ]
+      },
+      "want": 2
+    },
+    {
+      "id": "butt1",
+      "at": [
+        0.118,
+        0.228,
+        -0.155
+      ],
+      "r": 0.1,
+      "lines": {
+        "hose": [
+          {
+            "ru": "Жёстче! Ты меня гладишь, что ли?",
+            "en": "Harder! Are you petting me?"
+          },
+          {
+            "ru": "Ха! Вот это напор!",
+            "en": "Ha! Now that's pressure!"
+          },
+          {
+            "ru": "Ах… да-а, вот так! Ещё!",
+            "en": "Ah… yesss, like that! More!"
+          }
+        ],
+        "cloth": [
+          {
+            "ru": "Сильнее три, малыш, я большая девочка.",
+            "en": "Rub harder, little guy, I'm a big girl."
+          },
+          {
+            "ru": "Ммм… не жалей меня.",
+            "en": "Mmm… don't go easy on me."
+          },
+          {
+            "ru": "Ох… а ты не такой уж маленький.",
+            "en": "Oh… you're not so little after all."
+          }
+        ]
+      },
+      "name": {
+        "ru": "Попа",
+        "en": "Rear"
+      },
+      "slap": {
+        "off": [
+          {
+            "ru": "ХА! Вот это шлепок! Ещё — и сильнее!",
+            "en": "HA! Now THAT's a slap! Again — harder!"
+          }
+        ],
+        "on": [
+          {
+            "ru": "А-ах! Да! Ещё, ещё, малыш!",
+            "en": "A-ah! Yes! Again, again, little guy!"
+          }
+        ]
+      },
+      "want": 3
+    },
+    {
+      "id": "butt2",
+      "at": [
+        -0.134,
+        0.244,
+        -0.187
+      ],
+      "r": 0.1,
+      "lines": {
+        "hose": [
+          {
+            "ru": "И вторую! Мощнее!",
+            "en": "The other one! Harder!"
+          },
+          {
+            "ru": "Я всё ещё ничего не чувствую! …Шучу. Ещё!",
+            "en": "I still can't feel a thing! …Kidding. More!"
+          },
+          {
+            "ru": "А-ах! Ты меня разгоняешь!",
+            "en": "A-ah! You're revving me up!"
+          }
+        ],
+        "cloth": [
+          {
+            "ru": "Жёстко и долго, малыш.",
+            "en": "Hard and long, little guy."
+          },
+          {
+            "ru": "Ммм… вот это хватка.",
+            "en": "Mmm… what a grip."
+          },
+          {
+            "ru": "Ещё! Мне всегда мало!",
+            "en": "More! It's never enough!"
+          }
+        ]
+      },
+      "name": {
+        "ru": "Попа",
+        "en": "Rear"
+      },
+      "slap": {
+        "off": [
+          {
+            "ru": "ХА! Вот это шлепок! Ещё — и сильнее!",
+            "en": "HA! Now THAT's a slap! Again — harder!"
+          }
+        ],
+        "on": [
+          {
+            "ru": "А-ах! Да! Ещё, ещё, малыш!",
+            "en": "A-ah! Yes! Again, again, little guy!"
+          }
+        ]
+      },
+      "want": 3
+    },
+    {
+      "id": "fee1",
+      "at": [
+        0.333,
+        0.065,
+        -0.144
+      ],
+      "r": 0.1,
+      "lines": {
+        "hose": [
+          {
+            "ru": "Ох… мягко, малыш. Они устали давить на газ.",
+            "en": "Oh… gently, little guy. They're tired from flooring the gas."
+          },
+          {
+            "ru": "Ммм… а ты умеешь быть нежным.",
+            "en": "Mmm… you can be gentle."
+          },
+          {
+            "ru": "Ха… даже монстру нужен массаж.",
+            "en": "Ha… even a monster needs a massage."
+          }
+        ],
+        "cloth": [
+          {
+            "ru": "Мягко… да-а…",
+            "en": "Softly… yesss…"
+          },
+          {
+            "ru": "Я сейчас мурлыкать начну. Громко.",
+            "en": "I'm about to purr. Loudly."
+          },
+          {
+            "ru": "Ох… ещё чуть-чуть.",
+            "en": "Oh… just a little more."
+          }
+        ]
+      },
+      "name": {
+        "ru": "Ступни",
+        "en": "Feet"
+      },
+      "slap": {
+        "off": [
+          {
+            "ru": "Эй, малыш, ступни для ласки, а не для шлепков.",
+            "en": "Hey, little guy, feet are for cuddles, not slaps."
+          }
+        ],
+        "on": [
+          {
+            "ru": "Ммм… ладно, а теперь погладь.",
+            "en": "Mmm… fine, now stroke them."
+          }
+        ]
+      },
+      "want": 1
+    },
+    {
+      "id": "feet2",
+      "at": [
+        -0.336,
+        0.071,
+        -0.174
+      ],
+      "r": 0.1,
+      "lines": {
+        "hose": [
+          {
+            "ru": "И вторую… ммм.",
+            "en": "The other one… mmm."
+          },
+          {
+            "ru": "Тут нежно, малыш.",
+            "en": "Gentle here, little guy."
+          },
+          {
+            "ru": "Ох… расслабляет.",
+            "en": "Oh… so relaxing."
+          }
+        ],
+        "cloth": [
+          {
+            "ru": "Ты нашёл, где у монстра слабость.",
+            "en": "You found a monster's weak spot."
+          },
+          {
+            "ru": "Ммм… не останавливайся.",
+            "en": "Mmm… don't stop."
+          },
+          {
+            "ru": "Всё… я вся растаяла. Почти.",
+            "en": "That's it… I'm melted. Almost."
+          }
+        ]
+      },
+      "name": {
+        "ru": "Ступни",
+        "en": "Feet"
+      },
+      "slap": {
+        "off": [
+          {
+            "ru": "Эй, малыш, ступни для ласки, а не для шлепков.",
+            "en": "Hey, little guy, feet are for cuddles, not slaps."
+          }
+        ],
+        "on": [
+          {
+            "ru": "Ммм… ладно, а теперь погладь.",
+            "en": "Mmm… fine, now stroke them."
+          }
+        ]
+      },
+      "want": 1
     }
   ],
   "wishes": {
     "text": {
-      "ru": "Шины — на всю мощь! Пламя — средне, а то потушишь.",
-      "en": "Tires — full power! Flames — medium, or you'll put them out."
+      "ru": "Шины — на всю мощь! Попу — пожёстче. Бёдра — средне, а то потушишь. А ступни — мягко.",
+      "en": "Tires — full power! My rear — harder. Thighs — medium, or you'll put out the fire. And feet — gently."
     },
     "soft": [
       {
@@ -158,5 +622,75 @@
       "ru": "Хватит! Я сейчас газану.",
       "en": "Enough! I'm about to floor it."
     }
-  ]
+  ],
+  "slap": {
+    "face": [
+      {
+        "ru": "По лицу?! Малыш, ты смертник.",
+        "en": "The face?! Little guy, you're a dead man."
+      }
+    ],
+    "knock": [
+      {
+        "ru": "ХА! Улетел! Сам виноват.",
+        "en": "HA! Off you fly! Your own fault."
+      },
+      {
+        "ru": "Предупреждала — раздавлю!",
+        "en": "I warned you — I'll squash you!"
+      }
+    ],
+    "like": [
+      {
+        "ru": "Ха! Смелый. Ещё!",
+        "en": "Ha! Brave. Again!"
+      }
+    ],
+    "again": [
+      {
+        "ru": "Ещё! Мне мало!",
+        "en": "More! Not enough!"
+      },
+      {
+        "ru": "Давай, малыш, не стесняйся.",
+        "en": "Come on, little guy, don't be shy."
+      }
+    ],
+    "miss": [
+      {
+        "ru": "Мимо! Как можно промахнуться по ТАКОЙ мне?",
+        "en": "Missed! How do you miss someone as big as ME?"
+      }
+    ],
+    "ignited": {
+      "like": [
+        {
+          "ru": "А-ах… ещё, ещё!",
+          "en": "A-ah… again, again!"
+        },
+        {
+          "ru": "Ммм… я ненасытная, малыш.",
+          "en": "Mmm… I'm insatiable, little guy."
+        }
+      ],
+      "again": [
+        {
+          "ru": "Ещё! И ещё!",
+          "en": "Again! And again!"
+        }
+      ],
+      "miss": [
+        {
+          "ru": "Мимо?! Я же тут вся твоя!",
+          "en": "Missed?! I'm right here, all yours!"
+        }
+      ],
+      "knock": [
+        {
+          "ru": "Я горячая, но по лицу — получишь!",
+          "en": "I'm hot, but hit the face and you get it!"
+        }
+      ]
+    }
+  }
 }
