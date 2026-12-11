@@ -1,4 +1,5 @@
 {
+  "about": "Бимма — деловая суровая леди: бизнес-класс, костюм, график, KPI. Говорит на «вы», корпоративным языком: контракт, совещание, тариф, премиум, сверхурочные, испытательный срок. Под ледяной вежливостью — очень горячий темперамент: вспыхивает и от злости, и от удовольствия. Любит мощный напор на решётку (её гордость) и деликатный массаж бёдер. Тайное место — там она забывает о субординации и становится очень-очень флиртующей. Волосы — тайная слабость. Сильно раздражают шлепки и полировка попы (−♥). Заведённая — переходит на «ты» и флиртует без протокола.",
   "lines": {
     "start": {
       "ru": "Время — деньги, дорогой. Намыль меня быстро… и дорого.",
@@ -33,7 +34,7 @@
         "hose": [
           {
             "ru": "Вода в лицо? Это расторжение контракта!",
-            "en": "Water in my face? That's breach of contract!"
+            "en": "Water in my face? That's a breach of contract!"
           }
         ],
         "cloth": [
@@ -43,28 +44,51 @@
           },
           {
             "ru": "Продолжайте, у вас испытательный срок.",
-            "en": "Carry on, you're on probation."
+            "en": "Go on, you're on probation."
+          },
+          {
+            "ru": "Достаточно. Отчёт о проделанной работе — на мой стол.",
+            "en": "That's enough. Report on my desk."
           }
         ]
-      }
+      },
+      "name": {
+        "ru": "Лицо",
+        "en": "Face"
+      },
+      "slap": {}
     },
     {
       "id": "grille",
       "want": 3,
       "at": [
-        0,
-        0.6,
-        0.2
+        0.001,
+        0.567,
+        0.232
       ],
-      "r": 0.13,
+      "r": 0.135,
       "lines": {
-        "any": [
+        "hose": [
+          {
+            "ru": "Максимальный напор. Я плачу за премиум.",
+            "en": "Maximum pressure. I'm paying for premium."
+          },
+          {
+            "ru": "Да. Вот это — уровень сервиса.",
+            "en": "Yes. Now that's a level of service."
+          },
+          {
+            "ru": "Ммм… решётка сияет. Вы превзошли ожидания.",
+            "en": "Mmm… the grille gleams. You exceeded expectations."
+          }
+        ],
+        "cloth": [
           {
             "ru": "Моя решётка. Нравится дизайн?",
             "en": "My grille. Like the design?"
           },
           {
-            "ru": "Протри каждую ламель. Я замечу каждую пылинку.",
+            "ru": "Протрите каждую ламель. Я замечу каждую пылинку.",
             "en": "Wipe every slat. I'll notice every speck."
           },
           {
@@ -72,26 +96,81 @@
             "en": "Enough. That's overtime now."
           }
         ]
+      },
+      "name": {
+        "ru": "Решётка",
+        "en": "Grille"
+      },
+      "slap": {
+        "off": [
+          {
+            "ru": "Хм. Дерзко. Внесу в ваше личное дело… с плюсом.",
+            "en": "Hm. Bold. I'll note it in your file… as a plus."
+          }
+        ],
+        "on": [
+          {
+            "ru": "Ах… вот это переговоры, я понимаю.",
+            "en": "Ah… now that's what I call negotiating."
+          }
+        ]
       }
     },
     {
-      "id": "thighs",
+      "id": "rear",
       "want": 1,
       "at": [
-        0,
-        0.3,
-        0.12
+        0.02,
+        0.264,
+        0.079
       ],
-      "r": 0.13,
+      "r": 0.05,
       "lines": {
-        "any": [
+        "hose": [
           {
-            "ru": "Смело. Обсудим это на совещании.",
-            "en": "Bold. We'll discuss it at the meeting."
+            "ru": "Ох… это… не по протоколу.",
+            "en": "Oh… that's… against protocol."
           },
           {
-            "ru": "Ладно… можно без протокола.",
-            "en": "Fine… off the record."
+            "ru": "Ммм… к чёрту протокол. Ещё.",
+            "en": "Mmm… to hell with protocol. More."
+          },
+          {
+            "ru": "Ах… я отменяю совещание. И следующее тоже.",
+            "en": "Ah… I'm cancelling the meeting. And the next one."
+          }
+        ],
+        "cloth": [
+          {
+            "ru": "Смело. Обсудим это… без свидетелей.",
+            "en": "Bold. We'll discuss it… without witnesses."
+          },
+          {
+            "ru": "Ладно… можно без протокола. Называй меня по имени.",
+            "en": "Fine… off the record. Call me by my name."
+          },
+          {
+            "ru": "Ммм, сладкий… ты только что получил повышение.",
+            "en": "Mmm, sweetheart… you just got promoted."
+          }
+        ]
+      },
+      "secret": true,
+      "name": {
+        "ru": "Тайное место",
+        "en": "Secret spot"
+      },
+      "slap": {
+        "off": [
+          {
+            "ru": "Ах!.. Это… я… ладно, это было приятно. Никому.",
+            "en": "Ah!.. That… I… fine, that was nice. Tell no one."
+          }
+        ],
+        "on": [
+          {
+            "ru": "А-ах… ещё, и я подпишу с тобой бессрочный контракт.",
+            "en": "A-ah… again, and I'll sign you a lifetime contract."
           }
         ]
       }
@@ -108,21 +187,285 @@
       "lines": {
         "any": [
           {
-            "ru": "Мои волосы?.. Ну ты и романтик.",
+            "ru": "Мои волосы?.. Ну вы и романтик.",
             "en": "My hair?.. Aren't you a romantic."
           },
           {
             "ru": "Только в офисе никому ни слова.",
-            "en": "Not a word to anyone at the office."
+            "en": "Not a word about this at the office."
+          },
+          {
+            "ru": "Ммм… причёска испорчена, а я не злюсь. Странно.",
+            "en": "Mmm… my hair's ruined and I'm not even angry. Strange."
+          }
+        ]
+      },
+      "name": {
+        "ru": "Волосы",
+        "en": "Hair"
+      },
+      "slap": {
+        "off": [
+          {
+            "ru": "Причёску — не трогать. …Хотя ладно.",
+            "en": "Don't touch the hair. …Well, all right."
+          }
+        ],
+        "on": [
+          {
+            "ru": "Ммм… растрепал меня. Мне нравится.",
+            "en": "Mmm… you mussed me up. I like it."
           }
         ]
       }
+    },
+    {
+      "id": "thights",
+      "at": [
+        -0.11,
+        0.218,
+        0.237
+      ],
+      "r": 0.1,
+      "want": 1,
+      "lines": {
+        "hose": [
+          {
+            "ru": "Деликатнее. Это не решётка.",
+            "en": "Gently. This isn't the grille."
+          },
+          {
+            "ru": "Вот так… тёплый, ровный поток. Хорошо.",
+            "en": "Like that… a warm, even stream. Good."
+          },
+          {
+            "ru": "Достаточно. Не будем перерабатывать.",
+            "en": "That's enough. Let's not overdo it."
+          }
+        ],
+        "cloth": [
+          {
+            "ru": "Массаж бёдер… это в тарифе? Неважно. Продолжайте.",
+            "en": "A thigh massage… is that in the plan? Never mind. Continue."
+          },
+          {
+            "ru": "Ммм… у вас отличные руки. Записываю.",
+            "en": "Mmm… you have excellent hands. Noted."
+          },
+          {
+            "ru": "Всё. Ещё минута — и я отменю все встречи.",
+            "en": "That's it. One more minute and I'll cancel all my meetings."
+          }
+        ]
+      },
+      "name": {
+        "ru": "Бёдра",
+        "en": "Thighs"
+      },
+      "slap": {
+        "off": [
+          {
+            "ru": "Вы забываетесь… но я, пожалуй, разрешу. Один раз.",
+            "en": "You forget yourself… but I'll allow it. Once."
+          }
+        ],
+        "on": [
+          {
+            "ru": "Ммм… ещё один такой аргумент — и я подпишу что угодно.",
+            "en": "Mmm… one more argument like that and I'll sign anything."
+          }
+        ]
+      }
+    },
+    {
+      "id": "thight2",
+      "at": [
+        0.171,
+        0.221,
+        0.221
+      ],
+      "r": 0.1,
+      "lines": {
+        "hose": [
+          {
+            "ru": "И второе. Симметрия — это порядок.",
+            "en": "The other one too. Symmetry is order."
+          },
+          {
+            "ru": "Мягче… вот, правильно.",
+            "en": "Softer… there, that's right."
+          },
+          {
+            "ru": "Хватит. Безупречно.",
+            "en": "Enough. Flawless."
+          }
+        ],
+        "cloth": [
+          {
+            "ru": "Ммм… вы знаете, где у руководства слабое место.",
+            "en": "Mmm… you know where management is weak."
+          },
+          {
+            "ru": "Не останавливайтесь. Это приказ.",
+            "en": "Don't stop. That's an order."
+          },
+          {
+            "ru": "Достаточно… пока я не перешла на «ты».",
+            "en": "Enough… before I start getting personal."
+          }
+        ]
+      },
+      "name": {
+        "ru": "Бёдра",
+        "en": "Thighs"
+      },
+      "slap": {
+        "off": [
+          {
+            "ru": "Вы забываетесь… но я, пожалуй, разрешу. Один раз.",
+            "en": "You forget yourself… but I'll allow it. Once."
+          }
+        ],
+        "on": [
+          {
+            "ru": "Ммм… ещё один такой аргумент — и я подпишу что угодно.",
+            "en": "Mmm… one more argument like that and I'll sign anything."
+          }
+        ]
+      },
+      "want": 1
+    },
+    {
+      "id": "butt1",
+      "at": [
+        0.173,
+        0.212,
+        -0.082
+      ],
+      "r": 0.07,
+      "lines": {
+        "hose": [
+          {
+            "ru": "Быстро и по делу. Без задержек.",
+            "en": "Quick and to the point. No lingering."
+          },
+          {
+            "ru": "Нормально. Следующий пункт.",
+            "en": "Fine. Next item."
+          },
+          {
+            "ru": "Хватит. Здесь чисто.",
+            "en": "Enough. It's clean."
+          }
+        ],
+        "cloth": [
+          {
+            "ru": "Тряпкой? Здесь? Вы в своём уме?",
+            "en": "A cloth? Here? Are you out of your mind?"
+          },
+          {
+            "ru": "Я сказала — нет. Уберите руки.",
+            "en": "I said no. Hands off."
+          },
+          {
+            "ru": "Последнее предупреждение.",
+            "en": "Final warning."
+          }
+        ]
+      },
+      "name": {
+        "ru": "Попа",
+        "en": "Rear"
+      },
+      "slap": {
+        "off": [
+          {
+            "ru": "Что вы себе позволяете?! Ещё раз — и вы уволены.",
+            "en": "How dare you?! Once more and you're fired."
+          },
+          {
+            "ru": "Это харассмент. Я подаю жалобу в трёх экземплярах.",
+            "en": "That's harassment. I'm filing a complaint in triplicate."
+          }
+        ],
+        "on": [
+          {
+            "ru": "Даже если я завелась — по попе не смейте. Никогда.",
+            "en": "Revved up or not — never touch my rear like that. Never."
+          }
+        ]
+      },
+      "slapHate": true,
+      "rude": [
+        "cloth"
+      ]
+    },
+    {
+      "id": "butt2",
+      "at": [
+        -0.165,
+        0.174,
+        -0.054
+      ],
+      "r": 0.1,
+      "lines": {
+        "hose": [
+          {
+            "ru": "Не задерживайтесь здесь.",
+            "en": "Don't linger here."
+          },
+          {
+            "ru": "Ополоснули — и дальше.",
+            "en": "A rinse — and move on."
+          },
+          {
+            "ru": "Всё. Двигайтесь.",
+            "en": "That's all. Move along."
+          }
+        ],
+        "cloth": [
+          {
+            "ru": "Полировать там — не входит в обязанности!",
+            "en": "Polishing there is not in your job description!"
+          },
+          {
+            "ru": "Ещё раз — и вы на испытательном сроке навсегда.",
+            "en": "Once more and you're on probation forever."
+          },
+          {
+            "ru": "Охрана!",
+            "en": "Security!"
+          }
+        ]
+      },
+      "name": {
+        "ru": "Попа",
+        "en": "Rear"
+      },
+      "slap": {
+        "off": [
+          {
+            "ru": "Что вы себе позволяете?! Ещё раз — и вы уволены.",
+            "en": "How dare you?! Once more and you're fired."
+          }
+        ],
+        "on": [
+          {
+            "ru": "Даже если я завелась — по попе не смейте. Никогда.",
+            "en": "Revved up or not — never touch my rear like that. Never."
+          }
+        ]
+      },
+      "slapHate": true,
+      "rude": [
+        "cloth"
+      ]
     }
   ],
   "wishes": {
     "text": {
       "ru": "Решётку — максимальным напором, я плачу за премиум. Бёдра — деликатно.",
-      "en": "Grille — maximum pressure, I'm paying for premium. Thighs — delicately."
+      "en": "The grille — maximum pressure, I'm paying for premium. The thighs — delicately."
     },
     "soft": [
       {
@@ -131,13 +474,13 @@
       },
       {
         "ru": "Слабовато. Вы точно профессионал?",
-        "en": "A bit weak. Are you sure you're a professional?"
+        "en": "Weak. Are you really a professional?"
       }
     ],
     "hard": [
       {
         "ru": "Деликатнее! Это не решётка.",
-        "en": "More delicately! That's not the grille."
+        "en": "Gently! This isn't the grille."
       },
       {
         "ru": "Жалобу напишу в трёх экземплярах.",
@@ -158,5 +501,75 @@
       "ru": "Ещё раз — и вызову охрану.",
       "en": "Once more and I'm calling security."
     }
-  ]
+  ],
+  "slap": {
+    "face": [
+      {
+        "ru": "По лицу?! Это повод для суда.",
+        "en": "The face?! That's grounds for a lawsuit."
+      }
+    ],
+    "knock": [
+      {
+        "ru": "БАМ! Вы уволены. Без выходного пособия.",
+        "en": "BAM! You're fired. No severance."
+      },
+      {
+        "ru": "Я предупреждала. Охрана не понадобилась.",
+        "en": "I warned you. No need for security."
+      }
+    ],
+    "like": [
+      {
+        "ru": "Хм. Неожиданно… эффективно.",
+        "en": "Hm. Unexpectedly… effective."
+      }
+    ],
+    "again": [
+      {
+        "ru": "Повторение — признак отсутствия идей.",
+        "en": "Repetition is a sign of no ideas."
+      },
+      {
+        "ru": "Довольно. Совещание окончено.",
+        "en": "Enough. Meeting adjourned."
+      }
+    ],
+    "miss": [
+      {
+        "ru": "Мимо. KPI не выполнен.",
+        "en": "Missed. KPI not met."
+      }
+    ],
+    "ignited": {
+      "like": [
+        {
+          "ru": "Ммм… ты определённо в моём вкусе.",
+          "en": "Mmm… you're definitely my type."
+        },
+        {
+          "ru": "Ах… давай без отчётов, просто ещё.",
+          "en": "Ah… no reports, just more."
+        }
+      ],
+      "again": [
+        {
+          "ru": "Ещё… это приказ. Нет — просьба.",
+          "en": "Again… that's an order. No — a request."
+        }
+      ],
+      "miss": [
+        {
+          "ru": "Мимо… а я уже отменила все встречи.",
+          "en": "Missed… and I'd cancelled all my meetings."
+        }
+      ],
+      "knock": [
+        {
+          "ru": "Завёл меня — молодец. По лицу — уволен.",
+          "en": "You revved me up — nice. The face — you're fired."
+        }
+      ]
+    }
+  }
 }
