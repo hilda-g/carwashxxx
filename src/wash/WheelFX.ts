@@ -140,6 +140,16 @@ export class WheelFX {
 
   hide() { this.group.visible = false; this.lastZ = null; this.speed = 0; }
 
+  /** model wheels stay on the parked car (no swap back to the car's own wheels): follow its body, no spin */
+  park(root: THREE.Object3D, rest: THREE.Vector3) {
+    if (!this.def?.model) return;
+    this.group.position.copy(root.position);
+    this.group.quaternion.copy(root.quaternion);
+    this.inner.position.copy(rest).negate();
+    this.group.visible = this.spinners.length > 0 && root.visible;
+    this.lastZ = null; this.speed = 0;
+  }
+
   /**
    * While model wheels with measured axles are shown: the world -> wheel-frame matrix and the tyres to cut out
    * of the car (null otherwise). The cut is a hair smaller than the tyre, the model wheel a bit bigger.

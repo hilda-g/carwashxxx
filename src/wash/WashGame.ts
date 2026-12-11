@@ -454,7 +454,10 @@ export class WashGame implements PointerClaim {
     if (s === 'final') audio.shine();
     if (s === 'done') audio.stopEngine(1.5);
     if (s === 'arrive') { audio.door(); this.arriveFile = this.arriveQuiet || (!!this.def && audio.arrival(this.def.id)); } else audio.stopArrival();
-    if (s !== 'arrive') { audio.engine(0); this.wheels.hide(); if (this.car) this.car.uniforms.uWheelOn.value = 0; if (this.fireOn) { this.fire.stop(); this.fireOn = false; } }
+    // model wheels (Hammy, Monty) stay on the car until she transforms, so the wheels don't jump at the end of the drive-in
+    const keepWheels = !!this.def?.wheels?.model && (s === 'foam' || s === 'trans') && this.active === 'car';
+    if (s !== 'arrive' && !keepWheels) { this.wheels.hide(); if (this.car) this.car.uniforms.uWheelOn.value = 0; }
+    if (s !== 'arrive') { audio.engine(0); if (this.fireOn) { this.fire.stop(); this.fireOn = false; } }
     this.uniforms.uHint.value = 0;
     this.uniforms.uHintMode.value = s === 'rinse' ? 1 : s === 'polish' ? 2 : 0;
     this.stage.bay.brushesOn = s === 'foam';
@@ -1144,10 +1147,19 @@ export class WashGame implements PointerClaim {
         car.rotation.x = this.pitch = this.pitchV = 0;
         this.orbit.target.copy(this.car.target);
         this.stage.bay.setFrontDoor(0);
-        this.wheels.hide();
+        if (!this.def?.wheels?.model) this.wheels.hide(); // model wheels stay on (see below)
         this.setStep('foam');
       }
       return;
+    }
+
+    // the parked car keeps her model wheels (and the cut-out of her own tyres) until the transformation swap
+    if (this.step !== 'arrive' && this.car && this.def?.wheels?.model) {
+      const on = this.active === 'car';
+      if (on) this.wheels.park(this.car.model.root, this.carRest); else this.wheels.hide();
+      const cut = on ? this.wheels.cutout() : null, cu = this.car.uniforms;
+      cu.uWheelOn.value = cut ? 1 : 0;
+      if (cut) { cu.uWheelM.value.copy(cut.m); cu.uWheelA.value.copy(cut.a); cu.uWheelB.value.copy(cut.b); cu.uWheelX.value.copy(cut.x); }
     }
 
     // transformation: the car shakes harder and harder under the foam, a foam burst and a white flash,
