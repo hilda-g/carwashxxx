@@ -66,6 +66,8 @@ export interface WashUI {
   tools: Record<Tool, HTMLButtonElement>;
   /** the slap glove (rinse and cloth steps) */
   hand?: HTMLButtonElement;
+  /** the line over the tool switch ("switch any time" / "glove on, back to the hose") */
+  toolHint?: HTMLElement;
   /** lift controls (▲/▼ buttons with data-dir, level dots) */
   lift: HTMLElement;
   /** "can't reach" hint */
@@ -252,9 +254,11 @@ export class WashGame implements PointerClaim {
     // W/S (↑/↓) hold to raise/lower the lift, A/D (←/→) hold to walk/drive round her; Q/E hose pressure
     addEventListener('keydown', (e) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement || e.ctrlKey || e.metaKey || e.altKey) return;
-      const k = ({ Digit1: 'sponge', Digit2: 'hose', Digit3: 'cloth', Numpad1: 'sponge', Numpad2: 'hose', Numpad3: 'cloth' } as Record<string, Tool>)[e.code];
-      if (k && !ui.tools[k].disabled) { this.tool = k; this.slapMode = false; this.updateTools(); }
-      if (e.code === 'KeyF' && ui.hand && !ui.hand.disabled) { this.slapMode = !this.slapMode; this.updateTools(); } // F: glove on / back to the step's tool
+      // 1: the step's tool · 2: the glove (hose and cloth steps) · F flips between them
+      const stageTool = STEPS[this.step].tool;
+      if ((e.code === 'Digit1' || e.code === 'Numpad1') && stageTool) { this.tool = stageTool; this.slapMode = false; this.updateTools(); }
+      if ((e.code === 'Digit2' || e.code === 'Numpad2') && ui.hand && !ui.hand.disabled) { this.slapMode = true; this.updateTools(); }
+      if (e.code === 'KeyF' && ui.hand && !ui.hand.disabled) { this.slapMode = !this.slapMode; this.updateTools(); }
       if (MOVE_KEYS.has(e.code)) { e.preventDefault(); this.keys.add(e.code); }
       if (e.repeat) return;
       if (e.code === 'PageUp') { e.preventDefault(); this.liftGo(1); }
@@ -836,14 +840,37 @@ export class WashGame implements PointerClaim {
     const want = STEPS[this.step].tool;
     const slapOk = this.slapAllowed();
     if (!slapOk) this.slapMode = false;
+    // only what can be pressed is shown: the step's tool and, on the hose and cloth steps, the glove
     for (const [k, b] of Object.entries(this.ui.tools) as [Tool, HTMLButtonElement][]) {
       b.disabled = k !== want;
+      b.classList.toggle('off', k !== want);
       b.classList.toggle('on', k === this.tool && !this.slapMode);
-      b.classList.toggle('want', k === want && (this.tool !== k || this.slapMode));
+      b.classList.toggle('want', false);
     }
-    if (this.ui.hand) { this.ui.hand.disabled = !slapOk; this.ui.hand.classList.toggle('on', this.slapMode); }
+    if (this.ui.hand) { this.ui.hand.disabled = !slapOk; this.ui.hand.classList.toggle('off', !slapOk); this.ui.hand.classList.toggle('on', this.slapMode); }
+    const hint = this.ui.toolHint;
+    if (hint) {
+      const key = (s: string) => s.replace(/\[(\d)\]/g, '<b>$1</b>');
+      hint.innerHTML = !slapOk || !want ? '' : key(this.slapMode ? tx('tools.back', { tool: tx(`tool.${want}.acc` as Key) }) : tx('tools.switch'));
+      hint.classList.toggle('back', this.slapMode);
+    }
+    this.ui.pressure.classList.toggle('dim', this.slapMode);
+    this.updateStages();
     this.canvas.style.cursor = this.tool ? 'none' : 'grab';
     this.updatePressureUI();
+  }
+
+  /** the stages in the header: done (ticked), now (with the task and the progress bar), next */
+  private updateStages() {
+    const ol = document.querySelector('header .stages'), now = document.querySelector('header .now');
+    if (!ol || !now) return;
+    const s = this.step;
+    const cur = s === 'arrive' || s === 'foam' ? 0 : s === 'trans' || s === 'comic' || s === 'rinse' ? 1 : s === 'polish' ? 2 : 3;
+    ol.querySelectorAll<HTMLElement>('li').forEach((li, i) => {
+      li.classList.toggle('done', i < cur);
+      li.classList.toggle('cur', i === Math.min(cur, 2));
+      if (i === Math.min(cur, 2) && now.parentElement !== li) li.appendChild(now);
+    });
   }
 
   private setProgress(p: number) {

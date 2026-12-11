@@ -31,6 +31,7 @@ const game = new WashGame(stage, orbit, canvas, {
   msg, fill: $('fill'), pct: $('pct'), say: $('say'), flash: $('flash'), done: $('done'),
   tools: { sponge: tool('sponge'), hose: tool('hose'), cloth: tool('cloth') },
   hand: tool('hand'),
+  toolHint: $('toolHint'),
   lift: $('lift'), reach: $('reach'), toast: $('toast'), pressure: $('pressure'), wish: $('wish'),
 });
 bindOrbitInput(canvas, orbit, game);

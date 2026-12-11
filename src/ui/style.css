@@ -292,7 +292,41 @@ header{background:#08080ad9;border-bottom:0}
 @keyframes heartFire{0%{transform:scale(1);filter:drop-shadow(0 0 3px #ff1f2f) brightness(1)}100%{transform:scale(1.1);filter:drop-shadow(0 0 7px #ff1f2f) drop-shadow(0 0 12px #ff3b47aa) brightness(1.25)}}
 @keyframes boxFire{0%,100%{box-shadow:0 0 12px #ff1f2f44,inset 0 0 8px #ff1f2f22}50%{box-shadow:0 0 22px #ff1f2f77,inset 0 0 14px #ff1f2f33}}
 
-/* the slap glove: not a wash step, an extra in the hose and cloth steps, so it stands apart from 1-2-3 */
-.tool.slapbtn{margin-left:22px;flex:0 1 120px;border-color:#f2b70566}
-.tool.slapbtn i{font-style:normal;margin-right:6px}
-.tool.slapbtn.on{border-color:#f2b705;background:#3a2e08}
+/* ===== stages as a read-only stepper; at the bottom only the tools you can press (2026-12 rework) ===== */
+.step{flex-direction:row;align-items:flex-end;gap:0}
+.stages{flex:1;display:flex;align-items:flex-end;gap:10px;margin:0;padding:0;list-style:none}
+.stages li{flex:1;display:flex;flex-direction:column;gap:5px;min-width:0;font:13px Rubik,sans-serif;color:#7d7d85}
+.stages li::after{content:"";display:block;height:8px;border-radius:4px;background:#ffffff14}
+.stages li.done{color:#9a9aa2}
+.stages li.done .sn::before{content:"✓ ";color:#9a9aa2}
+.stages li.done::after{background:#ff3b4773}
+.stages li.cur{flex:2.4;flex-direction:row;flex-wrap:wrap;align-items:baseline;column-gap:6px;color:#fff}
+.stages li.cur::after{display:none}
+.stages li.cur .sn{font:700 14px Rubik,sans-serif}
+.stages li.cur .now{flex:1 0 100%;display:contents}
+.stages li.cur #msg{flex:1;min-width:0;font-size:14px;color:#c9c9cf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stages li.cur #msg::before{content:"· "}
+.stages li.cur .bar{flex:1 0 100%;margin-top:5px}
+#tools{flex-direction:column;align-items:center;gap:8px}
+#tools .row{display:flex;gap:6px;padding:6px;background:#08080ad1;border-radius:14px}
+#toolHint{padding:4px 12px;border-radius:8px;background:#08080abf;font:13px Rubik,sans-serif;color:#c9c9cf;text-align:center}
+#toolHint:empty{display:none}
+#toolHint.back{color:#ffd24a}
+#toolHint b{display:inline-block;margin:0 2px;padding:1px 6px;border:1px solid #6a6a72;border-radius:4px;font:12px "Russo One",sans-serif;color:#c9c9cf}
+.tool,.tool.on{display:flex;align-items:center;gap:12px;min-width:0;height:64px;margin:0;padding:0 14px 0 12px;border:0;border-radius:10px;background:#ffffff0d;color:#c9c9cf;font:16px "Russo One",sans-serif;box-shadow:none;opacity:1}
+.tool.off{display:none}
+.tool[disabled]{opacity:1}
+.tool .ic svg{display:block;width:26px;height:26px;fill:none;stroke:#9a9aa2;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tool .tx{display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.tool small{font:12px Rubik,sans-serif;color:#8d8d95}
+.tool b,.tool.on b{position:static;padding:2px 6px;border:1px solid #6a6a72;border-radius:4px;font:12px "Russo One",sans-serif;color:#c9c9cf}
+.tool.on{background:#1a0a0c;color:#fff;box-shadow:0 0 0 2px #ff3b47,0 0 18px #ff3b4773}
+.tool.on .ic svg{stroke:#ff3b47}
+.tool.on small{color:#c9c9cf}
+.tool.slapbtn{margin:0;flex:none;border-color:transparent}
+.tool.slapbtn.on{background:#241a04;box-shadow:0 0 0 2px #f2b705,0 0 18px #f2b70566}
+.tool.slapbtn.on .ic svg{stroke:#f2b705}
+#pressure .note{display:none;padding:0 4px;font:12px Rubik,sans-serif;font-style:normal;color:#c9c9cf}
+#pressure.dim>span,#pressure.dim .row{opacity:.35}
+#pressure.dim .note{display:block}
+@media(max-width:900px){.tool small{display:none}.tool,.tool.on{height:52px;padding:0 10px;gap:8px}.stages li.cur #msg{display:none}}
