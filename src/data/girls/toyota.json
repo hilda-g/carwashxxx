@@ -1,4 +1,5 @@
 {
+  "about": "Тоя — весёлая спортсменка-кунгфуистка: тренировки, стойки, «кья!», чёрный пояс, наставник-сэнсэй. Энергичная, смешливая, хи-хикает, говорит боевыми терминами (приём, подсечка, блок, разминка, спарринг). Грудь — нежно. Попа — жёстко, она крепкая после тренировок. Ноги — лёгкий массаж её расслабляет. Бёдра не любит: зажимается, ставит блок (−♥) — и тем интереснее добраться до тайного места: там она стесняется, но очень чувственная. Пресс — секрет, заводит её сильнее всего.",
   "lines": {
     "start": {
       "ru": "Привет! Я после тренировки — вся пыльная. Поможешь?",
@@ -33,7 +34,7 @@
         "hose": [
           {
             "ru": "Ай! Не в лицо, это нечестный приём!",
-            "en": "Ow! Not the face, that's a cheap shot!"
+            "en": "Ow! Not the face, that's a dirty move!"
           }
         ],
         "cloth": [
@@ -43,86 +44,556 @@
           },
           {
             "ru": "Так приятно после тренировки…",
-            "en": "Feels so good after training…"
+            "en": "So nice after training…"
+          },
+          {
+            "ru": "Всё, лицо готово к поклону сэнсэю.",
+            "en": "There, my face is ready to bow to sensei."
           }
         ]
-      }
+      },
+      "name": {
+        "ru": "Лицо",
+        "en": "Face"
+      },
+      "slap": {}
     },
     {
       "id": "thighs",
-      "want": 2,
       "at": [
-        -0.12,
-        0.38,
-        0.03
+        -0.071,
+        0.361,
+        0.017
       ],
-      "r": 0.13,
+      "r": 0.105,
       "lines": {
-        "any": [
+        "hose": [
           {
-            "ru": "Мои бёдра — мой главный аргумент в бою.",
-            "en": "My thighs are my best argument in a fight."
+            "ru": "Эй, тут не надо! Блок!",
+            "en": "Hey, not here! Block!"
           },
           {
-            "ru": "Ммм… разминка удалась.",
-            "en": "Mmm… what a warm-up."
+            "ru": "Не люблю, когда тут возятся.",
+            "en": "I don't like fuss here."
           },
           {
-            "ru": "Осторожно, рефлексы сработают!",
-            "en": "Careful, my reflexes will kick in!"
+            "ru": "Мимо бёдер, пожалуйста, хи… нет, серьёзно.",
+            "en": "Skip the thighs, please, hee… no, seriously."
+          }
+        ],
+        "cloth": [
+          {
+            "ru": "Эй! Ещё чуть-чуть — и подсечка.",
+            "en": "Hey! One more inch and you get a sweep."
+          },
+          {
+            "ru": "Сэнсэй говорил: бёдра не открывать.",
+            "en": "Sensei said: never open your thighs."
+          },
+          {
+            "ru": "Всё, хватит, я зажалась.",
+            "en": "That's it, I'm all tense."
           }
         ]
-      }
+      },
+      "name": {
+        "ru": "Бёдра",
+        "en": "Thighs"
+      },
+      "slap": {
+        "off": [
+          {
+            "ru": "Эй! Бёдра — блок! Не лезь.",
+            "en": "Hey! Thighs — block! Back off."
+          }
+        ],
+        "on": [
+          {
+            "ru": "Нет-нет, даже сейчас — блок!",
+            "en": "No, no, even now — block!"
+          }
+        ]
+      },
+      "slapHate": true,
+      "rude": [
+        "cloth"
+      ]
     },
     {
       "id": "chest",
-      "want": 1,
       "at": [
-        0.1,
-        0.62,
-        -0.06
+        0.176,
+        0.604,
+        -0.106
       ],
       "r": 0.1,
       "lines": {
-        "any": [
+        "hose": [
           {
-            "ru": "Эй! Это моя броня… ну ладно, протри.",
-            "en": "Hey! That's my armour… oh fine, wipe it."
+            "ru": "Ой… нежнее, пожалуйста. Вот так.",
+            "en": "Oh… gentler, please. Like that."
           },
           {
-            "ru": "Ты краснеешь сильнее меня.",
-            "en": "You're blushing harder than me."
+            "ru": "Мягко-мягко… как дыхательная практика.",
+            "en": "Soft, soft… like a breathing exercise."
+          },
+          {
+            "ru": "Хи-хи… ты краснеешь сильнее меня.",
+            "en": "Hee-hee… you're blushing more than me."
+          }
+        ],
+        "cloth": [
+          {
+            "ru": "Эй, это моя броня… ну ладно, протри. Только нежно.",
+            "en": "Hey, that's my armour… fine, wipe it. Just gently."
+          },
+          {
+            "ru": "Ммм… сэнсэй такому не учил.",
+            "en": "Mmm… sensei never taught this."
+          },
+          {
+            "ru": "Всё-всё, а то я собьюсь с дыхания!",
+            "en": "Okay, okay, or I'll lose my breath!"
           }
         ]
-      }
+      },
+      "name": {
+        "ru": "Грудь",
+        "en": "Chest"
+      },
+      "slap": {
+        "off": [
+          {
+            "ru": "Ай! Нежнее, это не груша для битья!",
+            "en": "Ow! Gently, I'm not a punching bag!"
+          }
+        ],
+        "on": [
+          {
+            "ru": "Ах… ладно, разок можно. Но нежно!",
+            "en": "Ah… fine, once is okay. But gently!"
+          }
+        ]
+      },
+      "want": 1
     },
     {
-      "id": "buns",
+      "id": "belly",
       "at": [
-        -0.08,
-        0.9,
-        -0.24
+        0.135,
+        0.482,
+        -0.119
       ],
       "r": 0.06,
       "secret": true,
       "lines": {
-        "any": [
+        "hose": [
           {
-            "ru": "Мои пучки?! Их никто не трогает… кроме тебя.",
-            "en": "My buns?! Nobody touches them… except you."
+            "ru": "Мои кубики?! Их никто не трогает… кроме тебя.",
+            "en": "My abs?! Nobody touches them… except you."
           },
           {
-            "ru": "Ладно, тебе можно.",
-            "en": "Fine, you're allowed."
+            "ru": "А-ах… ой, это нечестно, тут я не умею ставить блок!",
+            "en": "A-ah… oh, no fair, I can't block there!"
+          },
+          {
+            "ru": "Ммм… всё, я вся горю, кья-а…",
+            "en": "Mmm… that's it, I'm on fire, kyaa…"
+          }
+        ],
+        "cloth": [
+          {
+            "ru": "Ладно, тебе можно…",
+            "en": "Fine, you're allowed…"
+          },
+          {
+            "ru": "Ох… медленнее… сто подъёмов корпуса того стоили.",
+            "en": "Oh… slower… a hundred sit-ups were worth it."
+          },
+          {
+            "ru": "Стоп… ещё чуть-чуть — и я сдамся без боя.",
+            "en": "Stop… a little more and I'll give up without a fight."
+          }
+        ]
+      },
+      "name": {
+        "ru": "Пресс",
+        "en": "Abs"
+      },
+      "slap": {
+        "off": [
+          {
+            "ru": "Ай! …Ой. А это было… приятно.",
+            "en": "Ow! …Oh. That was… nice."
+          }
+        ],
+        "on": [
+          {
+            "ru": "А-ах! Ещё… нет, стой… ещё!",
+            "en": "A-ah! Again… no, wait… again!"
           }
         ]
       }
+    },
+    {
+      "id": "rear",
+      "at": [
+        0.044,
+        0.301,
+        -0.157
+      ],
+      "r": 0.045,
+      "rude": [
+        "hose"
+      ],
+      "secret": true,
+      "lines": {
+        "hose": [
+          {
+            "ru": "Ой! Т-туда нельзя… наверное.",
+            "en": "Oh! Y-you can't go there… probably."
+          },
+          {
+            "ru": "Хи… я сейчас сгорю от стыда… не останавливайся.",
+            "en": "Hee… I'm dying of embarrassment… don't stop."
+          },
+          {
+            "ru": "Ах… никто не пробивал мою защиту так далеко.",
+            "en": "Ah… nobody's ever broken through my guard this far."
+          }
+        ],
+        "cloth": [
+          {
+            "ru": "Только… тихонько, ладно?",
+            "en": "Just… quietly, okay?"
+          },
+          {
+            "ru": "Не смотри на меня так… ммм…",
+            "en": "Don't look at me like that… mmm…"
+          },
+          {
+            "ru": "Ох… я вся красная. И мне нравится.",
+            "en": "Oh… I'm all red. And I like it."
+          }
+        ]
+      },
+      "name": {
+        "ru": "Тайное место",
+        "en": "Secret spot"
+      },
+      "slap": {
+        "off": [
+          {
+            "ru": "Ай!.. Ты что… ой… только никому не говори.",
+            "en": "Ow!.. What are you… oh… just don't tell anyone."
+          }
+        ],
+        "on": [
+          {
+            "ru": "Ах… ещё… только тихо.",
+            "en": "Ah… again… just quietly."
+          }
+        ]
+      }
+    },
+    {
+      "id": "thights2",
+      "at": [
+        0.272,
+        0.348,
+        -0.161
+      ],
+      "r": 0.075,
+      "lines": {
+        "hose": [
+          {
+            "ru": "И тут не надо, хи… я сказала.",
+            "en": "Not here either, hee… I said so."
+          },
+          {
+            "ru": "Ты хитрый. Но мой блок крепче.",
+            "en": "You're sly. But my block is stronger."
+          },
+          {
+            "ru": "Быстренько — и уходи.",
+            "en": "Quickly — and move on."
+          }
+        ],
+        "cloth": [
+          {
+            "ru": "Нет! Бёдра закрыты на тренировку.",
+            "en": "No! Thighs are closed for training."
+          },
+          {
+            "ru": "Ещё раз — и спарринг всерьёз.",
+            "en": "Once more and it's a real sparring match."
+          },
+          {
+            "ru": "Ты ищешь обходной путь? …Может, он и есть.",
+            "en": "Looking for a way around? …Maybe there is one."
+          }
+        ]
+      },
+      "name": {
+        "ru": "Бёдра",
+        "en": "Thighs"
+      },
+      "slap": {
+        "off": [
+          {
+            "ru": "Эй! Бёдра — блок! Не лезь.",
+            "en": "Hey! Thighs — block! Back off."
+          }
+        ],
+        "on": [
+          {
+            "ru": "Нет-нет, даже сейчас — блок!",
+            "en": "No, no, even now — block!"
+          }
+        ]
+      },
+      "slapHate": true,
+      "rude": [
+        "cloth"
+      ]
+    },
+    {
+      "id": "butt1",
+      "at": [
+        -0.004,
+        0.369,
+        -0.32
+      ],
+      "r": 0.09,
+      "lines": {
+        "hose": [
+          {
+            "ru": "Жёстче! Она у меня после тренировок — камень.",
+            "en": "Harder! It's rock solid from training."
+          },
+          {
+            "ru": "Ха! Ещё! Напор как у водопада.",
+            "en": "Ha! More! Pressure like a waterfall."
+          },
+          {
+            "ru": "Ух… вот это разминка!",
+            "en": "Whoa… now that's a warm-up!"
+          }
+        ],
+        "cloth": [
+          {
+            "ru": "Три сильнее, я не сахарная!",
+            "en": "Rub harder, I'm not made of sugar!"
+          },
+          {
+            "ru": "Кья! Вот так, крепко!",
+            "en": "Kyaa! Like that, firmly!"
+          },
+          {
+            "ru": "Хи-хи, ты быстро учишься.",
+            "en": "Hee-hee, you learn fast."
+          }
+        ]
+      },
+      "name": {
+        "ru": "Попа",
+        "en": "Rear"
+      },
+      "slap": {
+        "off": [
+          {
+            "ru": "Кья! Хороший удар! Ещё!",
+            "en": "Kyaa! Nice hit! Again!"
+          }
+        ],
+        "on": [
+          {
+            "ru": "А-ах! Вот это техника, сэнсэй бы одобрил!",
+            "en": "A-ah! What technique, sensei would approve!"
+          }
+        ]
+      },
+      "want": 3
+    },
+    {
+      "id": "butt2",
+      "at": [
+        -0.102,
+        0.399,
+        -0.221
+      ],
+      "r": 0.1,
+      "lines": {
+        "hose": [
+          {
+            "ru": "И вторую — так же мощно!",
+            "en": "The other one — just as hard!"
+          },
+          {
+            "ru": "Сильнее! Я тысячу приседаний делаю.",
+            "en": "Harder! I do a thousand squats."
+          },
+          {
+            "ru": "Ах! Отлично, ученик.",
+            "en": "Ah! Excellent, student."
+          }
+        ],
+        "cloth": [
+          {
+            "ru": "Не жалей, она выдержит.",
+            "en": "Don't hold back, it can take it."
+          },
+          {
+            "ru": "Ммм… жёстко и ровно, вот так.",
+            "en": "Mmm… hard and steady, like that."
+          },
+          {
+            "ru": "Всё! Чистая победа.",
+            "en": "Done! Clean victory."
+          }
+        ]
+      },
+      "name": {
+        "ru": "Попа",
+        "en": "Rear"
+      },
+      "slap": {
+        "off": [
+          {
+            "ru": "Кья! Хороший удар! Ещё!",
+            "en": "Kyaa! Nice hit! Again!"
+          }
+        ],
+        "on": [
+          {
+            "ru": "А-ах! Вот это техника, сэнсэй бы одобрил!",
+            "en": "A-ah! What technique, sensei would approve!"
+          }
+        ]
+      },
+      "want": 3
+    },
+    {
+      "id": "leg1",
+      "at": [
+        -0.421,
+        0.065,
+        0.334
+      ],
+      "r": 0.1,
+      "lines": {
+        "hose": [
+          {
+            "ru": "Ох… легонько, вот так. Ноги гудят после тренировки.",
+            "en": "Oh… lightly, like that. My legs are buzzing after training."
+          },
+          {
+            "ru": "Ммм… я сейчас растаю.",
+            "en": "Mmm… I'm going to melt."
+          },
+          {
+            "ru": "Ты лучше любого массажиста в додзё.",
+            "en": "You're better than any masseur at the dojo."
+          }
+        ],
+        "cloth": [
+          {
+            "ru": "Мягко… да… расслабляет.",
+            "en": "Softly… yes… so relaxing."
+          },
+          {
+            "ru": "Хи… щекотно, но не останавливайся.",
+            "en": "Hee… ticklish, but don't stop."
+          },
+          {
+            "ru": "Ах… я как после горячей ванны.",
+            "en": "Ah… like after a hot bath."
+          }
+        ]
+      },
+      "name": {
+        "ru": "Ноги",
+        "en": "Legs"
+      },
+      "slap": {
+        "off": [
+          {
+            "ru": "Ой! Ноги для массажа, а не для ударов.",
+            "en": "Oh! Legs are for massage, not for hitting."
+          }
+        ],
+        "on": [
+          {
+            "ru": "Ммм… ладно, а теперь погладь.",
+            "en": "Mmm… fine, now stroke them."
+          }
+        ]
+      },
+      "want": 1
+    },
+    {
+      "id": "leg2",
+      "at": [
+        0.244,
+        0.075,
+        -0.221
+      ],
+      "r": 0.1,
+      "lines": {
+        "hose": [
+          {
+            "ru": "И вторую… ммм, да.",
+            "en": "The other one too… mmm, yes."
+          },
+          {
+            "ru": "Легче-легче… вот так идеально.",
+            "en": "Lighter, lighter… that's perfect."
+          },
+          {
+            "ru": "Ой, я сейчас засну стоя.",
+            "en": "Oh, I'll fall asleep standing."
+          }
+        ],
+        "cloth": [
+          {
+            "ru": "Расслабляет лучше медитации.",
+            "en": "More relaxing than meditation."
+          },
+          {
+            "ru": "Ммм… ты нашёл, где болело.",
+            "en": "Mmm… you found the sore spot."
+          },
+          {
+            "ru": "Всё… я как новенькая.",
+            "en": "There… I feel brand new."
+          }
+        ]
+      },
+      "name": {
+        "ru": "Ноги",
+        "en": "Legs"
+      },
+      "slap": {
+        "off": [
+          {
+            "ru": "Ой! Ноги для массажа, а не для ударов.",
+            "en": "Oh! Legs are for massage, not for hitting."
+          }
+        ],
+        "on": [
+          {
+            "ru": "Ммм… ладно, а теперь погладь.",
+            "en": "Mmm… fine, now stroke them."
+          }
+        ]
+      },
+      "want": 1
     }
   ],
   "wishes": {
     "text": {
-      "ru": "Грудь — помягче, пожалуйста, хи-хи! А бёдра — средним, я после тренировки.",
-      "en": "Chest — softer, please, hee-hee! Thighs — medium, I just worked out."
+      "ru": "Грудь — нежно, пожалуйста, хи-хи! Попу — жёстко, она крепкая. А ножки — легонько, они устали.",
+      "en": "Chest — gently, please, hee-hee! My rear — hard, it's tough. And my legs — lightly, they're tired."
     },
     "soft": [
       {
@@ -130,18 +601,18 @@
         "en": "Can you go a teeny bit harder? I'm not made of sugar!"
       },
       {
-        "ru": "Хи-хи, щекотно! Добавь напора.",
-        "en": "Hee-hee, that tickles! More pressure."
+        "ru": "Слабовато! Это что, разминка для котят?",
+        "en": "Too weak! Is this a kitten warm-up?"
       }
     ],
     "hard": [
       {
-        "ru": "Ой-ой! Помягче, пожалуйста!",
-        "en": "Oh-oh! Softer, please!"
+        "ru": "Ай! Тут нежнее, я не татами!",
+        "en": "Ow! Gentler here, I'm not a tatami mat!"
       },
       {
-        "ru": "Ай! Это было слишком!",
-        "en": "Ow! That was too much!"
+        "ru": "Полегче, сэнсэй!",
+        "en": "Easy there, sensei!"
       }
     ]
   },
@@ -158,5 +629,75 @@
       "ru": "Стоп-стоп, у меня чёрный пояс!",
       "en": "Stop, stop, I'm a black belt!"
     }
-  ]
+  ],
+  "slap": {
+    "face": [
+      {
+        "ru": "По лицу?! Это запрещённый приём!",
+        "en": "The face?! That's an illegal move!"
+      }
+    ],
+    "knock": [
+      {
+        "ru": "КЬЯ! Ответный удар!",
+        "en": "KYAA! Counterattack!"
+      },
+      {
+        "ru": "Предупреждала — чёрный пояс!",
+        "en": "I warned you — black belt!"
+      }
+    ],
+    "like": [
+      {
+        "ru": "Хи-хи! Неплохой удар.",
+        "en": "Hee-hee! Not a bad hit."
+      }
+    ],
+    "again": [
+      {
+        "ru": "Ещё раз! Спарринг!",
+        "en": "Again! Sparring!"
+      },
+      {
+        "ru": "Ты быстро учишься, ученик.",
+        "en": "You learn fast, student."
+      }
+    ],
+    "miss": [
+      {
+        "ru": "Мимо! Ты слишком медленный.",
+        "en": "Missed! You're too slow."
+      }
+    ],
+    "ignited": {
+      "like": [
+        {
+          "ru": "Кья-а… ещё!",
+          "en": "Kyaa… again!"
+        },
+        {
+          "ru": "Ах… вот это техника.",
+          "en": "Ah… now that's technique."
+        }
+      ],
+      "again": [
+        {
+          "ru": "Ещё! Я не устала!",
+          "en": "Again! I'm not tired!"
+        }
+      ],
+      "miss": [
+        {
+          "ru": "Мимо… а я так ждала.",
+          "en": "Missed… and I was waiting."
+        }
+      ],
+      "knock": [
+        {
+          "ru": "Я горячая, но лицо — блок!",
+          "en": "I'm fired up, but the face — block!"
+        }
+      ]
+    }
+  }
 }
