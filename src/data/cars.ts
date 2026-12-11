@@ -54,8 +54,8 @@ export interface CarDef {
   name: L;
   /** GLB of the car, relative to public/ */
   car: string;
-  /** an easier sponge step (the first car, so nobody quits before seeing a robot): share of foam needed (default 0.55), sponge size factor */
-  soap?: { goal?: number; sponge?: number };
+  /** an easier sponge step (the first car, so nobody quits before seeing a robot): the share of her surface foamed that fills the bar (default 0.55) */
+  soap?: { goal?: number };
   /** robot form; absent until the asset exists (the transformation then keeps the car) */
   robot?: {
     url: string;
@@ -128,7 +128,7 @@ const SPECS: Omit<CarDef, keyof Girl>[] = [
     id: 'impala',
     name: { ru: 'Импи', en: 'Impy' }, // placeholder name
     car: 'assets/cars/impala/car.glb',
-    soap: { goal: 0.42, sponge: 1.3 }, // the starting car: quicker to soap up
+    soap: { goal: 0.42 }, // the starting car: the bar fills faster
     glass: { belt: 0.15, maxZ: 0.29 },
     robot: { url: 'assets/cars/impala/robot.glb', height: 3.6, rotY: 0,
       // the four headlights on her grille-chest and the two pairs on her hair pieces
