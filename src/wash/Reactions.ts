@@ -167,9 +167,14 @@ export class Reactions {
       this.slapFace = true;
     } else if (inside && !this.slapped.has(inside.z.id)) {
       this.slapped.add(inside.z.id);
-      hearts = 1;
+      hearts = inside.z.slapHate ? -1 : 1; // a spot she doesn't want slapped costs a heart
       const mine = inside.z.slap?.[ignited ? 'on' : 'off'] ?? (ignited ? inside.z.slap?.off : undefined);
-      line = mine?.length ? pick(mine) : pick(L.like); voice = 'react_slap_like';
+      line = mine?.length ? pick(mine) : pick(inside.z.slapHate ? L.face : L.like); voice = inside.z.slapHate ? 'react_slap_hate' : 'react_slap_like';
+    } else if (inside?.z.slapHate) {
+      // slapped there again: she's still cross, no heart either way
+      if (time - this.lastSlap < SLAP_CD) return null;
+      const mine = inside.z.slap?.[ignited ? 'on' : 'off'] ?? inside.z.slap?.off;
+      line = mine?.length ? pick(mine) : pick(L.face); voice = 'react_slap_hate';
     } else {
       if (time - this.lastSlap < SLAP_CD || Math.random() < 0.5) return null; // most slaps just smack
       line = pick(inside ? L.again : L.miss); voice = inside ? 'react_slap_again' : 'react_slap_miss';

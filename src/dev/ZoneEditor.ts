@@ -300,7 +300,10 @@ export class ZoneEditor {
     for (const [k, name] of [['hose', 'Шланг'], ['cloth', 'Полировка'], ['any', 'Любой инструмент (если для инструмента нет своих)']] as const) {
       body.append(field(name, list(z.lines[k], (v) => { z.lines[k] = v; this.changed(); })));
     }
-    body.append(el('h4', '', 'Шлепок по этой зоне (первый, +♥)'));
+    const hate = document.createElement('input'); hate.type = 'checkbox'; hate.checked = !!z.slapHate;
+    hate.onchange = () => { z.slapHate = hate.checked || undefined; this.changed(); };
+    const hl = el('label'); hl.append(hate, document.createTextNode(' шлепок здесь злит (−♥ вместо +♥)'));
+    body.append(el('h4', '', 'Шлепок по этой зоне (первый: +♥, или −♥ если злит)'), hl);
     body.append(field('Не завелась', list(z.slap?.off, (v) => { (z.slap ??= {}).off = v; this.changed(); })));
     body.append(field('Завелась', list(z.slap?.on, (v) => { (z.slap ??= {}).on = v; this.changed(); })));
     body.append(btn('Удалить зону', () => { if (!confirm(`Удалить зону ${z.id}?`)) return; d.zones = zones.filter((q) => q !== z); this.sel = null; this.changed(true); }, 'zed-danger'));

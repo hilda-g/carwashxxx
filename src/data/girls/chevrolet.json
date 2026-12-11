@@ -44,32 +44,74 @@
           {
             "ru": "Не останавливайся, ученик.",
             "en": "Don't stop, apprentice."
+          },
+          {
+            "ru": "Довольно. Лицо самурая не трогают дважды.",
+            "en": "Enough. A samurai's face isn't touched twice."
           }
         ]
-      }
+      },
+      "name": {
+        "ru": "Лицо",
+        "en": "Face"
+      },
+      "slap": {}
     },
     {
       "id": "rear",
-      "want": 2,
+      "want": 3,
       "at": [
-        0.24,
-        0.63,
-        0.05
+        0.215,
+        0.598,
+        0.04
       ],
-      "r": 0.14,
+      "r": 0.03,
       "lines": {
-        "any": [
+        "hose": [
           {
-            "ru": "Нравится вид, да? Я знаю.",
-            "en": "Like the view, huh? I know."
+            "ru": "Что ты… нет. Сюда нельзя.",
+            "en": "What are you… no. Not there."
           },
           {
-            "ru": "Тщательнее. Самурай не спешит.",
-            "en": "More thoroughly. A samurai never hurries."
+            "ru": "Сильнее?.. Ах… я не говорила «нет».",
+            "en": "Harder?.. Ah… I didn't say \"no\"."
           },
           {
-            "ru": "Довольно. Ты уже весь красный.",
-            "en": "Enough. You've gone all red."
+            "ru": "Ах!.. Ты… растопил сталь. Никому не говори.",
+            "en": "Ah!.. You… you melted the steel. Tell no one."
+          }
+        ],
+        "cloth": [
+          {
+            "ru": "Убери руки. …Медленнее.",
+            "en": "Hands off. …Slower."
+          },
+          {
+            "ru": "Самурай не краснеет. Я — не краснею.",
+            "en": "A samurai doesn't blush. I am not blushing."
+          },
+          {
+            "ru": "Хватит… иначе я забуду о чести.",
+            "en": "Enough… or I'll forget my honour."
+          }
+        ]
+      },
+      "secret": true,
+      "name": {
+        "ru": "Тайное место",
+        "en": "Secret spot"
+      },
+      "slap": {
+        "off": [
+          {
+            "ru": "Ах!.. Ты посмел?.. Я… не знаю, убить тебя или поблагодарить.",
+            "en": "Ah!.. You dared?.. I… don't know whether to kill you or thank you."
+          }
+        ],
+        "on": [
+          {
+            "ru": "А-ах… ещё раз — и я сдамся без боя.",
+            "en": "A-ah… once more and I'll surrender without a fight."
           }
         ]
       }
@@ -78,13 +120,27 @@
       "id": "blossoms",
       "want": 1,
       "at": [
-        0.12,
-        0.4,
-        0.11
+        0.123,
+        0.486,
+        0.15
       ],
-      "r": 0.12,
+      "r": 0.08,
       "lines": {
-        "any": [
+        "hose": [
+          {
+            "ru": "Мягче… пусть лепестки останутся на ветке.",
+            "en": "Softer… let the petals stay on the branch."
+          },
+          {
+            "ru": "Вот так. Сакура любит тёплый дождь.",
+            "en": "Like that. Blossoms love a warm rain."
+          },
+          {
+            "ru": "Довольно, они уже сияют.",
+            "en": "Enough, they already shine."
+          }
+        ],
+        "cloth": [
           {
             "ru": "Сакура на моих бёдрах цветёт от твоих прикосновений.",
             "en": "The blossoms on my thighs bloom at your touch."
@@ -92,6 +148,28 @@
           {
             "ru": "Ещё… пусть лепестки опадут.",
             "en": "More… let the petals fall."
+          },
+          {
+            "ru": "Хватит. Ты сотрёшь весну.",
+            "en": "Stop. You'll wipe away the spring."
+          }
+        ]
+      },
+      "name": {
+        "ru": "Сакура",
+        "en": "Blossoms"
+      },
+      "slap": {
+        "off": [
+          {
+            "ru": "Не смей. Это сакура, а не мишень.",
+            "en": "Don't you dare. These are blossoms, not a target."
+          }
+        ],
+        "on": [
+          {
+            "ru": "Ах… лепестки дрогнули. Ты дерзок.",
+            "en": "Ah… the petals trembled. You are bold."
           }
         ]
       }
@@ -99,21 +177,464 @@
     {
       "id": "heels",
       "at": [
-        0.05,
-        0.03,
-        0.1
+        -0.013,
+        0.072,
+        0.138
       ],
       "r": 0.1,
       "secret": true,
       "lines": {
-        "any": [
+        "hose": [
           {
             "ru": "Мои каблуки?.. Как дерзко. Мне нравится.",
             "en": "My heels?.. How bold. I like it."
           },
           {
+            "ru": "Ммм… ноги прошли долгий путь.",
+            "en": "Mmm… these feet have come a long way."
+          },
+          {
+            "ru": "Довольно. Ты балуешь меня.",
+            "en": "Enough. You spoil me."
+          }
+        ],
+        "cloth": [
+          {
             "ru": "Никто не смел касаться их раньше.",
             "en": "No one has dared touch them before."
+          },
+          {
+            "ru": "Массаж… да. Вот здесь.",
+            "en": "A massage… yes. Right there."
+          },
+          {
+            "ru": "Ах… ещё минута — и я разуюсь. Шучу.",
+            "en": "Ah… one more minute and I'll take them off. Joking."
+          }
+        ]
+      },
+      "want": 2,
+      "name": {
+        "ru": "Каблуки",
+        "en": "Heels"
+      },
+      "slap": {
+        "off": [
+          {
+            "ru": "Ноги — не для ладоней, ученик.",
+            "en": "Feet are not for slapping, apprentice."
+          }
+        ],
+        "on": [
+          {
+            "ru": "Хм… дерзко. Но приятно.",
+            "en": "Hm… bold. But pleasant."
+          }
+        ]
+      }
+    },
+    {
+      "id": "blossoms2",
+      "at": [
+        0.048,
+        0.282,
+        0.166
+      ],
+      "r": 0.065,
+      "want": 1,
+      "lines": {
+        "hose": [
+          {
+            "ru": "Осторожно. Эту ветвь рисовали неделю.",
+            "en": "Careful. This branch took a week to paint."
+          },
+          {
+            "ru": "Да… бережно, как с шёлком.",
+            "en": "Yes… gently, as with silk."
+          },
+          {
+            "ru": "Хорошо. Ты учишься.",
+            "en": "Good. You are learning."
+          }
+        ],
+        "cloth": [
+          {
+            "ru": "Мм… кто научил тебя такой нежности?",
+            "en": "Mm… who taught you such tenderness?"
+          },
+          {
+            "ru": "Не торопись. Каждый лепесток.",
+            "en": "Don't rush. Every petal."
+          }
+        ]
+      },
+      "name": {
+        "ru": "Сакура",
+        "en": "Blossoms"
+      },
+      "slap": {
+        "off": [
+          {
+            "ru": "Не смей. Это сакура, а не мишень.",
+            "en": "Don't you dare. These are blossoms, not a target."
+          }
+        ],
+        "on": [
+          {
+            "ru": "Ах… лепестки дрогнули. Ты дерзок.",
+            "en": "Ah… the petals trembled. You are bold."
+          }
+        ]
+      }
+    },
+    {
+      "id": "blossoms3",
+      "at": [
+        0.242,
+        0.474,
+        -0.05
+      ],
+      "r": 0.07,
+      "lines": {
+        "hose": [
+          {
+            "ru": "Тише… краска на ней ещё помнит кисть.",
+            "en": "Gently… the paint still remembers the brush."
+          },
+          {
+            "ru": "Как лёгкий весенний ветер. Да.",
+            "en": "Like a light spring breeze. Yes."
+          },
+          {
+            "ru": "Довольно, ветер стих.",
+            "en": "Enough, the wind has settled."
+          }
+        ],
+        "cloth": [
+          {
+            "ru": "Ты рисуешь по мне круги… дерзко.",
+            "en": "You're drawing circles on me… bold."
+          },
+          {
+            "ru": "Мм… продолжай, пока я позволяю.",
+            "en": "Mm… go on, while I allow it."
+          }
+        ]
+      },
+      "name": {
+        "ru": "Сакура",
+        "en": "Blossoms"
+      },
+      "slap": {
+        "off": [
+          {
+            "ru": "Не смей. Это сакура, а не мишень.",
+            "en": "Don't you dare. These are blossoms, not a target."
+          }
+        ],
+        "on": [
+          {
+            "ru": "Ах… лепестки дрогнули. Ты дерзок.",
+            "en": "Ah… the petals trembled. You are bold."
+          }
+        ]
+      },
+      "want": 1
+    },
+    {
+      "id": "blossoms4",
+      "at": [
+        0.259,
+        0.306,
+        -0.079
+      ],
+      "r": 0.05,
+      "lines": {
+        "hose": [
+          {
+            "ru": "Мягко, ученик. Сакура хрупка.",
+            "en": "Softly, apprentice. Blossoms are fragile."
+          },
+          {
+            "ru": "Хорошо… лепестки дышат.",
+            "en": "Good… the petals breathe."
+          },
+          {
+            "ru": "Хватит. Ты уже заслужил поклон.",
+            "en": "Enough. You have earned a bow."
+          }
+        ],
+        "cloth": [
+          {
+            "ru": "Здесь цветёт последняя ветвь… будь нежен.",
+            "en": "The last branch blooms here… be tender."
+          },
+          {
+            "ru": "Ммм… весна в самом разгаре.",
+            "en": "Mmm… spring in full bloom."
+          }
+        ]
+      },
+      "name": {
+        "ru": "Сакура",
+        "en": "Blossoms"
+      },
+      "slap": {
+        "off": [
+          {
+            "ru": "Не смей. Это сакура, а не мишень.",
+            "en": "Don't you dare. These are blossoms, not a target."
+          }
+        ],
+        "on": [
+          {
+            "ru": "Ах… лепестки дрогнули. Ты дерзок.",
+            "en": "Ah… the petals trembled. You are bold."
+          }
+        ]
+      },
+      "want": 1
+    },
+    {
+      "id": "butt1",
+      "at": [
+        0.232,
+        0.674,
+        0.152
+      ],
+      "r": 0.065,
+      "want": 2,
+      "lines": {
+        "hose": [
+          {
+            "ru": "Ровно. Средне. Как учит путь.",
+            "en": "Steady. Medium. As the way teaches."
+          },
+          {
+            "ru": "Нравится вид? Я знаю.",
+            "en": "Like the view? I know."
+          },
+          {
+            "ru": "Довольно. Ты уже весь красный.",
+            "en": "Enough. You've gone all red."
+          }
+        ],
+        "cloth": [
+          {
+            "ru": "Тщательнее. Самурай не спешит.",
+            "en": "More thoroughly. A samurai never hurries."
+          },
+          {
+            "ru": "Мм… ты сосредоточен. Похвально.",
+            "en": "Mm… you're focused. Commendable."
+          },
+          {
+            "ru": "Хватит глазеть, ученик.",
+            "en": "Stop staring, apprentice."
+          }
+        ]
+      },
+      "name": {
+        "ru": "Попа",
+        "en": "Rear"
+      },
+      "slap": {
+        "off": [
+          {
+            "ru": "Ты поднял руку на самурая?! Ещё раз — и я достану клинок.",
+            "en": "You raised a hand to a samurai?! Once more and I draw my blade."
+          },
+          {
+            "ru": "Невежа. Сначала поклонись.",
+            "en": "Boor. Bow first."
+          }
+        ],
+        "on": [
+          {
+            "ru": "Даже заведённая я помню обиды. Не смей.",
+            "en": "Revved up or not, I remember insults. Don't you dare."
+          }
+        ]
+      },
+      "slapHate": true
+    },
+    {
+      "id": "butt2",
+      "at": [
+        0.333,
+        0.654,
+        -0.003
+      ],
+      "r": 0.06,
+      "want": 2,
+      "lines": {
+        "hose": [
+          {
+            "ru": "Средний напор. Не больше, не меньше.",
+            "en": "Medium pressure. No more, no less."
+          },
+          {
+            "ru": "Хорошо. Ты слушаешь.",
+            "en": "Good. You listen."
+          },
+          {
+            "ru": "Довольно. Лак сияет.",
+            "en": "Enough. The lacquer gleams."
+          }
+        ],
+        "cloth": [
+          {
+            "ru": "Ровными движениями. Как точат клинок.",
+            "en": "Even strokes. As a blade is sharpened."
+          },
+          {
+            "ru": "Ты слишком долго здесь задерживаешься…",
+            "en": "You're lingering here too long…"
+          },
+          {
+            "ru": "Всё. Иди дальше, пока я добра.",
+            "en": "That's all. Move on, while I'm kind."
+          }
+        ]
+      },
+      "name": {
+        "ru": "Попа",
+        "en": "Rear"
+      },
+      "slap": {
+        "off": [
+          {
+            "ru": "Ты поднял руку на самурая?! Ещё раз — и я достану клинок.",
+            "en": "You raised a hand to a samurai?! Once more and I draw my blade."
+          },
+          {
+            "ru": "Невежа. Сначала поклонись.",
+            "en": "Boor. Bow first."
+          }
+        ],
+        "on": [
+          {
+            "ru": "Даже заведённая я помню обиды. Не смей.",
+            "en": "Revved up or not, I remember insults. Don't you dare."
+          }
+        ]
+      },
+      "slapHate": true
+    },
+    {
+      "id": "zone10",
+      "at": [
+        -0.112,
+        0.438,
+        0.077
+      ],
+      "r": 0.04,
+      "want": 1,
+      "secret": true,
+      "lines": {
+        "hose": [
+          {
+            "ru": "Осторожно, рука держит клинок.",
+            "en": "Careful, this hand holds a blade."
+          },
+          {
+            "ru": "Мягко… сталь любит заботу.",
+            "en": "Gently… steel loves care."
+          },
+          {
+            "ru": "Хорошо. Клинок доволен.",
+            "en": "Good. The blade is pleased."
+          }
+        ],
+        "cloth": [
+          {
+            "ru": "Тебе нравится моя катана?",
+            "en": "Do you like my katana?"
+          },
+          {
+            "ru": "Признаюсь: я люблю длинные катаны.",
+            "en": "I confess: I like long katanas."
+          },
+          {
+            "ru": "Чем длиннее клинок… тем терпеливее мастер. Запомни.",
+            "en": "The longer the blade… the more patient the master. Remember that."
+          }
+        ]
+      },
+      "name": {
+        "ru": "Рука с катаной",
+        "en": "Sword hand"
+      },
+      "slap": {
+        "off": [
+          {
+            "ru": "Руку с мечом не шлёпают. Её целуют.",
+            "en": "You don't slap a sword hand. You kiss it."
+          }
+        ],
+        "on": [
+          {
+            "ru": "Мм… дерзко. Длинная у тебя рука, ученик.",
+            "en": "Mm… bold. You have a long reach, apprentice."
+          }
+        ]
+      }
+    },
+    {
+      "id": "heels2",
+      "at": [
+        0.188,
+        0.079,
+        -0.085
+      ],
+      "r": 0.08,
+      "secret": true,
+      "want": 2,
+      "lines": {
+        "hose": [
+          {
+            "ru": "И второй… справедливость прежде всего.",
+            "en": "The other one too… fairness above all."
+          },
+          {
+            "ru": "Ммм… тепло до самых колен.",
+            "en": "Mmm… warmth up to my knees."
+          },
+          {
+            "ru": "Хватит, ноги довольны.",
+            "en": "Enough, my feet are content."
+          }
+        ],
+        "cloth": [
+          {
+            "ru": "Медленно… по подъёму стопы.",
+            "en": "Slowly… along the arch."
+          },
+          {
+            "ru": "Ты нашёл слабое место самурая.",
+            "en": "You've found a samurai's weak spot."
+          },
+          {
+            "ru": "Довольно. Я почти мурлычу.",
+            "en": "Enough. I'm almost purring."
+          }
+        ]
+      },
+      "name": {
+        "ru": "Каблуки",
+        "en": "Heels"
+      },
+      "slap": {
+        "off": [
+          {
+            "ru": "Ноги — не для ладоней, ученик.",
+            "en": "Feet are not for slapping, apprentice."
+          }
+        ],
+        "on": [
+          {
+            "ru": "Хм… дерзко. Но приятно.",
+            "en": "Hm… bold. But pleasant."
           }
         ]
       }
@@ -121,8 +642,8 @@
   ],
   "wishes": {
     "text": {
-      "ru": "Сакуру на мне — только мягко, лепестки облетят. Спину — ровным средним напором.",
-      "en": "The blossoms on me — only soft, or the petals fall. My back — steady medium pressure."
+      "ru": "Сакуру на мне — только мягко, лепестки облетят. Попу и ноги — ровным средним напором. А руку с катаной — бережно.",
+      "en": "My blossoms — only soft, or the petals fall. My rear and legs — steady medium pressure. And my sword hand — gently."
     },
     "soft": [
       {
@@ -158,5 +679,76 @@
       "ru": "Терпение — добродетель. Твоё кончилось.",
       "en": "Patience is a virtue. Yours ran out."
     }
-  ]
+  ],
+  "about": "Сакура — Камаро в чёрном лаке с цветущей сакурой: холодная красавица-самурай. Говорит коротко и с достоинством, немного архаично: «ученик», «смертный», «честь», «клинок». Ценит терпение и точность, грубость не прощает. Внутри — тепло, которое она показывает только тому, кто заслужил. Татуировки-сакура (бёдра, ноги) — её гордость: только мягкий напор, чтобы не содрать краску. Попа — средний напор, шлепки по ней злят. Каблуки и ступни — любит массаж. Рука с катаной — любит внимание, шутит про «длинные катаны». Тайное место — самое горячее: недотрога, которая раскрывается от сильного напора. Заведённая — теплее и страстнее, но не теряет достоинства.",
+  "slap": {
+    "face": [
+      {
+        "ru": "По лицу? Это бесчестье. Второго раза не будет.",
+        "en": "The face? That is dishonour. There won't be a second time."
+      }
+    ],
+    "knock": [
+      {
+        "ru": "Ха! Отлетел, как бумажный змей.",
+        "en": "Ha! Off you fly, like a paper kite."
+      },
+      {
+        "ru": "Я предупреждала. Самурай держит слово.",
+        "en": "I warned you. A samurai keeps her word."
+      }
+    ],
+    "like": [
+      {
+        "ru": "Хм. Дерзко… но не без изящества.",
+        "en": "Hm. Bold… but not without grace."
+      }
+    ],
+    "again": [
+      {
+        "ru": "Повторяешься, ученик.",
+        "en": "You repeat yourself, apprentice."
+      },
+      {
+        "ru": "Довольно игр.",
+        "en": "Enough games."
+      }
+    ],
+    "miss": [
+      {
+        "ru": "Мимо. Твоя рука медленнее моего клинка.",
+        "en": "Missed. Your hand is slower than my blade."
+      }
+    ],
+    "ignited": {
+      "like": [
+        {
+          "ru": "Ммм… мотор поёт громче. Твоя заслуга.",
+          "en": "Mmm… my engine sings louder. Your doing."
+        },
+        {
+          "ru": "Ах… сталь греется от твоей руки.",
+          "en": "Ah… the steel warms from your hand."
+        }
+      ],
+      "again": [
+        {
+          "ru": "Ещё… нет, стой… ещё.",
+          "en": "More… no, stop… more."
+        }
+      ],
+      "miss": [
+        {
+          "ru": "Мимо… а я уже ждала.",
+          "en": "Missed… and I was waiting."
+        }
+      ],
+      "knock": [
+        {
+          "ru": "Мотор горит, но честь — дороже!",
+          "en": "The engine burns, but honour comes first!"
+        }
+      ]
+    }
+  }
 }

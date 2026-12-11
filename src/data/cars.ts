@@ -25,6 +25,8 @@ export interface Zone {
   name?: L;
   /** her line to the first slap on this spot, before (off) and after (on) she has started up */
   slap?: { off?: L[]; on?: L[] };
+  /** a slap here makes her angry: −♥ the first time (instead of +♥), a grumble after that */
+  slapHate?: boolean;
 }
 
 /** slap lines: the face, a spot's first slap, the same spot again, no spot at all */
