@@ -59,14 +59,17 @@ const SLAP: { face: L[]; knock: L[]; like: L[]; again: L[]; miss: L[] } = {
   ],
 };  // seconds between two "wrong pressure" complaints
 
+/** which spot of hers a zone belongs to: zones sharing a name (or an id that differs only by a trailing number) are one spot */
+const spotOf = (z: Zone) => (typeof z.name === 'string' ? z.name : z.name?.ru) ?? z.id.replace(/[\s\d]+$/, '');
+
 /**
  * Touch reactions: each zone counts how long a tool rests on it; past DWELL she says something. Repeat visits
  * walk down the zone's lines for that tool (hose and cloth each have their own run), +1 ♥ each; past the last
  * one she tells you off once (no heart lost: rinsing and polishing go over every spot anyway) and then keeps
  * quiet there. Hearts and secrets found are counted per wash.
  *
- * Hose wishes: a zone with `want` asks for one pressure. The right one counts as a normal touch (and the first
- * time also as a wish met, +1 ♥); too weak gets a grumble (no heart), too strong a telling-off: −1 ♥ the first
+ * Wishes: a zone with `want` asks the hose for one pressure. The right one counts as a normal touch (and the first
+ * time also as a wish met, +1 ♥; the cloth there in the polish step meets it too); too weak gets a grumble (no heart), too strong a telling-off: −1 ♥ the first
  * time at that spot, a grumble after. The hose in a `rude` spot (her face) costs a heart the first time, then only a complaint.
  */
 export class Reactions {
@@ -104,9 +107,10 @@ export class Reactions {
         : new THREE.Vector3(base.x + z.at[0] * height, z.at[1] * height, base.z + z.at[2] * height);
       return { z, c, r: z.r * height, dwell: 0, last: -99, n: {}, scolded: new Set<string>(), hardHit: false };
     });
-    this.secretsTotal = this.zones.filter((q) => q.z.secret).length;
+    // zones with the same name (her two thighs, both halves of her rear) are one spot: one secret, one wish, one slap heart
+    this.secretsTotal = new Set(this.zones.filter((q) => q.z.secret).map((q) => spotOf(q.z))).size;
     // a secret spot may want a pressure too, but it stays hidden: no wish card row, no wish bonus
-    this.wishesTotal = this.wishes ? this.zones.filter((q) => q.z.want && !q.z.secret).length : 0;
+    this.wishesTotal = this.wishes ? new Set(this.zones.filter((q) => q.z.want && !q.z.secret).map((q) => spotOf(q.z))).size : 0;
     this.reset();
   }
 
@@ -123,8 +127,9 @@ export class Reactions {
 
   /** her wishes and secrets as quests: wishes first (zone, pressure, done), then the secret spots */
   quests() {
-    const wishes = this.wishes ? this.zones.filter((q) => q.z.want && !q.z.secret).map((q) => ({ id: q.z.id, name: q.z.name, want: q.z.want!, secret: false, done: this.wishesMet.has(q.z.id) })) : [];
-    const secrets = this.zones.filter((q) => q.z.secret).map((q) => ({ id: q.z.id, name: q.z.name, want: 0, secret: true, done: this.secretsFound.has(q.z.id) }));
+    const once = <T extends { z: Zone }>(list: T[]) => list.filter((q, i) => list.findIndex((o) => spotOf(o.z) === spotOf(q.z)) === i);
+    const wishes = this.wishes ? once(this.zones.filter((q) => q.z.want && !q.z.secret)).map((q) => ({ id: q.z.id, name: q.z.name, want: q.z.want!, secret: false, done: this.wishesMet.has(spotOf(q.z)) })) : [];
+    const secrets = once(this.zones.filter((q) => q.z.secret)).map((q) => ({ id: q.z.id, name: q.z.name, want: 0, secret: true, done: this.secretsFound.has(spotOf(q.z)) }));
     return [...wishes, ...secrets];
   }
 
@@ -166,8 +171,8 @@ export class Reactions {
         line = pick(L.knock); voice = 'react_slap_knock';
       }
       this.slapFace = true;
-    } else if (inside && !this.slapped.has(inside.z.id)) {
-      this.slapped.add(inside.z.id);
+    } else if (inside && !this.slapped.has(spotOf(inside.z))) {
+      this.slapped.add(spotOf(inside.z));
       hearts = inside.z.slapHate ? -1 : 1; // a spot she doesn't want slapped costs a heart
       const mine = inside.z.slap?.[ignited ? 'on' : 'off'] ?? (ignited ? inside.z.slap?.off : undefined);
       line = mine?.length ? pick(mine) : pick(inside.z.slapHate ? L.face : L.like); voice = inside.z.slapHate ? 'react_slap_hate' : 'react_slap_like';
@@ -252,8 +257,10 @@ export class Reactions {
       voice = `react_toomuch_${k + 1}`;
     }
     let secret = false, wish = false;
-    if (z.secret && !this.secretsFound.has(z.id)) { this.secretsFound.add(z.id); secret = true; hearts += 1; }
-    if (want && !z.secret && hearts > 0 && !this.wishesMet.has(z.id)) { this.wishesMet.add(z.id); wish = true; hearts += 1; }
+    const spot = spotOf(z);
+    if (z.secret && !this.secretsFound.has(spot)) { this.secretsFound.add(spot); secret = true; hearts += 1; }
+    // a wish is met by the hose at the pressure she asked for, or by the cloth there (polish has no pressure)
+    if (z.want && this.wishes && !z.secret && !rude && hearts > 0 && !this.wishesMet.has(spot)) { this.wishesMet.add(spot); wish = true; hearts += 1; }
     this.hearts = Math.max(0, this.hearts + hearts);
     return { line: tr(line), voice, at: hit!.clone(), hearts, secret, wish, tool };
   }

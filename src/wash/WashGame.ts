@@ -548,7 +548,7 @@ export class WashGame implements PointerClaim {
   /** her wishes and secrets as compact quest rows: done ones ticked, the secret ones locked until found */
   private updateWishUI() {
     const el = this.ui.wish;
-    const on = this.active === 'robot' && this.step === 'rinse' && (!this.tut.active || this.tut.wishStep);
+    const on = this.active === 'robot' && (this.step === 'rinse' || this.step === 'polish') && (!this.tut.active || this.tut.wishStep);
     const qs = this.reactions.quests();
     el.classList.toggle('show', on && qs.length > 0);
     const pw: Key[] = ['press.2', 'press.1', 'press.2', 'press.3'];
@@ -558,7 +558,8 @@ export class WashGame implements PointerClaim {
       const icon = document.createElement('i');
       const name = document.createElement('span');
       name.textContent = q.secret ? tx(q.done ? 'quest.secretFound' : 'quest.secret') : q.name ? tr(q.name) : tx(('zone.' + q.id) as Key);
-      if (!q.secret) { const m = document.createElement('em'); m.textContent = ' · ' + tx(pw[q.want]); name.appendChild(m); }
+      // the pressure only means something to the hose (rinse); in the polish step the row is just the spot
+      if (!q.secret && this.step === 'rinse') { const m = document.createElement('em'); m.textContent = ' · ' + tx(pw[q.want]); name.appendChild(m); }
       const r = document.createElement('b'); r.textContent = '+2 ♥';
       row.append(icon, name, r);
       return row;
