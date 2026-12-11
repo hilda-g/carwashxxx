@@ -70,30 +70,30 @@
       "lines": {
         "hose": [
           {
-            "ru": "Ммм… да, вот так. Мой бампер любит, когда мощно.",
-            "en": "Mmm… yes, like that. My bumper loves it hard."
+            "ru": "Ммм… мощнее! Такой бампер одной струёй не отмоешь.",
+            "en": "Mmm… harder! You can't wash a bumper this size with one stream."
           },
           {
-            "ru": "Чувствуешь эти изгибы? Я их не прячу, детка.",
-            "en": "Feel those curves? I don't hide them, baby."
+            "ru": "Что, в руки не помещается? Привыкай, детка.",
+            "en": "What, doesn't fit in your hands? Get used to it, baby."
           },
           {
-            "ru": "Ах… горячо. Ещё секунда — и я заведусь сама.",
-            "en": "Ah… so hot. One more second and I'll start on my own."
+            "ru": "Ах… да. Размер имеет значение — особенно на треке.",
+            "en": "Ah… yes. Size matters — especially on the track."
           }
         ],
         "cloth": [
           {
-            "ru": "Медленно, по полосам… да-а, ты знаешь, куда вести.",
-            "en": "Slowly, along the stripes… yesss, you know where they lead."
+            "ru": "Не торопись, тут много… очень много.",
+            "en": "Take your time, there's a lot here… a whole lot."
           },
           {
-            "ru": "Мои формы созданы, чтобы их трогали… и завидовали.",
-            "en": "My curves were made to be touched… and envied."
+            "ru": "Да, они настоящие. Заводской комплект, детка.",
+            "en": "Yes, they're real. Factory spec, baby."
           },
           {
-            "ru": "Ох… я вся блестю. И вся горю.",
-            "en": "Oh… I'm all shiny. And all on fire."
+            "ru": "Ох… такой обвес не у каждой. Гордись, что тебе доверили.",
+            "en": "Oh… not every girl has a body kit like this. Be proud I trust you with it."
           }
         ]
       },
@@ -104,14 +104,14 @@
       "slap": {
         "off": [
           {
-            "ru": "Ах! Смело… Мой бампер запомнит твою руку.",
-            "en": "Ah! Bold… My bumper will remember your hand."
+            "ru": "Ах! Попал, конечно, — по такому бамперу не промахнёшься.",
+            "en": "Ah! Of course you hit it — nobody misses a bumper this big."
           }
         ],
         "on": [
           {
-            "ru": "Ммм… ещё, детка. Этот бампер просит нитро.",
-            "en": "Mmm… again, baby. This bumper is begging for nitro."
+            "ru": "Ммм… ещё, детка. Этот бампер размера XXL просит нитро.",
+            "en": "Mmm… again, baby. This XXL bumper is begging for nitro."
           }
         ]
       }
@@ -502,8 +502,8 @@
             "en": "Hey… one more second and I'll give in. Don't you dare."
           },
           {
-            "ru": "Всё. Ноги — для педали газа, не для тебя.",
-            "en": "That's it. Legs are for the gas pedal, not for you."
+            "ru": "Всё. Ступни — для педали газа, не для тебя.",
+            "en": "That's it. My feet are for the gas pedal, not for you."
           }
         ]
       },
@@ -514,14 +514,14 @@
       "slap": {
         "off": [
           {
-            "ru": "Ай! Ноги не трожь… хоть рука у тебя и тёплая.",
-            "en": "Ow! Hands off my legs… even if your hand is warm."
+            "ru": "Не трогай ступни! Мне ими газ жать.",
+            "en": "Don't touch my feet! I need them for the gas pedal."
           }
         ],
         "on": [
           {
-            "ru": "Ммм… я заведена, но ноги — всё равно моя запретная трасса.",
-            "en": "Mmm… I'm revved up, but my legs are still a closed track."
+            "ru": "Ммм… я заведена, но ступни — всё равно нет. Мне ими газ жать.",
+            "en": "Mmm… I'm revved up, but feet — still no. I need them for the gas."
           }
         ]
       },
@@ -555,8 +555,8 @@
         ],
         "cloth": [
           {
-            "ru": "Ах… руки от моих ног, механик.",
-            "en": "Ah… hands off my legs, mechanic."
+            "ru": "Ах… руки от моих ступней, механик.",
+            "en": "Ah… hands off my feet, mechanic."
           },
           {
             "ru": "Ты слишком нежный… это опасно.",
@@ -575,14 +575,14 @@
       "slap": {
         "off": [
           {
-            "ru": "Ай! Ноги не трожь… хоть рука у тебя и тёплая.",
-            "en": "Ow! Hands off my legs… even if your hand is warm."
+            "ru": "Не трогай ступни! Мне ими газ жать.",
+            "en": "Don't touch my feet! I need them for the gas pedal."
           }
         ],
         "on": [
           {
-            "ru": "Ммм… я заведена, но ноги — всё равно моя запретная трасса.",
-            "en": "Mmm… I'm revved up, but my legs are still a closed track."
+            "ru": "Ммм… я заведена, но ступни — всё равно нет. Мне ими газ жать.",
+            "en": "Mmm… I'm revved up, but feet — still no. I need them for the gas."
           }
         ]
       },
