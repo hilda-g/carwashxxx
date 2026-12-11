@@ -139,6 +139,23 @@ export class WheelFX {
   }
 
   hide() { this.group.visible = false; this.lastZ = null; this.speed = 0; }
+
+  /**
+   * While model wheels with measured axles are shown: the world -> wheel-frame matrix and the tyres to cut out
+   * of the car (null otherwise). The cut is a hair smaller than the tyre, the model wheel a bit bigger.
+   */
+  cutout(): { m: THREE.Matrix4; a: THREE.Vector3; b: THREE.Vector3; x: THREE.Vector2 } | null {
+    const d = this.def;
+    if (!d?.model || !d.axles || d.axles.length < 2 || !this.group.visible) return null;
+    this.inner.updateMatrixWorld(true);
+    const [f, r] = d.axles, w = d.w ?? 0.55;
+    return {
+      m: this.inner.matrixWorld.clone().invert(),
+      a: new THREE.Vector3(f.y, f.z, f.r * 1.01),
+      b: new THREE.Vector3(r.y, r.z, r.r * 1.01),
+      x: new THREE.Vector2(d.x + 0.02, d.x - Math.max(f.r, r.r) * w * 1.3),
+    };
+  }
 }
 
 /** rim with spokes smeared along the rotation (a blurred wheel, readable as spinning) */

@@ -634,8 +634,7 @@ export const CARS: CarDef[] = [
     art: 'assets/cars/monster/art.webp',
     rotY: -Math.PI / 2,
     length: 3.0,
-    wheels: { x: 0.95, y: 0.504, r: 0.28, z: [0.86, -1.01], w: 0.85, model: 'assets/cars/monster/wheel.glb',
-      axles: [{ z: 0.858, y: 0.497, r: 0.485 }, { z: -1.022, y: 0.477, r: 0.472 }] }, // measured from the model's tyres; her own wheel model rolls on the drive-in
+    wheels: { x: 0.95, y: 0.504, r: 0.28, z: [0.86, -1.01], w: 0.85, model: 'assets/cars/monster/wheel.glb' }, // measured from the model's tyres; her own wheel model rolls on the drive-in
     orbit: { yaw: 0.6, pitch: 0.14, dist: 4.4 },
     demo: false,
     lines: {

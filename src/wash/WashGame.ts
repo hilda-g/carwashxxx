@@ -454,7 +454,7 @@ export class WashGame implements PointerClaim {
     if (s === 'final') audio.shine();
     if (s === 'done') audio.stopEngine(1.5);
     if (s === 'arrive') { audio.door(); this.arriveFile = this.arriveQuiet || (!!this.def && audio.arrival(this.def.id)); } else audio.stopArrival();
-    if (s !== 'arrive') { audio.engine(0); this.wheels.hide(); if (this.fireOn) { this.fire.stop(); this.fireOn = false; } }
+    if (s !== 'arrive') { audio.engine(0); this.wheels.hide(); if (this.car) this.car.uniforms.uWheelOn.value = 0; if (this.fireOn) { this.fire.stop(); this.fireOn = false; } }
     this.uniforms.uHint.value = 0;
     this.uniforms.uHintMode.value = s === 'rinse' ? 1 : s === 'polish' ? 2 : 0;
     this.stage.bay.brushesOn = s === 'foam';
@@ -1121,6 +1121,9 @@ export class WashGame implements PointerClaim {
       car.rotation.x = this.pitch;
       car.position.y += Math.sin(k * 23) * 0.0025 * (n < 1 ? 1 : 0);   // a light road shimmer while rolling
       this.wheels.update(dt, car, this.carRest);
+      const cut = this.wheels.cutout(), cu = this.car.uniforms;
+      cu.uWheelOn.value = cut ? 1 : 0;
+      if (cut) { cu.uWheelM.value.copy(cut.m); cu.uWheelA.value.copy(cut.a); cu.uWheelB.value.copy(cut.b); cu.uWheelX.value.copy(cut.x); }
       // burning tyre tracks behind the rear wheels (rear = the axle towards the entrance)
       const wd = this.def?.wheels;
       if (this.def?.fireTrails && wd) {

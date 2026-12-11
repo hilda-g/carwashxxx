@@ -35,6 +35,12 @@ export interface WashUniforms {
   uLampTint: { value: THREE.Vector4 };
   /** rgb = colour of the current running over her once she's started, a = strength (0 = none) */
   uZap: { value: THREE.Vector4 };
+  /** model wheels rolling: cut the car's own tyres away (uWheelM: world -> wheel frame; A/B: axle y, z, radius; X: outer, inner |x|) */
+  uWheelOn: { value: number };
+  uWheelM: { value: THREE.Matrix4 };
+  uWheelA: { value: THREE.Vector3 };
+  uWheelB: { value: THREE.Vector3 };
+  uWheelX: { value: THREE.Vector2 };
 }
 
 const NOISE = /* glsl */ `
@@ -185,12 +191,20 @@ export function applyWashShader(material: THREE.MeshStandardMaterial, u: WashUni
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>
         uniform float uLampOn; uniform vec4 uLampTint, uZap; varying float vLamp;
+        uniform float uWheelOn; uniform mat4 uWheelM; uniform vec3 uWheelA, uWheelB; uniform vec2 uWheelX;
         uniform sampler2D uMask, uReach; uniform float uCarH, uTime, uHint, uSweep, uSweepOn, uBuffOn, uWater, uBlushR, uBlushT, uHoseOn; uniform vec3 uBlushPos, uHosePos; uniform int uHintMode; uniform vec3 uBuffPos;
         varying vec2 vWashUv; varying vec3 vWashPos; varying vec3 vWashN;
         ${NOISE}
         vec4 wM; float wDirt; float wBubbles; float wFoamA; float wWater; float wGlint;
         float wBH; float wRun; float wSpark; vec3 wFoamCol;`)
       .replace('#include <map_fragment>', `#include <map_fragment>
+        // while the model wheels roll over them, the car's own tyres are cut away (they showed through the treads)
+        if (uWheelOn > 0.5) {
+          vec3 wq = (uWheelM * vec4(vWashPos, 1.0)).xyz;
+          float wx = abs(wq.x);
+          if (wx > uWheelX.y && wx < uWheelX.x
+            && (length(wq.yz - uWheelA.xy) < uWheelA.z || length(wq.yz - uWheelB.xy) < uWheelB.z)) discard;
+        }
         wM = texture2D(uMask, vWashUv);
         vec2 rc0 = texture2D(uReach, vWashUv).rg;
         float washable = step(0.03, rc0.r) * step(0.5, rc0.g);
@@ -374,5 +388,6 @@ export function makeWashUniforms(): WashUniforms {
     uBuffPos: { value: new THREE.Vector3() }, uBuffOn: { value: 0 }, uWater: { value: 1 },
     uBlushPos: { value: new THREE.Vector3() }, uBlushR: { value: 0.3 }, uBlushT: { value: -99 },
     uHosePos: { value: new THREE.Vector3(0, -99, 0) }, uHoseOn: { value: 0 }, uLampOn: { value: 0 }, uLampTint: { value: new THREE.Vector4(0, 0, 0, 0) }, uZap: { value: new THREE.Vector4(0, 0, 0, 0) },
+    uWheelOn: { value: 0 }, uWheelM: { value: new THREE.Matrix4() }, uWheelA: { value: new THREE.Vector3() }, uWheelB: { value: new THREE.Vector3() }, uWheelX: { value: new THREE.Vector2() },
   };
 }
