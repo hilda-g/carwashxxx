@@ -180,6 +180,8 @@ export class ZoneEditor {
   // ---------------------------------------------------------------- loading and saving
 
   private loaded = '';
+  /** the file as loaded: fields the editor doesn't show are written back unchanged */
+  private extra: Record<string, unknown> = {};
   /** take her character from the file on disk, so the editor always starts from what is saved */
   private async load(d: CarDef) {
     this.loaded = d.id;
@@ -187,6 +189,7 @@ export class ZoneEditor {
       const r = await fetch(`/__girls/${d.id}`, { cache: 'no-store' });
       if (!r.ok) throw new Error(String(r.status));
       const g = (await r.json()) as Girl;
+      this.extra = { ...g }; // keeps what the editor doesn't edit (her `about` brief) for the next save
       d.lines = g.lines ?? {}; d.zones = g.zones; d.wishes = g.wishes; d.tooMuch = g.tooMuch; d.slap = g.slap;
       this.dirty = false; this.status = `Загружено из src/data/girls/${d.id}.json`;
       this.hooks().reapply(); this.render();
@@ -198,7 +201,8 @@ export class ZoneEditor {
 
   private girl(): Girl {
     const d = this.def!;
-    const g: Girl = { lines: clean(d.lines) ?? {} };
+    const { lines: _l, zones: _z, wishes: _w, tooMuch: _t, slap: _s, ...keep } = this.extra as Girl;
+    const g: Girl = { ...keep, lines: clean(d.lines) ?? {} };
     if (d.zones?.length) g.zones = d.zones.map((z) => ({ ...clean(z)!, lines: clean(z.lines) ?? {} }));
     if (d.wishes && (d.zones ?? []).some((z) => z.want)) g.wishes = clean(d.wishes);
     if (d.tooMuch?.length) g.tooMuch = clean(d.tooMuch);
