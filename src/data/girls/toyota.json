@@ -69,30 +69,30 @@
       "lines": {
         "hose": [
           {
-            "ru": "Эй, тут не надо! Блок!",
-            "en": "Hey, not here! Block!"
+            "ru": "Эй-эй! Сюда — только через мой блок.",
+            "en": "Hey, hey! Only through my block."
           },
           {
-            "ru": "Не люблю, когда тут возятся.",
-            "en": "I don't like fuss here."
+            "ru": "Хи… нет. Бёдра — не твой уровень, ученик.",
+            "en": "Hee… no. Thighs aren't your level, student."
           },
           {
-            "ru": "Мимо бёдер, пожалуйста, хи… нет, серьёзно.",
-            "en": "Skip the thighs, please, hee… no, seriously."
+            "ru": "Не там! Я же сейчас лягну.",
+            "en": "Not there! I'll kick, you know."
           }
         ],
         "cloth": [
           {
-            "ru": "Эй! Ещё чуть-чуть — и подсечка.",
-            "en": "Hey! One more inch and you get a sweep."
+            "ru": "Ай, щекотно! Убери, а то сработают рефлексы.",
+            "en": "Ow, ticklish! Move it, or my reflexes kick in."
           },
           {
-            "ru": "Сэнсэй говорил: бёдра не открывать.",
-            "en": "Sensei said: never open your thighs."
+            "ru": "Ты правда думал, что я пропущу? Блок!",
+            "en": "You really thought I'd let you through? Block!"
           },
           {
-            "ru": "Всё, хватит, я зажалась.",
-            "en": "That's it, I'm all tense."
+            "ru": "Нетушки. Эту стойку не сломать.",
+            "en": "Nope. You can't break this stance."
           }
         ]
       },
@@ -307,29 +307,29 @@
       "lines": {
         "hose": [
           {
-            "ru": "И тут не надо, хи… я сказала.",
-            "en": "Not here either, hee… I said so."
+            "ru": "И тут тоже нет, хитрец.",
+            "en": "Not here either, sly one."
           },
           {
             "ru": "Ты хитрый. Но мой блок крепче.",
             "en": "You're sly. But my block is stronger."
           },
           {
-            "ru": "Быстренько — и уходи.",
-            "en": "Quickly — and move on."
+            "ru": "Ну-ка руки выше… или ниже. Только не сюда.",
+            "en": "Hands higher… or lower. Just not here."
           }
         ],
         "cloth": [
           {
-            "ru": "Нет! Бёдра закрыты на тренировку.",
-            "en": "No! Thighs are closed for training."
+            "ru": "Ай! Ещё раз — и спарринг всерьёз.",
+            "en": "Ow! Once more and it's a real sparring match."
           },
           {
-            "ru": "Ещё раз — и спарринг всерьёз.",
-            "en": "Once more and it's a real sparring match."
+            "ru": "Нет-нет-нет, я зажалась!",
+            "en": "No, no, no, I'm all tense!"
           },
           {
-            "ru": "Ты ищешь обходной путь? …Может, он и есть.",
+            "ru": "Ищешь обходной путь? …Может, он и есть.",
             "en": "Looking for a way around? …Maybe there is one."
           }
         ]
