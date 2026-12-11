@@ -1,4 +1,5 @@
 {
+  "about": "Вайпер — дерзкая уличная гонщица: азартная, на понтах, живёт четвертью мили и нитро. Свойская подружка-трансформер из гаражной «семьи»: подкалывает, спорит на всё, называет игрока «механик», «гонщик», «детка». Гоночный сленг: газу, пит-стоп, старт, финиш, жёлтый флаг, дисквалификация. Бампер с полосами — её гордость, «выдающиеся формы»: мощный напор. Спина — мягкий массаж. Попа — средне, азартно флиртует. Шея — тайная слабость. Тайное место — очень заводится и становится сексапильной. Ноги и бёдра не любит (−♥). Заведённая — рычит и флиртует на грани.",
   "lines": {
     "start": {
       "ru": "Шевелись, механик! Каждая секунда на мойке — секунда, которую я не гоняю.",
@@ -33,7 +34,7 @@
         "hose": [
           {
             "ru": "Эй! Мне ещё визор надевать!",
-            "en": "Hey! I still have to wear a visor!"
+            "en": "Hey! I still need to put my visor on!"
           }
         ],
         "cloth": [
@@ -44,54 +45,131 @@
           {
             "ru": "Ты меня разгоняешь…",
             "en": "You're revving me up…"
+          },
+          {
+            "ru": "Всё, механик, лицо — готово к старту.",
+            "en": "That's it, mechanic, face is ready for the start."
           }
         ]
-      }
+      },
+      "name": {
+        "ru": "Лицо",
+        "en": "Face"
+      },
+      "slap": {}
     },
     {
       "id": "stripes",
       "want": 3,
       "at": [
-        0,
-        0.62,
-        0.12
+        -0.007,
+        0.574,
+        0.107
       ],
-      "r": 0.12,
+      "r": 0.135,
       "lines": {
-        "any": [
+        "hose": [
+          {
+            "ru": "Газу! Мой бампер любит мощно.",
+            "en": "Full throttle! My bumper likes it hard."
+          },
+          {
+            "ru": "Видал такие формы на треке? Нет? То-то же.",
+            "en": "Ever seen curves like these on the track? No? Exactly."
+          },
+          {
+            "ru": "Ух… сияет так, что соперники ослепнут.",
+            "en": "Whoa… it shines so bright my rivals will go blind."
+          }
+        ],
+        "cloth": [
           {
             "ru": "Мои гоночные полосы? Они ведут куда надо.",
-            "en": "My racing stripes? They lead the right way."
+            "en": "My racing stripes? They lead where they should."
           },
           {
-            "ru": "Быстрее… нет, медленнее. Вот так.",
-            "en": "Faster… no, slower. Like that."
+            "ru": "Нравятся мои выдающиеся… обводы? Знаю.",
+            "en": "Like my outstanding… lines? I know."
           },
           {
-            "ru": "Всё, у меня перегрев!",
-            "en": "That's it, I'm overheating!"
+            "ru": "Всё, у меня перегрев! Ты слишком хорош.",
+            "en": "That's it, I'm overheating! You're too good."
+          }
+        ]
+      },
+      "name": {
+        "ru": "Бампер",
+        "en": "Bumper"
+      },
+      "slap": {
+        "off": [
+          {
+            "ru": "Ха! Руку на мой бампер? Смело. Спорим, повторишь?",
+            "en": "Ha! A hand on my bumper? Bold. Bet you'll do it again?"
+          }
+        ],
+        "on": [
+          {
+            "ru": "Ммм… осторожно, детка, этот бампер под нитро.",
+            "en": "Mmm… careful, baby, this bumper's on nitro."
           }
         ]
       }
     },
     {
-      "id": "knees",
+      "id": "butt1",
       "want": 2,
       "at": [
-        0,
-        0.12,
-        0.2
+        -0.137,
+        0.245,
+        -0.143
       ],
-      "r": 0.13,
+      "r": 0.1,
       "lines": {
-        "any": [
+        "hose": [
           {
-            "ru": "Я стою на коленях только на пит-стопе… и сейчас.",
-            "en": "I only kneel at a pit stop… and now."
+            "ru": "Средне, гонщик. Не гони.",
+            "en": "Medium, racer. Don't rush."
           },
           {
+            "ru": "Я стою на коленях только на пит-стопе… и сейчас.",
+            "en": "I only kneel at the pit stop… and now."
+          },
+          {
+            "ru": "Хватит, жёлтый флаг.",
+            "en": "Enough, yellow flag."
+          }
+        ],
+        "cloth": [
+          {
             "ru": "Ну что, механик, нравится?",
-            "en": "Well, mechanic, like what you see?"
+            "en": "So, mechanic, like what you see?"
+          },
+          {
+            "ru": "Полируй, как перед финальным заездом.",
+            "en": "Polish it like before the final heat."
+          },
+          {
+            "ru": "Всё, пялиться — штраф.",
+            "en": "That's it, staring costs a penalty."
+          }
+        ]
+      },
+      "name": {
+        "ru": "Попа",
+        "en": "Rear"
+      },
+      "slap": {
+        "off": [
+          {
+            "ru": "Ох! Нахальный механик. Спорим, не решишься ещё раз?",
+            "en": "Oh! Cheeky mechanic. Bet you won't dare again?"
+          }
+        ],
+        "on": [
+          {
+            "ru": "Ах… ещё раз — и я рвану с места.",
+            "en": "Ah… once more and I'll peel out."
           }
         ]
       }
@@ -106,42 +184,437 @@
       "r": 0.08,
       "secret": true,
       "lines": {
-        "any": [
+        "hose": [
           {
             "ru": "Ммм… затылок. Откуда ты знал?",
-            "en": "Mmm… the back of my head. How did you know?"
+            "en": "Mmm… the back of my neck. How did you know?"
           },
           {
             "ru": "Мурашки по всему корпусу…",
-            "en": "Shivers all over my chassis…"
+            "en": "Goosebumps all over my chassis…"
+          },
+          {
+            "ru": "Хватит… а то я потеряю управление.",
+            "en": "Stop… or I'll lose control."
+          }
+        ],
+        "cloth": [
+          {
+            "ru": "Ох… тут моя слабость. Никому ни слова.",
+            "en": "Oh… that's my weak spot. Not a word."
+          },
+          {
+            "ru": "Медленно… да…",
+            "en": "Slowly… yes…"
+          },
+          {
+            "ru": "Ты нашёл мою кнопку нитро, механик.",
+            "en": "You found my nitro button, mechanic."
+          }
+        ]
+      },
+      "name": {
+        "ru": "Шея",
+        "en": "Neck"
+      },
+      "slap": {
+        "off": [
+          {
+            "ru": "Ай! По шее? …Ладно, это было даже приятно.",
+            "en": "Ow! The neck? …Fine, that was actually nice."
+          }
+        ],
+        "on": [
+          {
+            "ru": "Ммм… ещё, и я твоя на все заезды.",
+            "en": "Mmm… again, and I'm yours for every race."
           }
         ]
       }
+    },
+    {
+      "id": "butt 2",
+      "at": [
+        0.101,
+        0.243,
+        -0.153
+      ],
+      "r": 0.1,
+      "want": 2,
+      "lines": {
+        "hose": [
+          {
+            "ru": "И вторую — ровно, средне.",
+            "en": "The other one too — steady, medium."
+          },
+          {
+            "ru": "Ха, ты азартный. Мне такие нравятся.",
+            "en": "Ha, you're a gambler. I like that."
+          },
+          {
+            "ru": "Готово. Сияет на всю четверть мили.",
+            "en": "Done. Shines the whole quarter mile."
+          }
+        ],
+        "cloth": [
+          {
+            "ru": "Медленнее… дай я насладюсь.",
+            "en": "Slower… let me enjoy it."
+          },
+          {
+            "ru": "Ты меня так до финиша доведёшь.",
+            "en": "You'll take me all the way to the finish like this."
+          },
+          {
+            "ru": "Стоп. Пит-стоп окончен.",
+            "en": "Stop. Pit stop's over."
+          }
+        ]
+      },
+      "name": {
+        "ru": "Попа",
+        "en": "Rear"
+      },
+      "slap": {
+        "off": [
+          {
+            "ru": "Ох! Нахальный механик. Спорим, не решишься ещё раз?",
+            "en": "Oh! Cheeky mechanic. Bet you won't dare again?"
+          }
+        ],
+        "on": [
+          {
+            "ru": "Ах… ещё раз — и я рвану с места.",
+            "en": "Ah… once more and I'll peel out."
+          }
+        ]
+      }
+    },
+    {
+      "id": "back",
+      "at": [
+        -0.002,
+        0.63,
+        -0.131
+      ],
+      "r": 0.135,
+      "want": 1,
+      "lines": {
+        "hose": [
+          {
+            "ru": "Мягко… спина после гонки вся гудит.",
+            "en": "Gently… my back's still buzzing after the race."
+          },
+          {
+            "ru": "Ох… вот так. Как на пит-стопе в раю.",
+            "en": "Oh… like that. Like a pit stop in heaven."
+          },
+          {
+            "ru": "Хватит, а то я усну на старте.",
+            "en": "Enough, or I'll fall asleep at the start."
+          }
+        ],
+        "cloth": [
+          {
+            "ru": "Массаж спины? Механик года.",
+            "en": "A back massage? Mechanic of the year."
+          },
+          {
+            "ru": "Ниже… нет, тут. Да-а.",
+            "en": "Lower… no, there. Yesss."
+          },
+          {
+            "ru": "Всё, детка, теперь я снова в форме.",
+            "en": "That's it, baby, I'm back in shape."
+          }
+        ]
+      },
+      "name": {
+        "ru": "Спина",
+        "en": "Back"
+      },
+      "slap": {
+        "off": [
+          {
+            "ru": "Эй! По спине хлопают только после победы.",
+            "en": "Hey! You only slap my back after a win."
+          }
+        ],
+        "on": [
+          {
+            "ru": "Ммм… это за победу? Тогда ещё.",
+            "en": "Mmm… is that for the win? Then again."
+          }
+        ]
+      }
+    },
+    {
+      "id": "rear",
+      "at": [
+        0.027,
+        0.153,
+        -0.029
+      ],
+      "r": 0.05,
+      "secret": true,
+      "want": 2,
+      "lines": {
+        "hose": [
+          {
+            "ru": "Эй… туда? Ну ты гонщик…",
+            "en": "Hey… there? What a racer you are…"
+          },
+          {
+            "ru": "Ох… да, вот так. Газу!",
+            "en": "Oh… yes, like that. Full throttle!"
+          },
+          {
+            "ru": "А-ах… всё, у меня красная зона на тахометре!",
+            "en": "A-ah… that's it, I'm in the red zone!"
+          }
+        ],
+        "cloth": [
+          {
+            "ru": "Ммм… а ты не промах.",
+            "en": "Mmm… you don't miss."
+          },
+          {
+            "ru": "Ещё… я завожусь с пол-оборота.",
+            "en": "More… I start on the first turn."
+          },
+          {
+            "ru": "Стоп-стоп… или я сорвусь с места прямо с тобой.",
+            "en": "Stop, stop… or I'll take off with you on board."
+          }
+        ]
+      },
+      "name": {
+        "ru": "Тайное место",
+        "en": "Secret spot"
+      },
+      "slap": {
+        "off": [
+          {
+            "ru": "Ах!.. Ну ты наглец… мне понравилось.",
+            "en": "Ah!.. You cheeky thing… I liked that."
+          }
+        ],
+        "on": [
+          {
+            "ru": "А-ах… детка, ещё раз — и я выиграю любую гонку.",
+            "en": "A-ah… baby, once more and I'll win any race."
+          }
+        ]
+      }
+    },
+    {
+      "id": "thights1",
+      "at": [
+        0.002,
+        0.389,
+        0.079
+      ],
+      "r": 0.08,
+      "rude": [
+        "hose",
+        "cloth"
+      ],
+      "lines": {
+        "hose": [
+          {
+            "ru": "Эй, не там!",
+            "en": "Hey, not there!"
+          },
+          {
+            "ru": "Я сказала — мимо бёдер.",
+            "en": "I said — skip the thighs."
+          },
+          {
+            "ru": "Хватит, это не трасса для тебя.",
+            "en": "Enough, this isn't your track."
+          }
+        ],
+        "cloth": [
+          {
+            "ru": "Убери тряпку от моих бёдер.",
+            "en": "Get that cloth off my thighs."
+          },
+          {
+            "ru": "Механик, ты нарываешься.",
+            "en": "Mechanic, you're asking for it."
+          },
+          {
+            "ru": "Последнее предупреждение.",
+            "en": "Final warning."
+          }
+        ]
+      },
+      "name": {
+        "ru": "Бёдра",
+        "en": "Thighs"
+      },
+      "slap": {
+        "off": [
+          {
+            "ru": "Эй! Бёдра — запретная зона.",
+            "en": "Hey! Thighs are a no-go zone."
+          }
+        ],
+        "on": [
+          {
+            "ru": "Хм… даже заведённая — нет.",
+            "en": "Hm… even revved up — no."
+          }
+        ]
+      },
+      "slapHate": true
+    },
+    {
+      "id": "leg1",
+      "at": [
+        -0.371,
+        0.092,
+        -0.199
+      ],
+      "r": 0.1,
+      "lines": {
+        "hose": [
+          {
+            "ru": "Ноги? Быстро и мимо.",
+            "en": "Legs? Quickly and move on."
+          },
+          {
+            "ru": "Не люблю, когда тут возятся.",
+            "en": "I don't like fuss down here."
+          },
+          {
+            "ru": "Хватит, иди к бамперу.",
+            "en": "Enough, go back to the bumper."
+          }
+        ],
+        "cloth": [
+          {
+            "ru": "Тряпкой по ногам? Штраф!",
+            "en": "A cloth on my legs? Penalty!"
+          },
+          {
+            "ru": "Я сказала — нет.",
+            "en": "I said no."
+          },
+          {
+            "ru": "Ещё раз — дисквалификация.",
+            "en": "Once more — disqualification."
+          }
+        ]
+      },
+      "name": {
+        "ru": "Ноги",
+        "en": "Legs"
+      },
+      "slap": {
+        "off": [
+          {
+            "ru": "Ноги не трожь! Мне ими газ жать.",
+            "en": "Hands off my legs! I need them for the gas pedal."
+          }
+        ],
+        "on": [
+          {
+            "ru": "Завела меня — молодец. Ноги — всё равно нет.",
+            "en": "You revved me up — nice. Legs — still no."
+          }
+        ]
+      },
+      "slapHate": true,
+      "rude": [
+        "cloth"
+      ]
+    },
+    {
+      "id": "leg2",
+      "at": [
+        0.386,
+        0.082,
+        -0.216
+      ],
+      "r": 0.1,
+      "lines": {
+        "hose": [
+          {
+            "ru": "Не задерживайся тут, механик.",
+            "en": "Don't linger here, mechanic."
+          },
+          {
+            "ru": "Ополоснул — и дальше.",
+            "en": "A rinse — and move on."
+          },
+          {
+            "ru": "Всё, чисто.",
+            "en": "That's it, clean."
+          }
+        ],
+        "cloth": [
+          {
+            "ru": "Эй! Ноги — не трогать.",
+            "en": "Hey! Legs are off-limits."
+          },
+          {
+            "ru": "Нет. Серьёзно.",
+            "en": "No. Seriously."
+          },
+          {
+            "ru": "Ещё раз — и я тебя обгоню… и уеду.",
+            "en": "Once more and I'll overtake you… and leave."
+          }
+        ]
+      },
+      "name": {
+        "ru": "Ноги",
+        "en": "Legs"
+      },
+      "slap": {
+        "off": [
+          {
+            "ru": "Ноги не трожь! Мне ими газ жать.",
+            "en": "Hands off my legs! I need them for the gas pedal."
+          }
+        ],
+        "on": [
+          {
+            "ru": "Завела меня — молодец. Ноги — всё равно нет.",
+            "en": "You revved me up — nice. Legs — still no."
+          }
+        ]
+      },
+      "slapHate": true,
+      "rude": [
+        "cloth"
+      ]
     }
   ],
   "wishes": {
     "text": {
-      "ru": "Полосы — на максимум! Колени — средне, они у меня рабочие.",
-      "en": "Stripes — max! Knees — medium, they're my working parts."
+      "ru": "Бампер — на максимум, пусть сияет! Попу — средне. А спину — мягко, после гонки.",
+      "en": "My bumper — full blast, let it shine! My rear — medium. And my back — soft, after the race."
     },
     "soft": [
       {
         "ru": "Это что, прогревочный круг? Газу!",
-        "en": "What is this, a warm-up lap? Floor it!"
+        "en": "What is this, a warm-up lap? Full throttle!"
       },
       {
         "ru": "Медленно! Я засыпаю на старте.",
-        "en": "Slow! I'm falling asleep on the grid."
+        "en": "Too slow! I'm falling asleep at the start."
       }
     ],
     "hard": [
       {
-        "ru": "Эй, тормози! Колени мне ещё нужны.",
-        "en": "Hey, brake! I still need my knees."
+        "ru": "Эй, тормози! Тут нежнее.",
+        "en": "Hey, brake! Gentler here."
       },
       {
         "ru": "Не гони так — здесь средне.",
-        "en": "Don't push it — medium here."
+        "en": "Don't floor it — medium here."
       }
     ]
   },
@@ -158,5 +631,75 @@
       "ru": "Пит-стоп окончен, руки прочь!",
       "en": "Pit stop's over, hands off!"
     }
-  ]
+  ],
+  "slap": {
+    "face": [
+      {
+        "ru": "По лицу? Ты нарываешься, механик.",
+        "en": "The face? You're asking for it, mechanic."
+      }
+    ],
+    "knock": [
+      {
+        "ru": "БАМ! Ушёл в занос, механик.",
+        "en": "BAM! Spun out, mechanic."
+      },
+      {
+        "ru": "Спорили — я выиграла. Лети.",
+        "en": "We bet — I won. Off you fly."
+      }
+    ],
+    "like": [
+      {
+        "ru": "Ха! Дерзко. Мне нравится.",
+        "en": "Ha! Cheeky. I like it."
+      }
+    ],
+    "again": [
+      {
+        "ru": "Спорим, ещё раз не решишься?",
+        "en": "Bet you won't dare again?"
+      },
+      {
+        "ru": "Ладно, ладно, ты в нашей семье. Почти.",
+        "en": "Fine, fine, you're in the family. Almost."
+      }
+    ],
+    "miss": [
+      {
+        "ru": "Мимо! Ты медленнее моего старта.",
+        "en": "Missed! You're slower than my launch."
+      }
+    ],
+    "ignited": {
+      "like": [
+        {
+          "ru": "Ммм… газу, детка!",
+          "en": "Mmm… full throttle, baby!"
+        },
+        {
+          "ru": "Ах… вот это заезд.",
+          "en": "Ah… now that's a race."
+        }
+      ],
+      "again": [
+        {
+          "ru": "Ещё! Я на нитро!",
+          "en": "Again! I'm on nitro!"
+        }
+      ],
+      "miss": [
+        {
+          "ru": "Мимо… а я уже на старте.",
+          "en": "Missed… and I'm already at the start line."
+        }
+      ],
+      "knock": [
+        {
+          "ru": "Мотор горит — но по лицу не дам!",
+          "en": "Engine's hot — but not the face!"
+        }
+      ]
+    }
+  }
 }
