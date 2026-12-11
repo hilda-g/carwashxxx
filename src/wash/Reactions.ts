@@ -105,7 +105,8 @@ export class Reactions {
       return { z, c, r: z.r * height, dwell: 0, last: -99, n: {}, scolded: new Set<string>(), hardHit: false };
     });
     this.secretsTotal = this.zones.filter((q) => q.z.secret).length;
-    this.wishesTotal = this.wishes ? this.zones.filter((q) => q.z.want).length : 0;
+    // a secret spot may want a pressure too, but it stays hidden: no wish card row, no wish bonus
+    this.wishesTotal = this.wishes ? this.zones.filter((q) => q.z.want && !q.z.secret).length : 0;
     this.reset();
   }
 
@@ -122,7 +123,7 @@ export class Reactions {
 
   /** her wishes and secrets as quests: wishes first (zone, pressure, done), then the secret spots */
   quests() {
-    const wishes = this.wishes ? this.zones.filter((q) => q.z.want).map((q) => ({ id: q.z.id, name: q.z.name, want: q.z.want!, secret: false, done: this.wishesMet.has(q.z.id) })) : [];
+    const wishes = this.wishes ? this.zones.filter((q) => q.z.want && !q.z.secret).map((q) => ({ id: q.z.id, name: q.z.name, want: q.z.want!, secret: false, done: this.wishesMet.has(q.z.id) })) : [];
     const secrets = this.zones.filter((q) => q.z.secret).map((q) => ({ id: q.z.id, name: q.z.name, want: 0, secret: true, done: this.secretsFound.has(q.z.id) }));
     return [...wishes, ...secrets];
   }
@@ -252,7 +253,7 @@ export class Reactions {
     }
     let secret = false, wish = false;
     if (z.secret && !this.secretsFound.has(z.id)) { this.secretsFound.add(z.id); secret = true; hearts += 1; }
-    if (want && hearts > 0 && !this.wishesMet.has(z.id)) { this.wishesMet.add(z.id); wish = true; hearts += 1; }
+    if (want && !z.secret && hearts > 0 && !this.wishesMet.has(z.id)) { this.wishesMet.add(z.id); wish = true; hearts += 1; }
     this.hearts = Math.max(0, this.hearts + hearts);
     return { line: tr(line), voice, at: hit!.clone(), hearts, secret, wish, tool };
   }

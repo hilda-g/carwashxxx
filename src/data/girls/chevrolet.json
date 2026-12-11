@@ -182,7 +182,6 @@
         0.138
       ],
       "r": 0.1,
-      "secret": true,
       "lines": {
         "hose": [
           {
@@ -265,6 +264,10 @@
           {
             "ru": "Не торопись. Каждый лепесток.",
             "en": "Don't rush. Every petal."
+          },
+          {
+            "ru": "Довольно. Эта ветвь вся в росе.",
+            "en": "Enough. This branch is all dew."
           }
         ]
       },
@@ -275,14 +278,14 @@
       "slap": {
         "off": [
           {
-            "ru": "Не смей. Это сакура, а не мишень.",
-            "en": "Don't you dare. These are blossoms, not a target."
+            "ru": "Ты стряхнёшь цвет раньше срока, невежа.",
+            "en": "You'll shake the blossoms off before their time, boor."
           }
         ],
         "on": [
           {
-            "ru": "Ах… лепестки дрогнули. Ты дерзок.",
-            "en": "Ah… the petals trembled. You are bold."
+            "ru": "Мм… ветка качнулась. И я вместе с ней.",
+            "en": "Mm… the branch swayed. And so did I."
           }
         ]
       }
@@ -318,6 +321,10 @@
           {
             "ru": "Мм… продолжай, пока я позволяю.",
             "en": "Mm… go on, while I allow it."
+          },
+          {
+            "ru": "Хватит кругов. Голова кружится… у сакуры.",
+            "en": "Enough circles. The blossoms are getting dizzy."
           }
         ]
       },
@@ -328,14 +335,14 @@
       "slap": {
         "off": [
           {
-            "ru": "Не смей. Это сакура, а не мишень.",
-            "en": "Don't you dare. These are blossoms, not a target."
+            "ru": "Кисть мастера, а не ладонь варвара. Запомни.",
+            "en": "A master's brush, not a barbarian's palm. Remember."
           }
         ],
         "on": [
           {
-            "ru": "Ах… лепестки дрогнули. Ты дерзок.",
-            "en": "Ah… the petals trembled. You are bold."
+            "ru": "Ах… весна пришла раньше. Твоя вина.",
+            "en": "Ah… spring came early. Your fault."
           }
         ]
       },
@@ -372,6 +379,10 @@
           {
             "ru": "Ммм… весна в самом разгаре.",
             "en": "Mmm… spring in full bloom."
+          },
+          {
+            "ru": "Всё. Весна закончилась — до следующей мойки.",
+            "en": "That's all. Spring is over — until the next wash."
           }
         ]
       },
@@ -382,14 +393,14 @@
       "slap": {
         "off": [
           {
-            "ru": "Не смей. Это сакура, а не мишень.",
-            "en": "Don't you dare. These are blossoms, not a target."
+            "ru": "Последняя ветвь. Тронешь так ещё — пожалеешь.",
+            "en": "The last branch. Touch it like that again and you'll regret it."
           }
         ],
         "on": [
           {
-            "ru": "Ах… лепестки дрогнули. Ты дерзок.",
-            "en": "Ah… the petals trembled. You are bold."
+            "ru": "Хм… лепестки опадают, а я — нет. Ещё.",
+            "en": "Hm… the petals fall, but I don't. Again."
           }
         ]
       },
@@ -530,7 +541,6 @@
       ],
       "r": 0.04,
       "want": 1,
-      "secret": true,
       "lines": {
         "hose": [
           {
@@ -588,7 +598,6 @@
         -0.085
       ],
       "r": 0.08,
-      "secret": true,
       "want": 2,
       "lines": {
         "hose": [
