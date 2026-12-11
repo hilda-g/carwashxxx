@@ -176,10 +176,11 @@ export class ZoneEditor {
     this.status = 'Сохраняю…'; this.renderHeader();
     try {
       const r = await fetch(`/__girls/${d.id}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(this.girl(), null, 2) });
+      if (r.status === 404) throw new Error('игра запущена старым сервером — закрой окно игры и открой ярлык заново');
       if (!r.ok) throw new Error(await r.text());
       this.dirty = false; this.status = `Сохранено ✓ src/data/girls/${d.id}.json`;
     } catch (err) {
-      this.status = 'Не сохранилось: ' + (err as Error).message + ' (редактор сохраняет только при npm run dev)';
+      this.status = 'Не сохранилось: ' + (err as Error).message;
     }
     this.renderHeader();
   }

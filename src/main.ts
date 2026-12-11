@@ -214,4 +214,6 @@ if (import.meta.env.DEV || new URLSearchParams(location.search).has('dev')) {
     ed.onClose = () => { open = null; };
     open = ed;
   });
+  // ?edit (the "Робомойка — редактор" shortcut): open it straight away
+  if (new URLSearchParams(location.search).has('edit')) b.click();
 }
