@@ -18,6 +18,8 @@ export interface WheelDef {
    * sit over the car's own wheels, a touch bigger so they cover them, and roll for the whole drive-in
    */
   model?: string;
+  /** for the model wheels: each axle's own centre (z, y) and tyre radius, measured off the car's tyres */
+  axles?: { z: number; y: number; r: number }[];
 }
 
 /**
@@ -65,14 +67,17 @@ export class WheelFX {
     const id = ++this.loadId;
     if (!def) return;
     if (def.model) {
-      const D = def.y * 2 * 1.03; // tyre diameter, a little over the car's own wheel
+      const axles = def.axles ?? def.z.map((z) => ({ z, y: def.y, r: def.y }));
+      const D = 2; // loaded at 2 m across, scaled per axle below
       loadModel(def.model, D, 0, 'height').then((m) => {
         if (id !== this.loadId) return;
         const size = new THREE.Box3().setFromObject(m.root).getSize(new THREE.Vector3());
         m.root.position.y -= D / 2; // centred on the axle (loadModel stood it on the floor)
-        for (const z of def.z) for (const side of [1, -1]) {
+        for (const a of axles) for (const side of [1, -1]) {
           const holder = new THREE.Group(), spin = new THREE.Group();
-          holder.position.set(side * (def.x - size.z / 2), def.y, z);
+          const k = (a.r * 1.03) / (D / 2); // a little over the car's own tyre so it covers it
+          holder.scale.setScalar(k);
+          holder.position.set(side * (def.x - (size.z * k) / 2), a.y, a.z);
           holder.rotation.y = -side * Math.PI / 2; // hub (-z) outwards
           spin.add(this.spinners.length ? m.root.clone() : m.root); // one original, three copies (re-adding the original would steal it)
           spin.userData.side = side;
