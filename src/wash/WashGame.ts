@@ -939,7 +939,7 @@ export class WashGame implements PointerClaim {
     const cam = this.stage.camera;
     const progress = tool === 'hose' ? this.lastStats.rinse : tool === 'cloth' ? this.lastStats.polish : this.lastStats.foam;
     const boost = tool === 'hose' ? (progress > 0.6 ? 1.5 : 1.15) : tool === 'cloth' ? (progress > 0.6 ? 1.35 : 1) : 1.1;
-    const spot = tool === 'hose' ? PRESSURE.spot[this.pressure - 1] : 1;
+    const spot = tool === 'hose' ? PRESSURE.spot[this.pressure - 1] : tool === 'sponge' ? this.def?.soap?.sponge ?? 1 : 1;
     return BRUSH[tool] * 2 * cam.position.distanceTo(hit) * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * boost * spot;
   }
 
@@ -1300,7 +1300,7 @@ export class WashGame implements PointerClaim {
     const st = this.mask.readStats();
     this.lastStats = st;
     const p = this.step === 'foam' ? st.foam : this.step === 'rinse' ? st.rinse : st.polish;
-    const goal = GOAL[this.step];
+    const goal = this.step === 'foam' ? this.def?.soap?.goal ?? GOAL.foam : GOAL[this.step];
     this.setProgress(p / goal);
     u.uHint.value = p >= goal * 0.9 ? 1 : 0;
     if (p >= goal && !this.painting) {
