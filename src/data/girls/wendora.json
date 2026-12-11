@@ -1,0 +1,162 @@
+{
+  "lines": {
+    "start": {
+      "ru": "Наконец-то. Я вся пыльная и очень соскучилась по крепким рукам.",
+      "en": "Finally. I'm all dusty and I've missed strong hands."
+    },
+    "ignite": {
+      "ru": "О да, детка… Слышишь, как я рычу? Это всё ты.",
+      "en": "Oh yeah, baby… hear me growl? That's all you."
+    },
+    "rinse": {
+      "ru": "Эй, красавчик! Бери свой длинный шланг — и не жалей напора.",
+      "en": "Hey, handsome! Grab that long hose of yours — and don't spare the pressure."
+    },
+    "polish": {
+      "ru": "Отполируй мою корму хорошенько. Я люблю, когда стараются.",
+      "en": "Polish my rear nice and good. I like it when someone tries hard."
+    },
+    "finish": {
+      "ru": "Вот это сервис… Я снова сияю, а ты весь мокрый. Мило.",
+      "en": "Now that's service… I'm shining again and you're soaking wet. Cute."
+    }
+  },
+  "zones": [
+    {
+      "id": "face",
+      "at": "head",
+      "r": 0.08,
+      "rude": [
+        "hose"
+      ],
+      "lines": {
+        "hose": [
+          {
+            "ru": "Душ для лица я не заказывала!",
+            "en": "I didn't order a face shower!"
+          }
+        ],
+        "cloth": [
+          {
+            "ru": "Ммм, приятно.",
+            "en": "Mmm, nice."
+          },
+          {
+            "ru": "Смотри мне в глаза, когда трёшь.",
+            "en": "Look me in the eyes while you wipe."
+          }
+        ]
+      }
+    },
+    {
+      "id": "rear",
+      "want": 3,
+      "at": [
+        -0.43,
+        0.5,
+        0
+      ],
+      "r": 0.14,
+      "lines": {
+        "any": [
+          {
+            "ru": "Да-да, вот здесь! Не останавливайся.",
+            "en": "Yes, right there! Don't stop."
+          },
+          {
+            "ru": "Мм, хороший мальчик… сильнее.",
+            "en": "Mmm, good boy… harder."
+          },
+          {
+            "ru": "Ещё чуть-чуть — и я вся твоя. Шучу. Наверное.",
+            "en": "A little more and I'm all yours. Kidding. Probably."
+          }
+        ]
+      }
+    },
+    {
+      "id": "thighs",
+      "want": 2,
+      "at": [
+        -0.26,
+        0.24,
+        0.15
+      ],
+      "r": 0.12,
+      "lines": {
+        "any": [
+          {
+            "ru": "Смелый какой. Мне нравится.",
+            "en": "Aren't you bold. I like it."
+          },
+          {
+            "ru": "Руки выше не задирай… пока.",
+            "en": "Keep those hands low… for now."
+          }
+        ]
+      }
+    },
+    {
+      "id": "feet",
+      "at": [
+        -0.68,
+        0.07,
+        0.33
+      ],
+      "r": 0.1,
+      "secret": true,
+      "lines": {
+        "any": [
+          {
+            "ru": "О, нашёл моё местечко…",
+            "en": "Oh, you found my spot…"
+          },
+          {
+            "ru": "Ах… хватит, а то влюблюсь.",
+            "en": "Ah… stop, or I'll fall in love."
+          }
+        ]
+      }
+    }
+  ],
+  "wishes": {
+    "text": {
+      "ru": "Корму — со всей дури. Бёдра — средненько, не увлекайся.",
+      "en": "Rear — give it everything. Thighs — medium, don't get carried away."
+    },
+    "soft": [
+      {
+        "ru": "Ты меня щекочешь или моешь? Добавь напора.",
+        "en": "Are you tickling me or washing me? More pressure."
+      },
+      {
+        "ru": "Скучно, красавчик. Покажи, на что способен.",
+        "en": "Boring, handsome. Show me what you've got."
+      }
+    ],
+    "hard": [
+      {
+        "ru": "Эй, полегче, жеребец! Здесь — средненько.",
+        "en": "Hey, easy, stallion! Medium here."
+      },
+      {
+        "ru": "Ты мне так всю краску снимешь.",
+        "en": "You'll strip all my paint like that."
+      }
+    ]
+  },
+  "tooMuch": [
+    {
+      "ru": "Полегче, жеребец. Я не железная… хотя да, железная.",
+      "en": "Easy, stallion. I'm not made of steel… oh wait, I am."
+    },
+    {
+      "ru": "Эй, ты меня так до дыр протрёшь.",
+      "en": "Hey, you'll rub a hole in me."
+    },
+    {
+      "ru": "Не наглей — я тебе не бесплатная мойка.",
+      "en": "Don't push it — I'm not a free car wash."
+    }
+  ]
+}

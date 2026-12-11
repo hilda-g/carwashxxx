@@ -1,0 +1,162 @@
+{
+  "lines": {
+    "start": {
+      "ru": "ХА! Глянь на меня — вся в грязи после ралли. Отмывай, малыш, если сможешь!",
+      "en": "HA! Look at me — all muddy after the rally. Wash me, little guy, if you can!"
+    },
+    "ignite": {
+      "ru": "ВРУМ-ВРУМ! Слышишь, малыш? Вот это мотор!",
+      "en": "VROOM-VROOM! Hear that, little guy? Now THAT's an engine!"
+    },
+    "rinse": {
+      "ru": "Тебе понадобится шланг побольше. Намного побольше!",
+      "en": "You're gonna need a bigger hose. A lot bigger!"
+    },
+    "polish": {
+      "ru": "Полируй всю меня — это много работы. Надеюсь, ты выносливый.",
+      "en": "Polish all of me — that's a lot of work. Hope you've got stamina."
+    },
+    "finish": {
+      "ru": "Р-р-р! Блестящая и дикая. Поехали кататься, малыш?",
+      "en": "Grrr! Shiny and wild. Wanna go for a ride, little guy?"
+    }
+  },
+  "zones": [
+    {
+      "id": "face",
+      "at": "head",
+      "r": 0.08,
+      "rude": [
+        "hose"
+      ],
+      "lines": {
+        "hose": [
+          {
+            "ru": "ЭЙ! Сейчас кто-то полетит в стену!",
+            "en": "HEY! Someone's about to fly into the wall!"
+          }
+        ],
+        "cloth": [
+          {
+            "ru": "Хм… а ты не боишься.",
+            "en": "Hm… you're not scared."
+          },
+          {
+            "ru": "Мне нравятся смелые.",
+            "en": "I like the brave ones."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tires",
+      "want": 3,
+      "at": [
+        0,
+        0.575,
+        0.05
+      ],
+      "r": 0.2,
+      "lines": {
+        "any": [
+          {
+            "ru": "Мои шины огромные, да? Все так говорят.",
+            "en": "My tyres are huge, right? Everyone says so."
+          },
+          {
+            "ru": "Ммм, потри протектор…",
+            "en": "Mmm, rub the tread…"
+          },
+          {
+            "ru": "Всё, у меня закипает радиатор!",
+            "en": "That's it, my radiator's boiling!"
+          }
+        ]
+      }
+    },
+    {
+      "id": "flames",
+      "want": 2,
+      "at": [
+        0,
+        0.275,
+        0.115
+      ],
+      "r": 0.17,
+      "lines": {
+        "any": [
+          {
+            "ru": "Языки пламени горячие… осторожно, обожжёшься.",
+            "en": "The flames are hot… careful, you'll get burned."
+          },
+          {
+            "ru": "Ещё, малыш! Раздуй огонь!",
+            "en": "More, little guy! Fan the fire!"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lights",
+      "at": [
+        0,
+        0.975,
+        -0.125
+      ],
+      "r": 0.09,
+      "secret": true,
+      "lines": {
+        "any": [
+          {
+            "ru": "Мои прожекторы на макушке?! Ах ты хитрец.",
+            "en": "The spotlights on my head?! You sly one."
+          },
+          {
+            "ru": "Свечу только для тебя.",
+            "en": "Shining just for you."
+          }
+        ]
+      }
+    }
+  ],
+  "wishes": {
+    "text": {
+      "ru": "Шины — на всю мощь! Пламя — средне, а то потушишь.",
+      "en": "Tires — full power! Flames — medium, or you'll put them out."
+    },
+    "soft": [
+      {
+        "ru": "Ха! Это всё?! Я ничего не чувствую!",
+        "en": "Ha! That's it?! I can't feel a thing!"
+      },
+      {
+        "ru": "Сильнее, малыш! Ты меня гладишь, что ли?",
+        "en": "Harder, little guy! Are you petting me?"
+      }
+    ],
+    "hard": [
+      {
+        "ru": "Эй! Огонь мой не туши!",
+        "en": "Hey! Don't put out my fire!"
+      },
+      {
+        "ru": "Полегче с пламенем, герой!",
+        "en": "Easy on the flames, hero!"
+      }
+    ]
+  },
+  "tooMuch": [
+    {
+      "ru": "Эй, малыш, я тебя раздавлю — нечаянно!",
+      "en": "Hey, little guy, I'll squash you — by accident!"
+    },
+    {
+      "ru": "Полегче, а то сорвусь с ручника!",
+      "en": "Easy, or I'll slip the handbrake!"
+    },
+    {
+      "ru": "Хватит! Я сейчас газану.",
+      "en": "Enough! I'm about to floor it."
+    }
+  ]
+}

@@ -21,7 +21,16 @@ export interface Zone {
   lines: { sponge?: L[]; hose?: L[]; cloth?: L[]; any?: L[] };
   /** hose wish: the pressure she wants on this spot (see CarDef.wishes) */
   want?: Pressure;
+  /** the spot's name in her wish list (else the i18n key zone.<id>) */
+  name?: L;
+  /** her line to the first slap on this spot, before (off) and after (on) she has started up */
+  slap?: { off?: L[]; on?: L[] };
 }
+
+/** slap lines: the face, a spot's first slap, the same spot again, no spot at all */
+export interface SlapSet { face?: L[]; like?: L[]; again?: L[]; miss?: L[] }
+/** her slap lines; `ignited` takes over once ten hearts have started her up (missing ones fall back) */
+export interface SlapLines extends SlapSet { ignited?: SlapSet }
 
 /** hose pressure: 1 soft, 2 medium, 3 strong */
 export type Pressure = 1 | 2 | 3;
@@ -88,8 +97,8 @@ export interface CarDef {
   wheels?: WheelDef;
   /** what she says when one spot is overdone (−1 ♥), taken in turn */
   tooMuch?: L[];
-  /** her own lines for the slap glove (face / a spot's first slap / again / no spot); generic ones fill the rest */
-  slap?: { face?: L[]; like?: L[]; again?: L[]; miss?: L[] };
+  /** her own lines for the slap glove, before and after she starts up; generic ones fill the rest */
+  slap?: SlapLines;
   /** hose pressure wishes (zones with `want`) */
   wishes?: Wishes;
   /** idle life of the robot: head/body pivots and eyes for blinking, in the robot GLB's own coordinates */
@@ -98,7 +107,15 @@ export interface CarDef {
   glass?: GlassDef;
 }
 
-export const CARS: CarDef[] = [
+/**
+ * Her character (lines, touch zones, wishes, slaps) lives in src/data/girls/<id>.json, written by the zone
+ * editor (?dev, the ✎ button); this file keeps the technical side of each car.
+ */
+export type Girl = Pick<CarDef, 'lines' | 'zones' | 'wishes' | 'tooMuch' | 'slap'>;
+const GIRLS = import.meta.glob<Girl>('./girls/*.json', { eager: true, import: 'default' });
+export const girlOf = (id: string): Girl => GIRLS[`./girls/${id}.json`] ?? { lines: {} };
+
+const SPECS: Omit<CarDef, keyof Girl>[] = [
   {
     id: 'impala',
     name: { ru: 'Импи', en: 'Impy' }, // placeholder name
@@ -122,25 +139,6 @@ export const CARS: CarDef[] = [
       hand: { wrist: [0.5, -0.04, 0.46], seed: [0.47, -0.2, 0.52], box: [[0.38, -0.45, 0.38], [0.555, -0.03, 0.62]] },
       bounce: [-0.65, -0.35],
     },
-    zones: [
-      { id: 'face', at: 'head', r: 0.09, rude: ['hose'], lines: {
-        hose: [{ ru: 'Ай! Не в лицо, нахал! Целься ниже.', en: 'Ow! Not in the face, cheeky! Aim lower.' }],
-        cloth: [{ ru: 'Ммм… нежнее, сладкий.', en: 'Mmm… gentler, sweetie.' }, { ru: 'Вот так… не останавливайся.', en: "Like that… don't stop." }, { ru: 'Хватит, а то растаю прямо тут.', en: "Stop, or I'll melt right here." }] } },
-      { id: 'lights', want: 3, at: [0.07, 0.5, 0.26], r: 0.12, lines: {
-        any: [{ ru: 'Нравятся мои фары, да?', en: 'Like my headlights, huh?' }, { ru: 'Раз уж положил на них руку — протри как следует.', en: "Since you've got your hand on them — polish them properly." }, { ru: 'Всё, сияют… а ты покраснел.', en: "There, they're shining… and you're blushing." }] } },
-      { id: 'thighs', want: 1, at: [-0.12, 0.33, 0.2], r: 0.13, lines: {
-        sponge: [{ ru: 'Хи-хи! Щекотно… ещё!', en: 'Hee-hee! That tickles… more!' }, { ru: 'Ладно… ещё чуть-чуть выше.', en: 'Okay… a little higher.' }],
-        hose: [{ ru: 'Ах! Холодная!.. А теперь горячо.', en: "Ah! Cold!.. and now it's hot." }, { ru: 'Мурашки по всему кузову…', en: 'Goosebumps all over my body…' }],
-        cloth: [{ ru: 'Ммм…', en: 'Mmm…' }, { ru: 'Ты специально так медленно? Мне нравится.', en: 'Going slow on purpose? I like it.' }] } },
-      { id: 'rear', at: [-0.1, 0.39, -0.3], r: 0.11, secret: true, lines: {
-        any: [{ ru: 'Ой… туда меня ещё никто не мыл.', en: "Oh… nobody's ever washed me there." }, { ru: 'Ну ты и дотошный… продолжай.', en: "Aren't you thorough… keep going." }] } },
-    ],
-    wishes: {
-      text: { ru: 'Фары — на полную мощность! А бёдра нежненько — я боюсь щекотки.', en: "Headlights — full blast! Thighs gently — I'm ticklish." },
-      soft: [{ ru: 'Это что, лейка? Сильнее давай!', en: 'What is this, a watering can? Harder!' }, { ru: 'Слабо… я же сказала — на полную!', en: 'Weak… I said full blast!' }],
-      hard: [{ ru: 'Ай! Я же просила нежнее!', en: 'Ow! I asked you to be gentle!' }, { ru: 'Полегче, это не фары!', en: "Easy, those aren't my headlights!" }],
-    },
-    tooMuch: [{ ru: 'Эй, не наглей! Я ещё не решила, нравишься ли ты мне.', en: "Hey, slow down! I haven't decided if I like you yet." }, { ru: 'Хватит тереть одно место — у меня ещё целый кузов!', en: "Stop rubbing one spot — I've got a whole body here!" }, { ru: 'Ну всё, нахал, остынь.', en: "That's it, cheeky, cool off." }],
     art: 'assets/cars/impala/art.webp',
     comic: 'assets/comics/comic2.webp',
     rotY: -Math.PI / 2,
@@ -148,13 +146,6 @@ export const CARS: CarDef[] = [
     wheels: { x: 0.497, y: 0.245, r: 0.17, z: [0.70, -0.82] },
     orbit: { yaw: 0.6, pitch: 0.16, dist: 4.2 },
     demo: true,
-    lines: {
-      start: { ru: 'Давай быстрее, я тороплюсь.', en: "Come on, hurry up, I'm in a rush." },
-      ignite: { ru: 'Ммм… ты меня завёл, красавчик. Слышишь, как урчу?', en: 'Mmm… you got me going, handsome. Hear me purr?' }, // nothing yet gives away that the car is a girl
-      rinse: { ru: 'Что, язык проглотил? Бери шланг и окати меня как следует.', en: "Cat got your tongue? Grab the hose and drench me properly." },
-      polish: { ru: 'А теперь протри меня насухо… медленно. Да, я передумала торопиться.', en: "Now wipe me dry… slowly. Yes, I've changed my mind about hurrying." },
-      finish: { ru: 'Ммм, блестяще. Я опаздываю… но ради тебя заеду ещё. И не раз.', en: "Mmm, brilliant. I'm late… but I'll come back for you. More than once." },
-    },
   },
   {
     id: 'chevrolet',
@@ -178,36 +169,12 @@ export const CARS: CarDef[] = [
       // the hair hanging behind her raised arm (the box keeps the arm, breast and face out: the mesh is one piece)
       hair: { seed: [-0.509, 0.15, -0.181], box: [[-0.72, -0.2, -0.4], [-0.4, 0.74, -0.05]], root: 0.7, len: 0.6, amp: 0.02 },
     },
-    zones: [
-      { id: 'face', at: 'head', r: 0.08, rude: ['hose'], lines: {
-        hose: [{ ru: 'Вода в лицо? Ты смелый. Или глупый.', en: "Water in my face? You're brave. Or foolish." }],
-        cloth: [{ ru: 'Мм… у тебя лёгкая рука.', en: 'Mm… you have a light hand.' }, { ru: 'Не останавливайся, ученик.', en: "Don't stop, apprentice." }] } },
-      { id: 'rear', want: 2, at: [0.24, 0.63, 0.05], r: 0.14, lines: {
-        any: [{ ru: 'Нравится вид, да? Я знаю.', en: 'Like the view, huh? I know.' }, { ru: 'Тщательнее. Самурай не спешит.', en: 'More thoroughly. A samurai never hurries.' }, { ru: 'Довольно. Ты уже весь красный.', en: "Enough. You've gone all red." }] } },
-      { id: 'blossoms', want: 1, at: [0.12, 0.4, 0.11], r: 0.12, lines: {
-        any: [{ ru: 'Сакура на моих бёдрах цветёт от твоих прикосновений.', en: 'The blossoms on my thighs bloom at your touch.' }, { ru: 'Ещё… пусть лепестки опадут.', en: 'More… let the petals fall.' }] } },
-      { id: 'heels', at: [0.05, 0.03, 0.1], r: 0.1, secret: true, lines: {
-        any: [{ ru: 'Мои каблуки?.. Как дерзко. Мне нравится.', en: 'My heels?.. How bold. I like it.' }, { ru: 'Никто не смел касаться их раньше.', en: 'No one has dared touch them before.' }] } },
-    ],
-    wishes: {
-      text: { ru: 'Сакуру на мне — только мягко, лепестки облетят. Спину — ровным средним напором.', en: 'The blossoms on me — only soft, or the petals fall. My back — steady medium pressure.' },
-      soft: [{ ru: 'Слишком робко. Самурай не колеблется.', en: 'Too timid. A samurai does not hesitate.' }, { ru: 'Чуть твёрже. Вода, как и меч, должна быть уверенной.', en: 'A little firmer. Water, like a blade, must be sure.' }],
-      hard: [{ ru: 'Стой. Ты сбиваешь лепестки.', en: "Stop. You're knocking off the petals." }, { ru: 'Сила без меры — это грубость.', en: 'Strength without measure is rudeness.' }],
-    },
-    tooMuch: [{ ru: 'Остановись, пока я не достала катану.', en: 'Stop before I draw my katana.' }, { ru: 'Ты забываешься, смертный.', en: 'You forget yourself, mortal.' }, { ru: 'Терпение — добродетель. Твоё кончилось.', en: 'Patience is a virtue. Yours ran out.' }],
     art: 'assets/cars/chevrolet/art.webp',
     rotY: -Math.PI / 2,
     length: 2.7,
     wheels: { x: 0.582, y: 0.264, r: 0.182, z: [0.78, -0.78] }, // measured from the model's tyres
     orbit: { yaw: 0.6, pitch: 0.14, dist: 4.4 },
     demo: false,
-    lines: {
-      start: { ru: 'Пыль на моём лаке — это бесчестье. Смой её… и не торопись.', en: 'Dust on my lacquer is a dishonour. Wash it away… and take your time.' },
-      ignite: { ru: 'Мой мотор поёт, как сталь клинка. Ты заслужил это слышать.', en: 'My engine sings like a blade\'s steel. You\'ve earned the right to hear it.' },
-      rinse: { ru: 'Ты смотришь на меня снизу вверх. Правильно. Теперь — шланг.', en: 'You look up at me. As you should. Now — the hose.' },
-      polish: { ru: 'Протирай медленно, как точат клинок. Я почувствую каждую ошибку.', en: "Wipe slowly, the way a blade is sharpened. I'll feel every mistake." },
-      finish: { ru: 'Безупречно. Можешь поцеловать рукоять моей катаны… шучу. Почти.', en: "Flawless. You may kiss my katana's hilt… kidding. Almost." },
-    },
   },
   {
     id: 'wendora',
@@ -232,23 +199,6 @@ export const CARS: CarDef[] = [
       bounce: [-0.42, -0.25],
       hips: { pivot: [-0.05, -0.1, 0], axis: [-0.8, 0, 0.6], band: [0, 0.35], floor: [-0.45, -0.2] },
     },
-    zones: [
-      { id: 'face', at: 'head', r: 0.08, rude: ['hose'], lines: {
-        hose: [{ ru: 'Душ для лица я не заказывала!', en: "I didn't order a face shower!" }],
-        cloth: [{ ru: 'Ммм, приятно.', en: 'Mmm, nice.' }, { ru: 'Смотри мне в глаза, когда трёшь.', en: 'Look me in the eyes while you wipe.' }] } },
-      { id: 'rear', want: 3, at: [-0.43, 0.5, 0], r: 0.14, lines: {
-        any: [{ ru: 'Да-да, вот здесь! Не останавливайся.', en: "Yes, right there! Don't stop." }, { ru: 'Мм, хороший мальчик… сильнее.', en: 'Mmm, good boy… harder.' }, { ru: 'Ещё чуть-чуть — и я вся твоя. Шучу. Наверное.', en: "A little more and I'm all yours. Kidding. Probably." }] } },
-      { id: 'thighs', want: 2, at: [-0.26, 0.24, 0.15], r: 0.12, lines: {
-        any: [{ ru: 'Смелый какой. Мне нравится.', en: "Aren't you bold. I like it." }, { ru: 'Руки выше не задирай… пока.', en: 'Keep those hands low… for now.' }] } },
-      { id: 'feet', at: [-0.68, 0.07, 0.33], r: 0.1, secret: true, lines: {
-        any: [{ ru: 'О, нашёл моё местечко…', en: 'Oh, you found my spot…' }, { ru: 'Ах… хватит, а то влюблюсь.', en: "Ah… stop, or I'll fall in love." }] } },
-    ],
-    wishes: {
-      text: { ru: 'Корму — со всей дури. Бёдра — средненько, не увлекайся.', en: "Rear — give it everything. Thighs — medium, don't get carried away." },
-      soft: [{ ru: 'Ты меня щекочешь или моешь? Добавь напора.', en: 'Are you tickling me or washing me? More pressure.' }, { ru: 'Скучно, красавчик. Покажи, на что способен.', en: "Boring, handsome. Show me what you've got." }],
-      hard: [{ ru: 'Эй, полегче, жеребец! Здесь — средненько.', en: 'Hey, easy, stallion! Medium here.' }, { ru: 'Ты мне так всю краску снимешь.', en: "You'll strip all my paint like that." }],
-    },
-    tooMuch: [{ ru: 'Полегче, жеребец. Я не железная… хотя да, железная.', en: "Easy, stallion. I'm not made of steel… oh wait, I am." }, { ru: 'Эй, ты меня так до дыр протрёшь.', en: "Hey, you'll rub a hole in me." }, { ru: 'Не наглей — я тебе не бесплатная мойка.', en: "Don't push it — I'm not a free car wash." }],
     art: 'assets/cars/wendora/art.webp',
     artScale: 1.25,
     rotY: -Math.PI / 2,
@@ -256,13 +206,6 @@ export const CARS: CarDef[] = [
     wheels: { x: 0.555, y: 0.268, r: 0.15, z: [0.68, -0.85], w: 0.55 }, // measured from the model's tyres
     orbit: { yaw: 0.6, pitch: 0.16, dist: 4.4 },
     demo: true,
-    lines: {
-      start: { ru: 'Наконец-то. Я вся пыльная и очень соскучилась по крепким рукам.', en: "Finally. I'm all dusty and I've missed strong hands." },
-      ignite: { ru: 'О да, детка… Слышишь, как я рычу? Это всё ты.', en: 'Oh yeah, baby… hear me growl? That\'s all you.' },
-      rinse: { ru: 'Эй, красавчик! Бери свой длинный шланг — и не жалей напора.', en: "Hey, handsome! Grab that long hose of yours — and don't spare the pressure." },
-      polish: { ru: 'Отполируй мою корму хорошенько. Я люблю, когда стараются.', en: 'Polish my rear nice and good. I like it when someone tries hard.' },
-      finish: { ru: 'Вот это сервис… Я снова сияю, а ты весь мокрый. Мило.', en: "Now that's service… I'm shining again and you're soaking wet. Cute." },
-    },
   },
   {
     id: 'bmw',
@@ -286,36 +229,12 @@ export const CARS: CarDef[] = [
       hair: { attr: '_hair', root: 0.55, len: 0.7, amp: 0.025 }, // marked by colour in the pipeline (it grows into her back)
       chest: { c: [0, 0.22, 0.28], s: [1.6, 1, 1], r: [0.2, 0.4], dir: [0, 1, 0.35], amp: 0.01 }, // the grille and the hands on it breathe together
     },
-    zones: [
-      { id: 'face', at: 'head', r: 0.08, rude: ['hose'], lines: {
-        hose: [{ ru: 'Вода в лицо? Это расторжение контракта!', en: "Water in my face? That's breach of contract!" }],
-        cloth: [{ ru: 'Ммм… вы приняты на работу.', en: "Mmm… you're hired." }, { ru: 'Продолжайте, у вас испытательный срок.', en: "Carry on, you're on probation." }] } },
-      { id: 'grille', want: 3, at: [0, 0.6, 0.2], r: 0.13, lines: {
-        any: [{ ru: 'Моя решётка. Нравится дизайн?', en: 'My grille. Like the design?' }, { ru: 'Протри каждую ламель. Я замечу каждую пылинку.', en: "Wipe every slat. I'll notice every speck." }, { ru: 'Хватит. Это уже сверхурочные.', en: "Enough. That's overtime now." }] } },
-      { id: 'thighs', want: 1, at: [0, 0.3, 0.12], r: 0.13, lines: {
-        any: [{ ru: 'Смело. Обсудим это на совещании.', en: "Bold. We'll discuss it at the meeting." }, { ru: 'Ладно… можно без протокола.', en: 'Fine… off the record.' }] } },
-      { id: 'hair', at: [0, 0.6, -0.15], r: 0.1, secret: true, lines: {
-        any: [{ ru: 'Мои волосы?.. Ну ты и романтик.', en: "My hair?.. Aren't you a romantic." }, { ru: 'Только в офисе никому ни слова.', en: 'Not a word to anyone at the office.' }] } },
-    ],
-    wishes: {
-      text: { ru: 'Решётку — максимальным напором, я плачу за премиум. Бёдра — деликатно.', en: "Grille — maximum pressure, I'm paying for premium. Thighs — delicately." },
-      soft: [{ ru: 'Это эконом-тариф? Я заказывала премиум.', en: 'Is this the economy plan? I ordered premium.' }, { ru: 'Слабовато. Вы точно профессионал?', en: "A bit weak. Are you sure you're a professional?" }],
-      hard: [{ ru: 'Деликатнее! Это не решётка.', en: "More delicately! That's not the grille." }, { ru: 'Жалобу напишу в трёх экземплярах.', en: "I'll file a complaint in triplicate." }],
-    },
-    tooMuch: [{ ru: 'Вы превышаете бюджет, молодой человек.', en: "You're over budget, young man." }, { ru: 'Стоп. Это не входит в тариф.', en: "Stop. That's not included in the plan." }, { ru: 'Ещё раз — и вызову охрану.', en: "Once more and I'm calling security." }],
     art: 'assets/cars/bmw/art.webp',
     rotY: -Math.PI / 2,
     length: 2.7,
     wheels: { x: 0.564, y: 0.282, r: 0.195, z: [0.79, -0.83] }, // measured from the model's tyres
     orbit: { yaw: 0.6, pitch: 0.14, dist: 4.4 },
     demo: false,
-    lines: {
-      start: { ru: 'Время — деньги, дорогой. Намыль меня быстро… и дорого.', en: 'Time is money, darling. Lather me up fast… and expensively.' },
-      ignite: { ru: 'Ты меня завёл. Это… непрофессионально. Продолжай.', en: 'You got me started. That\'s… unprofessional. Keep going.' },
-      rinse: { ru: 'Моя решётка сама себя не вымоет. Давай напор — я плачу за премиум.', en: "My grille won't wash itself. Give me pressure — I'm paying for premium." },
-      polish: { ru: 'Полируй как в автосалоне. Я привыкла, что на меня смотрят с открытым ртом.', en: "Polish me like a showroom. I'm used to people staring with their mouths open." },
-      finish: { ru: 'Сделка закрыта. Твой бонус — мой номер. Не звони в рабочее время.', en: "Deal closed. Your bonus is my number. Don't call during business hours." },
-    },
   },
   {
     id: 'pagani',
@@ -338,37 +257,12 @@ export const CARS: CarDef[] = [
       hips: { pivot: [0.2, -0.1, 0], axis: [-0.8, -0.3, 0.52], band: [0.05, 0.4], floor: [-0.8, -0.55] },
       chest: { c: [0.53, 0.18, -0.12], r: [0.1, 0.2], dir: [0.6, 1, 0.2], amp: 0.01 },
     },
-    zones: [
-      { id: 'face', at: 'head', r: 0.09, rude: ['hose'], lines: {
-        hose: [{ ru: 'Ma che fai?! Мой макияж!', en: 'Ma che fai?! My makeup!' }],
-        cloth: [{ ru: 'Delicato… вот так, bello.', en: 'Delicato… like that, bello.' }, { ru: 'Ещё немного — и я тебя поцелую. Не шучу.', en: "A little more and I'll kiss you. Not kidding." }] } },
-      { id: 'spoiler', want: 3, at: [-0.3, 0.4, 0.03], r: 0.14, lines: {
-        any: [{ ru: 'Мой знаменитый спойлер. Можешь любоваться… и трогать.', en: 'My famous spoiler. You may admire it… and touch.' }, { ru: 'Bravo… ты знаешь, что делаешь.', en: "Bravo… you know what you're doing." }, { ru: 'Basta! А то мотор перегреется.', en: 'Basta! Or my engine will overheat.' }] } },
-      { id: 'thighs', want: 1, at: [0.08, 0.32, 0.13], r: 0.13, lines: {
-        sponge: [{ ru: 'Ах! Щекотно, cretino… ещё!', en: 'Ah! That tickles, cretino… more!' }, { ru: 'Ладно-ладно… чуть выше.', en: 'Fine, fine… a little higher.' }],
-        hose: [{ ru: 'Холодно! Согрей меня взглядом.', en: 'Cold! Warm me up with your eyes.' }],
-        cloth: [{ ru: 'Ммм… molto bene.', en: 'Mmm… molto bene.' }, { ru: 'Нарочно так медленно? Perfetto.', en: 'Slow on purpose? Perfetto.' }] } },
-      { id: 'soles', at: [-0.1, 0.08, -0.12], r: 0.13, secret: true, lines: {
-        any: [{ ru: 'Мои ступни?.. Ох, это так интимно…', en: "My soles?.. Oh, that's so intimate…" }, { ru: 'Никому не рассказывай, amore.', en: "Don't tell anyone, amore." }] } },
-    ],
-    wishes: {
-      text: { ru: 'Спойлер — forte, forte! А бёдра — delicato, piano piano.', en: 'Spoiler — forte, forte! Thighs — delicato, piano piano.' },
-      soft: [{ ru: 'Piano?! Нет-нет, тут нужно forte!', en: 'Piano?! No, no, this needs forte!' }, { ru: 'Mamma mia, это дождик, а не мойка!', en: "Mamma mia, that's drizzle, not a wash!" }],
-      hard: [{ ru: 'Delicato, ragazzo! Я не трактор!', en: "Delicato, ragazzo! I'm not a tractor!" }, { ru: 'Basta! Нежнее, я же произведение искусства.', en: "Basta! Gentler, I'm a work of art." }],
-    },
-    tooMuch: [{ ru: 'Basta! Сначала цветы, потом всё остальное.', en: 'Basta! Flowers first, then everything else.' }, { ru: 'Ma dai! Ты слишком увлёкся, ragazzo.', en: "Ma dai! You're getting carried away, ragazzo." }, { ru: 'Ещё раз — и я позвоню своему адвокату в Модену.', en: "Once more and I'm calling my lawyer in Modena." }],
     art: 'assets/cars/pagani/art.webp',
     rotY: -Math.PI / 2,
     length: 2.6, // a low hypercar
     wheels: { x: 0.591, y: 0.251, r: 0.173, z: [0.79, -0.66] }, // measured from the model's tyres
     orbit: { yaw: 0.6, pitch: 0.14, dist: 4.2 },
     demo: false,
-    lines: {
-      start: { ru: 'Осторожнее с моим карбоном, ragazzo… хотя нет — трогай смелее.', en: 'Careful with my carbon, ragazzo… actually, no — touch me bolder.' },
-      ignite: { ru: 'Двенадцать цилиндров — и все для тебя, тесоро.', en: 'Twelve cylinders — all for you, tesoro.' },
-      rinse: { ru: 'Mamma mia, какой ты маленький! Ну же, облей меня с головы до шин.', en: "Mamma mia, you're tiny! Come on, soak me from head to tyres." },
-      polish: { ru: 'Полируй, пока не засияю, как на подиуме в Милане… и не спеши, amore.', en: "Polish until I shine like a Milan runway… and don't rush, amore." },
-    },
   },
   {
     id: 'dodge',
@@ -390,36 +284,12 @@ export const CARS: CarDef[] = [
       hips: { pivot: [0, -0.15, 0], axis: [0, -0.37, -0.93], band: [0.05, 0.3], floor: [-0.8, -0.6] },
       chest: { c: [0, 0.3, 0.1], s: [1.6, 1, 1], r: [0.18, 0.32], dir: [0, 1, 0.35], amp: 0.01 },
     },
-    zones: [
-      { id: 'face', at: 'head', r: 0.09, rude: ['hose'], lines: {
-        hose: [{ ru: 'Эй! Мне ещё визор надевать!', en: 'Hey! I still have to wear a visor!' }],
-        cloth: [{ ru: 'Мм, аэродинамично.', en: 'Mm, aerodynamic.' }, { ru: 'Ты меня разгоняешь…', en: "You're revving me up…" }] } },
-      { id: 'stripes', want: 3, at: [0, 0.62, 0.12], r: 0.12, lines: {
-        any: [{ ru: 'Мои гоночные полосы? Они ведут куда надо.', en: 'My racing stripes? They lead the right way.' }, { ru: 'Быстрее… нет, медленнее. Вот так.', en: 'Faster… no, slower. Like that.' }, { ru: 'Всё, у меня перегрев!', en: "That's it, I'm overheating!" }] } },
-      { id: 'knees', want: 2, at: [0, 0.12, 0.2], r: 0.13, lines: {
-        any: [{ ru: 'Я стою на коленях только на пит-стопе… и сейчас.', en: 'I only kneel at a pit stop… and now.' }, { ru: 'Ну что, механик, нравится?', en: 'Well, mechanic, like what you see?' }] } },
-      { id: 'neck', at: [0, 0.8, -0.08], r: 0.08, secret: true, lines: {
-        any: [{ ru: 'Ммм… затылок. Откуда ты знал?', en: 'Mmm… the back of my head. How did you know?' }, { ru: 'Мурашки по всему корпусу…', en: 'Shivers all over my chassis…' }] } },
-    ],
-    wishes: {
-      text: { ru: 'Полосы — на максимум! Колени — средне, они у меня рабочие.', en: "Stripes — max! Knees — medium, they're my working parts." },
-      soft: [{ ru: 'Это что, прогревочный круг? Газу!', en: 'What is this, a warm-up lap? Floor it!' }, { ru: 'Медленно! Я засыпаю на старте.', en: "Slow! I'm falling asleep on the grid." }],
-      hard: [{ ru: 'Эй, тормози! Колени мне ещё нужны.', en: 'Hey, brake! I still need my knees.' }, { ru: 'Не гони так — здесь средне.', en: "Don't push it — medium here." }],
-    },
-    tooMuch: [{ ru: 'Жёлтый флаг, гонщик! Притормози.', en: 'Yellow flag, racer! Slow down.' }, { ru: 'Ещё круг — и я дисквалифицирую тебя.', en: "One more lap and you're disqualified." }, { ru: 'Пит-стоп окончен, руки прочь!', en: "Pit stop's over, hands off!" }],
     art: 'assets/cars/dodge/art.webp',
     rotY: -Math.PI / 2,
     length: 2.7,
     wheels: { x: 0.595, y: 0.244, r: 0.169, z: [0.83, -0.71] }, // measured from the model's tyres
     orbit: { yaw: 0.6, pitch: 0.14, dist: 4.4 },
     demo: false,
-    lines: {
-      start: { ru: 'Шевелись, механик! Каждая секунда на мойке — секунда, которую я не гоняю.', en: "Move it, mechanic! Every second here is a second I'm not racing." },
-      ignite: { ru: 'Слышишь этот рык? Теперь я опасна, красавчик.', en: 'Hear that growl? Now I\'m dangerous, handsome.' },
-      rinse: { ru: 'Давай напор на максимум! Я люблю, когда быстро и жёстко.', en: 'Pressure to max! I like it fast and hard.' },
-      polish: { ru: 'Финишная прямая, детка. Полируй так, будто от этого зависит гонка.', en: 'Final stretch, baby. Polish like the race depends on it.' },
-      finish: { ru: 'Чистый круг! Ты заслужил место в моём гараже.', en: "A clean lap! You've earned a spot in my garage." },
-    },
   },
   {
     id: 'toyota',
@@ -442,36 +312,12 @@ export const CARS: CarDef[] = [
       chest: { c: [0.2, 0.3, -0.22], s: [1.4, 1, 1], r: [0.12, 0.24], dir: [0, 1, 0.3], amp: 0.01 },
       hair: { boxes: [[[-0.66, 0.36, -0.62], [-0.32, 0.72, -0.15]], [[0.44, 0.5, -0.8], [0.66, 0.8, -0.5]]], root: 0.8, len: 0.3, amp: 0.025 }, // the ribbons
     },
-    zones: [
-      { id: 'face', at: 'head', r: 0.08, rude: ['hose'], lines: {
-        hose: [{ ru: 'Ай! Не в лицо, это нечестный приём!', en: "Ow! Not the face, that's a cheap shot!" }],
-        cloth: [{ ru: 'Хи-хи, щекотно!', en: 'Hee-hee, that tickles!' }, { ru: 'Так приятно после тренировки…', en: 'Feels so good after training…' }] } },
-      { id: 'thighs', want: 2, at: [-0.12, 0.38, 0.03], r: 0.13, lines: {
-        any: [{ ru: 'Мои бёдра — мой главный аргумент в бою.', en: 'My thighs are my best argument in a fight.' }, { ru: 'Ммм… разминка удалась.', en: 'Mmm… what a warm-up.' }, { ru: 'Осторожно, рефлексы сработают!', en: 'Careful, my reflexes will kick in!' }] } },
-      { id: 'chest', want: 1, at: [0.1, 0.62, -0.06], r: 0.1, lines: {
-        any: [{ ru: 'Эй! Это моя броня… ну ладно, протри.', en: "Hey! That's my armour… oh fine, wipe it." }, { ru: 'Ты краснеешь сильнее меня.', en: "You're blushing harder than me." }] } },
-      { id: 'buns', at: [-0.08, 0.9, -0.24], r: 0.06, secret: true, lines: {
-        any: [{ ru: 'Мои пучки?! Их никто не трогает… кроме тебя.', en: 'My buns?! Nobody touches them… except you.' }, { ru: 'Ладно, тебе можно.', en: "Fine, you're allowed." }] } },
-    ],
-    wishes: {
-      text: { ru: 'Грудь — помягче, пожалуйста, хи-хи! А бёдра — средним, я после тренировки.', en: 'Chest — softer, please, hee-hee! Thighs — medium, I just worked out.' },
-      soft: [{ ru: 'Можно чуточку сильнее? Я не сахарная!', en: "Can you go a teeny bit harder? I'm not made of sugar!" }, { ru: 'Хи-хи, щекотно! Добавь напора.', en: 'Hee-hee, that tickles! More pressure.' }],
-      hard: [{ ru: 'Ой-ой! Помягче, пожалуйста!', en: 'Oh-oh! Softer, please!' }, { ru: 'Ай! Это было слишком!', en: 'Ow! That was too much!' }],
-    },
-    tooMuch: [{ ru: 'Эй! Ещё раз — и получишь подсечку.', en: 'Hey! Once more and you get a sweep.' }, { ru: 'Нарушение! Жёлтая карточка.', en: 'Foul! Yellow card.' }, { ru: 'Стоп-стоп, у меня чёрный пояс!', en: "Stop, stop, I'm a black belt!" }],
     art: 'assets/cars/toyota/art.webp',
     rotY: -Math.PI / 2,
     length: 2.5,
     wheels: { x: 0.539, y: 0.242, r: 0.167, z: [0.74, -0.72] }, // measured from the model's tyres
     orbit: { yaw: 0.6, pitch: 0.14, dist: 4.4 },
     demo: false,
-    lines: {
-      start: { ru: 'Привет! Я после тренировки — вся пыльная. Поможешь?', en: "Hi! Just came from training — I'm all dusty. Will you help?" },
-      ignite: { ru: 'Кья! Мотор на полную — я готова к бою!', en: 'Kyaa! Engine at full — I\'m ready to fight!' },
-      rinse: { ru: 'Ух, ты такой маленький! Не бойся, я тебя не пну. Наверное.', en: "Wow, you're tiny! Don't worry, I won't kick you. Probably." },
-      polish: { ru: 'Растяжка у меня отличная — дотянешься везде, обещаю.', en: "My flexibility is great — you'll reach everywhere, promise." },
-      finish: { ru: 'Спасибо! Ты лучше любого массажиста.', en: "Thank you! You're better than any masseur." },
-    },
   },
   {
     id: 'dmc',
@@ -501,23 +347,6 @@ export const CARS: CarDef[] = [
         { pivot: [0.053, 0.413, -0.29], seed: [0.527, 0.383, -0.682], box: [[0.05, 0.25, -0.85], [0.75, 0.65, -0.25]] },
       ],
     },
-    zones: [
-      { id: 'face', at: 'head', r: 0.08, rude: ['hose'], lines: {
-        hose: [{ ru: 'Ты замкнёшь мне схемы!', en: "You'll short my circuits!" }],
-        cloth: [{ ru: 'Ммм… тёплые руки двадцатого века.', en: 'Mmm… warm twentieth-century hands.' }, { ru: 'Это нежнее, чем в будущем.', en: "That's gentler than in the future." }] } },
-      { id: 'wings', want: 3, at: [-0.155, 0.685, 0.28], r: 0.15, lines: { // the near gullwing door
-        any: [{ ru: 'Мои крылья-двери… осторожно, они чувствительные.', en: "My gullwing doors… careful, they're sensitive." }, { ru: 'Ах… они сами раскрываются.', en: 'Ah… they open by themselves.' }, { ru: 'Хватит, а то я взлечу!', en: "Stop, or I'll take off!" }] } },
-      { id: 'rear', want: 1, at: [0.085, 0.34, 0.165], r: 0.12, lines: {
-        any: [{ ru: 'Мои стоп-сигналы загорелись. Догадайся почему.', en: 'My brake lights are on. Guess why.' }, { ru: 'Продолжай… в будущем это запрещено.', en: 'Go on… this is forbidden in the future.' }] } },
-      { id: 'timecore', at: [0.02, 0.5, -0.15], r: 0.07, secret: true, lines: {
-        any: [{ ru: 'Ты нашёл мой временной контур… теперь у меня скачет время.', en: 'You found my time circuit… now my time is skipping.' }, { ru: 'Ещё секунда — и я в другом веке.', en: "One more second and I'm in another century." }] } },
-    ],
-    wishes: {
-      text: { ru: 'Крылья — мощно, как на 88 милях в час. А корму — нежно, она у меня из восьмидесятых.', en: "Wings — powerful, like at 88 miles per hour. The rear — gently, it's from the eighties." },
-      soft: [{ ru: 'Недостаточно гигаватт! Сильнее!', en: 'Not enough gigawatts! Harder!' }, { ru: 'Так мы в будущее не попадём.', en: "We'll never get to the future like this." }],
-      hard: [{ ru: 'Осторожно! Это винтаж.', en: "Careful! That's vintage." }, { ru: 'Ай, ты мне сейчас сломаешь временную линию.', en: "Ow, you'll break my timeline." }],
-    },
-    tooMuch: [{ ru: 'Стоп! Ты сейчас создашь временной парадокс.', en: "Stop! You're about to cause a time paradox." }, { ru: 'Эй, я не машина времени для твоих рук!', en: "Hey, I'm not a time machine for your hands!" }, { ru: 'Притормози, а то откатимся в каменный век.', en: "Slow down or we'll roll back to the Stone Age." }],
     art: 'assets/cars/dmc/art.webp',
     fireTrails: true,
     rotY: -Math.PI / 2,
@@ -525,13 +354,6 @@ export const CARS: CarDef[] = [
     wheels: { x: 0.526, y: 0.22, r: 0.152, z: [0.68, -0.74] }, // measured from the model's tyres
     orbit: { yaw: 0.6, pitch: 0.14, dist: 4.4 },
     demo: false,
-    lines: {
-      start: { ru: 'Я прилетела из будущего. Там мойки хуже. Покажи, на что способно прошлое.', en: 'I came from the future. Car washes are worse there. Show me what the past can do.' },
-      ignite: { ru: 'Восемьдесят восемь миль в час… кажется, я чувствую их прямо сейчас.', en: 'Eighty-eight miles per hour… I think I can feel it right now.' },
-      rinse: { ru: 'Мои двери открываются вверх… как и мои ожидания. Не разочаруй.', en: "My doors open upward… like my expectations. Don't disappoint." },
-      polish: { ru: 'Отполируй меня до зеркала — хочу увидеть в нём своё будущее. С тобой.', en: 'Polish me to a mirror — I want to see my future in it. With you.' },
-      finish: { ru: 'В моём времени о тебе сложат легенды. Ну, в моих снах точно.', en: "In my time there'll be legends about you. Well, in my dreams for sure." },
-    },
   },
   {
     id: 'hammer',
@@ -559,23 +381,6 @@ export const CARS: CarDef[] = [
       chest: { c: [0.05, 0, -0.1], s: [1.5, 1, 1], r: [0.16, 0.3], dir: [0, 1, 0.3], amp: 0.01 },
       hair: { boxes: [[[-0.22, 0.8, -0.8], [-0.05, 1.0, -0.6]]], root: 0.82, len: 0.16, amp: 0.02 }, // the antenna sways
     },
-    zones: [
-      { id: 'face', at: 'head', r: 0.08, rude: ['hose'], lines: {
-        hose: [{ ru: 'Отставить! Кто учил целиться в лицо командиру?!', en: "As you were! Who taught you to aim at your commander's face?!" }],
-        cloth: [{ ru: 'Мм… вольно.', en: 'Mm… at ease.' }, { ru: 'Продолжать, рядовой. Не останавливаться.', en: "Carry on, private. Don't stop." }] } },
-      { id: 'pauldrons', want: 3, at: [-0.165, 0.626, -0.126], r: 0.13, lines: {
-        any: [{ ru: 'Мои шины-погоны? Трогай с уважением.', en: 'My tyre pauldrons? Touch with respect.' }, { ru: 'Хм… а ты крепкий парень.', en: "Hm… you're a sturdy lad." }, { ru: 'Всё, рядовой, свободен!', en: "That's all, private, dismissed!" }] } },
-      { id: 'thighs', want: 2, at: [0.225, 0.425, 0], r: 0.14, lines: {
-        any: [{ ru: 'Эй, это не по уставу… но продолжай.', en: "Hey, that's against regulations… but carry on." }, { ru: 'Рядовой, ты покраснел. Приказ — не краснеть.', en: "Private, you're blushing. That's an order — stop." }] } },
-      { id: 'boots', at: [0.306, 0.07, 0.251], r: 0.1, secret: true, lines: {
-        any: [{ ru: 'Мои ботинки?.. Солдат, ты меня удивил.', en: 'My boots?.. Soldier, you surprised me.' }, { ru: 'Сапоги блестят — и я тоже.', en: 'Boots shining — and so am I.' }] } },
-    ],
-    wishes: {
-      text: { ru: 'Наплечники — полный напор! Бёдра — средний, без самодеятельности.', en: 'Pauldrons — full pressure! Thighs — medium, no improvising.' },
-      soft: [{ ru: 'Это что за брызгалка, рядовой?! Полный напор!', en: 'What is this squirt gun, private?! Full pressure!' }, { ru: 'Отставить нежности! Сильнее!', en: 'Cut the tenderness! Harder!' }],
-      hard: [{ ru: 'Отставить! Я сказала — средний.', en: 'As you were! I said medium.' }, { ru: 'Рядовой, приказ был другой!', en: "Private, those weren't your orders!" }],
-    },
-    tooMuch: [{ ru: 'Отставить! Наряд вне очереди!', en: 'As you were! Extra duty!' }, { ru: 'Рядовой, вы превышаете полномочия!', en: "Private, you're exceeding your authority!" }, { ru: 'Смирно! Руки по швам!', en: 'Attention! Hands at your sides!' }],
     art: 'assets/cars/hammer/art.webp',
     rotY: -Math.PI / 2,
     length: 2.8,
@@ -583,13 +388,6 @@ export const CARS: CarDef[] = [
       axles: [{ z: 0.857, y: 0.358, r: 0.354 }, { z: -1.015, y: 0.336, r: 0.335 }] }, // measured from the model's tyres; her own wheel model rolls on the drive-in
     orbit: { yaw: 0.6, pitch: 0.14, dist: 4.4 },
     demo: false,
-    lines: {
-      start: { ru: 'Рядовой! Машина в грязи — позор батальона. Приступить к помывке!', en: 'Private! A dirty vehicle shames the battalion. Commence washing!' },
-      ignite: { ru: 'Двигатель запущен! Рядовой, ты заслужил благодарность.', en: 'Engine started! Private, you\'ve earned a commendation.' },
-      rinse: { ru: 'Шланг к бою! Напор полный! Не стесняйся, солдат.', en: "Hose at the ready! Full pressure! Don't be shy, soldier." },
-      polish: { ru: 'Полировать до уставного блеска. И нежно — это приказ.', en: "Polish to regulation shine. And gently — that's an order." },
-      finish: { ru: 'Отлично, рядовой. Объявляю благодарность… лично. Вечером.', en: "Excellent, private. You'll get my thanks… personally. Tonight." },
-    },
   },
   {
     id: 'monster',
@@ -614,35 +412,13 @@ export const CARS: CarDef[] = [
       chest: { c: [0, 0.15, 0.05], s: [2.2, 1, 1], r: [0.2, 0.36], dir: [0, 1, 0.3], amp: 0.012 }, // the tyres breathe with her
       hair: { attr: '_hair', root: 0.6, len: 0.6, amp: 0.03 }, // marked by colour in the pipeline
     },
-    zones: [
-      { id: 'face', at: 'head', r: 0.08, rude: ['hose'], lines: {
-        hose: [{ ru: 'ЭЙ! Сейчас кто-то полетит в стену!', en: "HEY! Someone's about to fly into the wall!" }],
-        cloth: [{ ru: 'Хм… а ты не боишься.', en: "Hm… you're not scared." }, { ru: 'Мне нравятся смелые.', en: 'I like the brave ones.' }] } },
-      { id: 'tires', want: 3, at: [0, 0.575, 0.05], r: 0.2, lines: {
-        any: [{ ru: 'Мои шины огромные, да? Все так говорят.', en: 'My tyres are huge, right? Everyone says so.' }, { ru: 'Ммм, потри протектор…', en: 'Mmm, rub the tread…' }, { ru: 'Всё, у меня закипает радиатор!', en: "That's it, my radiator's boiling!" }] } },
-      { id: 'flames', want: 2, at: [0, 0.275, 0.115], r: 0.17, lines: {
-        any: [{ ru: 'Языки пламени горячие… осторожно, обожжёшься.', en: "The flames are hot… careful, you'll get burned." }, { ru: 'Ещё, малыш! Раздуй огонь!', en: 'More, little guy! Fan the fire!' }] } },
-      { id: 'lights', at: [0, 0.975, -0.125], r: 0.09, secret: true, lines: {
-        any: [{ ru: 'Мои прожекторы на макушке?! Ах ты хитрец.', en: 'The spotlights on my head?! You sly one.' }, { ru: 'Свечу только для тебя.', en: 'Shining just for you.' }] } },
-    ],
-    wishes: {
-      text: { ru: 'Шины — на всю мощь! Пламя — средне, а то потушишь.', en: "Tires — full power! Flames — medium, or you'll put them out." },
-      soft: [{ ru: 'Ха! Это всё?! Я ничего не чувствую!', en: "Ha! That's it?! I can't feel a thing!" }, { ru: 'Сильнее, малыш! Ты меня гладишь, что ли?', en: 'Harder, little guy! Are you petting me?' }],
-      hard: [{ ru: 'Эй! Огонь мой не туши!', en: "Hey! Don't put out my fire!" }, { ru: 'Полегче с пламенем, герой!', en: 'Easy on the flames, hero!' }],
-    },
-    tooMuch: [{ ru: 'Эй, малыш, я тебя раздавлю — нечаянно!', en: "Hey, little guy, I'll squash you — by accident!" }, { ru: 'Полегче, а то сорвусь с ручника!', en: "Easy, or I'll slip the handbrake!" }, { ru: 'Хватит! Я сейчас газану.', en: "Enough! I'm about to floor it." }],
     art: 'assets/cars/monster/art.webp',
     rotY: -Math.PI / 2,
     length: 3.0,
     wheels: { x: 0.95, y: 0.504, r: 0.28, z: [0.86, -1.01], w: 0.85, model: 'assets/cars/monster/wheel.glb' }, // measured from the model's tyres; her own wheel model rolls on the drive-in
     orbit: { yaw: 0.6, pitch: 0.14, dist: 4.4 },
     demo: false,
-    lines: {
-      start: { ru: 'ХА! Глянь на меня — вся в грязи после ралли. Отмывай, малыш, если сможешь!', en: 'HA! Look at me — all muddy after the rally. Wash me, little guy, if you can!' },
-      ignite: { ru: 'ВРУМ-ВРУМ! Слышишь, малыш? Вот это мотор!', en: 'VROOM-VROOM! Hear that, little guy? Now THAT\'s an engine!' },
-      rinse: { ru: 'Тебе понадобится шланг побольше. Намного побольше!', en: "You're gonna need a bigger hose. A lot bigger!" },
-      polish: { ru: 'Полируй всю меня — это много работы. Надеюсь, ты выносливый.', en: "Polish all of me — that's a lot of work. Hope you've got stamina." },
-      finish: { ru: 'Р-р-р! Блестящая и дикая. Поехали кататься, малыш?', en: 'Grrr! Shiny and wild. Wanna go for a ride, little guy?' },
-    },
   },
 ];
+
+export const CARS: CarDef[] = SPECS.map((c) => ({ ...c, ...girlOf(c.id) }));

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { Zone, Pressure, Wishes } from '../data/cars';
+import type { Zone, Pressure, Wishes, SlapLines } from '../data/cars';
 import { tr, type L } from '../i18n';
 
 type Tool = 'sponge' | 'hose' | 'cloth';
@@ -85,12 +85,12 @@ export class Reactions {
   private slapFace = false;
   private slapN = 0;
   private lastSlap = -99;
-  private slapLines = SLAP;
+  private slapLines: SlapLines = SLAP;
 
   /** zones in world space for a robot standing at her rest pose */
-  setup(zones: Zone[] | undefined, height: number, base: THREE.Vector3, head: THREE.Vector3 | null, tooMuch?: L[], wishes?: Wishes, slap?: Partial<typeof SLAP>) {
-    if (tooMuch?.length) this.tooMuch = tooMuch;
-    this.slapLines = { ...SLAP, ...slap };
+  setup(zones: Zone[] | undefined, height: number, base: THREE.Vector3, head: THREE.Vector3 | null, tooMuch?: L[], wishes?: Wishes, slap?: SlapLines) {
+    this.tooMuch = tooMuch?.length ? tooMuch : [{ ru: 'Эй, не наглей!', en: "Hey, don't push your luck!" }];
+    this.slapLines = slap ?? {};
     this.wishes = wishes ?? null;
     this.zones = (zones ?? []).map((z) => {
       const c = z.at === 'head' ? (head ?? base.clone().setY(height * 0.85)).clone()
@@ -115,8 +115,8 @@ export class Reactions {
 
   /** her wishes and secrets as quests: wishes first (zone, pressure, done), then the secret spots */
   quests() {
-    const wishes = this.wishes ? this.zones.filter((q) => q.z.want).map((q) => ({ id: q.z.id, want: q.z.want!, secret: false, done: this.wishesMet.has(q.z.id) })) : [];
-    const secrets = this.zones.filter((q) => q.z.secret).map((q) => ({ id: q.z.id, want: 0, secret: true, done: this.secretsFound.has(q.z.id) }));
+    const wishes = this.wishes ? this.zones.filter((q) => q.z.want).map((q) => ({ id: q.z.id, name: q.z.name, want: q.z.want!, secret: false, done: this.wishesMet.has(q.z.id) })) : [];
+    const secrets = this.zones.filter((q) => q.z.secret).map((q) => ({ id: q.z.id, name: q.z.name, want: 0, secret: true, done: this.secretsFound.has(q.z.id) }));
     return [...wishes, ...secrets];
   }
 
@@ -134,13 +134,17 @@ export class Reactions {
    * A slap with the glove at `hit`. Each spot of hers gives one heart the first time it's slapped; the face
    * costs a heart the first time and only gets a telling-off after that; elsewhere she now and then remarks.
    */
-  slap(hit: THREE.Vector3, time: number): ReactionOut | null {
+  slap(hit: THREE.Vector3, time: number, ignited = false): ReactionOut | null {
     let inside: (typeof this.zones)[number] | null = null, best = Infinity;
     for (const q of this.zones) {
       const d = q.c.distanceTo(hit) / q.r;
       if (d < 1 && d < best) { best = d; inside = q; }
     }
-    const L = this.slapLines, pick = (list: L[]) => list[this.slapN++ % list.length];
+    // her own lines for this state (started up or not), then her general ones, then the generic ones
+    const own = this.slapLines, on = ignited ? own.ignited ?? {} : {};
+    const set = (k: keyof typeof SLAP) => (on[k]?.length ? on[k]! : own[k]?.length ? own[k]! : SLAP[k]);
+    const L = { face: set('face'), like: set('like'), again: set('again'), miss: set('miss') };
+    const pick = (list: L[]) => list[this.slapN++ % list.length];
     const face = !!inside && (inside.z.id === 'face' || inside.z.at === 'head');
     let line: L, hearts = 0, voice: string;
     if (face) {
@@ -150,7 +154,8 @@ export class Reactions {
     } else if (inside && !this.slapped.has(inside.z.id)) {
       this.slapped.add(inside.z.id);
       hearts = 1;
-      line = pick(L.like); voice = 'react_slap_like';
+      const mine = inside.z.slap?.[ignited ? 'on' : 'off'] ?? (ignited ? inside.z.slap?.off : undefined);
+      line = mine?.length ? pick(mine) : pick(L.like); voice = 'react_slap_like';
     } else {
       if (time - this.lastSlap < SLAP_CD || Math.random() < 0.5) return null; // most slaps just smack
       line = pick(inside ? L.again : L.miss); voice = inside ? 'react_slap_again' : 'react_slap_miss';

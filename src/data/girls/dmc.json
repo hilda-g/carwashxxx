@@ -1,0 +1,162 @@
+{
+  "lines": {
+    "start": {
+      "ru": "Я прилетела из будущего. Там мойки хуже. Покажи, на что способно прошлое.",
+      "en": "I came from the future. Car washes are worse there. Show me what the past can do."
+    },
+    "ignite": {
+      "ru": "Восемьдесят восемь миль в час… кажется, я чувствую их прямо сейчас.",
+      "en": "Eighty-eight miles per hour… I think I can feel it right now."
+    },
+    "rinse": {
+      "ru": "Мои двери открываются вверх… как и мои ожидания. Не разочаруй.",
+      "en": "My doors open upward… like my expectations. Don't disappoint."
+    },
+    "polish": {
+      "ru": "Отполируй меня до зеркала — хочу увидеть в нём своё будущее. С тобой.",
+      "en": "Polish me to a mirror — I want to see my future in it. With you."
+    },
+    "finish": {
+      "ru": "В моём времени о тебе сложат легенды. Ну, в моих снах точно.",
+      "en": "In my time there'll be legends about you. Well, in my dreams for sure."
+    }
+  },
+  "zones": [
+    {
+      "id": "face",
+      "at": "head",
+      "r": 0.08,
+      "rude": [
+        "hose"
+      ],
+      "lines": {
+        "hose": [
+          {
+            "ru": "Ты замкнёшь мне схемы!",
+            "en": "You'll short my circuits!"
+          }
+        ],
+        "cloth": [
+          {
+            "ru": "Ммм… тёплые руки двадцатого века.",
+            "en": "Mmm… warm twentieth-century hands."
+          },
+          {
+            "ru": "Это нежнее, чем в будущем.",
+            "en": "That's gentler than in the future."
+          }
+        ]
+      }
+    },
+    {
+      "id": "wings",
+      "want": 3,
+      "at": [
+        -0.155,
+        0.685,
+        0.28
+      ],
+      "r": 0.15,
+      "lines": {
+        "any": [
+          {
+            "ru": "Мои крылья-двери… осторожно, они чувствительные.",
+            "en": "My gullwing doors… careful, they're sensitive."
+          },
+          {
+            "ru": "Ах… они сами раскрываются.",
+            "en": "Ah… they open by themselves."
+          },
+          {
+            "ru": "Хватит, а то я взлечу!",
+            "en": "Stop, or I'll take off!"
+          }
+        ]
+      }
+    },
+    {
+      "id": "rear",
+      "want": 1,
+      "at": [
+        0.085,
+        0.34,
+        0.165
+      ],
+      "r": 0.12,
+      "lines": {
+        "any": [
+          {
+            "ru": "Мои стоп-сигналы загорелись. Догадайся почему.",
+            "en": "My brake lights are on. Guess why."
+          },
+          {
+            "ru": "Продолжай… в будущем это запрещено.",
+            "en": "Go on… this is forbidden in the future."
+          }
+        ]
+      }
+    },
+    {
+      "id": "timecore",
+      "at": [
+        0.02,
+        0.5,
+        -0.15
+      ],
+      "r": 0.07,
+      "secret": true,
+      "lines": {
+        "any": [
+          {
+            "ru": "Ты нашёл мой временной контур… теперь у меня скачет время.",
+            "en": "You found my time circuit… now my time is skipping."
+          },
+          {
+            "ru": "Ещё секунда — и я в другом веке.",
+            "en": "One more second and I'm in another century."
+          }
+        ]
+      }
+    }
+  ],
+  "wishes": {
+    "text": {
+      "ru": "Крылья — мощно, как на 88 милях в час. А корму — нежно, она у меня из восьмидесятых.",
+      "en": "Wings — powerful, like at 88 miles per hour. The rear — gently, it's from the eighties."
+    },
+    "soft": [
+      {
+        "ru": "Недостаточно гигаватт! Сильнее!",
+        "en": "Not enough gigawatts! Harder!"
+      },
+      {
+        "ru": "Так мы в будущее не попадём.",
+        "en": "We'll never get to the future like this."
+      }
+    ],
+    "hard": [
+      {
+        "ru": "Осторожно! Это винтаж.",
+        "en": "Careful! That's vintage."
+      },
+      {
+        "ru": "Ай, ты мне сейчас сломаешь временную линию.",
+        "en": "Ow, you'll break my timeline."
+      }
+    ]
+  },
+  "tooMuch": [
+    {
+      "ru": "Стоп! Ты сейчас создашь временной парадокс.",
+      "en": "Stop! You're about to cause a time paradox."
+    },
+    {
+      "ru": "Эй, я не машина времени для твоих рук!",
+      "en": "Hey, I'm not a time machine for your hands!"
+    },
+    {
+      "ru": "Притормози, а то откатимся в каменный век.",
+      "en": "Slow down or we'll roll back to the Stone Age."
+    }
+  ]
+}

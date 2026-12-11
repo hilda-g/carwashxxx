@@ -1,0 +1,186 @@
+{
+  "lines": {
+    "start": {
+      "ru": "Давай быстрее, я тороплюсь.",
+      "en": "Come on, hurry up, I'm in a rush."
+    },
+    "ignite": {
+      "ru": "Ммм… ты меня завёл, красавчик. Слышишь, как урчу?",
+      "en": "Mmm… you got me going, handsome. Hear me purr?"
+    },
+    "rinse": {
+      "ru": "Что, язык проглотил? Бери шланг и окати меня как следует.",
+      "en": "Cat got your tongue? Grab the hose and drench me properly."
+    },
+    "polish": {
+      "ru": "А теперь протри меня насухо… медленно. Да, я передумала торопиться.",
+      "en": "Now wipe me dry… slowly. Yes, I've changed my mind about hurrying."
+    },
+    "finish": {
+      "ru": "Ммм, блестяще. Я опаздываю… но ради тебя заеду ещё. И не раз.",
+      "en": "Mmm, brilliant. I'm late… but I'll come back for you. More than once."
+    }
+  },
+  "zones": [
+    {
+      "id": "face",
+      "at": "head",
+      "r": 0.09,
+      "rude": [
+        "hose"
+      ],
+      "lines": {
+        "hose": [
+          {
+            "ru": "Ай! Не в лицо, нахал! Целься ниже.",
+            "en": "Ow! Not in the face, cheeky! Aim lower."
+          }
+        ],
+        "cloth": [
+          {
+            "ru": "Ммм… нежнее, сладкий.",
+            "en": "Mmm… gentler, sweetie."
+          },
+          {
+            "ru": "Вот так… не останавливайся.",
+            "en": "Like that… don't stop."
+          },
+          {
+            "ru": "Хватит, а то растаю прямо тут.",
+            "en": "Stop, or I'll melt right here."
+          }
+        ]
+      }
+    },
+    {
+      "id": "lights",
+      "want": 3,
+      "at": [
+        0.07,
+        0.5,
+        0.26
+      ],
+      "r": 0.12,
+      "lines": {
+        "any": [
+          {
+            "ru": "Нравятся мои фары, да?",
+            "en": "Like my headlights, huh?"
+          },
+          {
+            "ru": "Раз уж положил на них руку — протри как следует.",
+            "en": "Since you've got your hand on them — polish them properly."
+          },
+          {
+            "ru": "Всё, сияют… а ты покраснел.",
+            "en": "There, they're shining… and you're blushing."
+          }
+        ]
+      }
+    },
+    {
+      "id": "thighs",
+      "want": 1,
+      "at": [
+        -0.12,
+        0.33,
+        0.2
+      ],
+      "r": 0.13,
+      "lines": {
+        "sponge": [
+          {
+            "ru": "Хи-хи! Щекотно… ещё!",
+            "en": "Hee-hee! That tickles… more!"
+          },
+          {
+            "ru": "Ладно… ещё чуть-чуть выше.",
+            "en": "Okay… a little higher."
+          }
+        ],
+        "hose": [
+          {
+            "ru": "Ах! Холодная!.. А теперь горячо.",
+            "en": "Ah! Cold!.. and now it's hot."
+          },
+          {
+            "ru": "Мурашки по всему кузову…",
+            "en": "Goosebumps all over my body…"
+          }
+        ],
+        "cloth": [
+          {
+            "ru": "Ммм…",
+            "en": "Mmm…"
+          },
+          {
+            "ru": "Ты специально так медленно? Мне нравится.",
+            "en": "Going slow on purpose? I like it."
+          }
+        ]
+      }
+    },
+    {
+      "id": "rear",
+      "at": [
+        -0.1,
+        0.39,
+        -0.3
+      ],
+      "r": 0.11,
+      "secret": true,
+      "lines": {
+        "any": [
+          {
+            "ru": "Ой… туда меня ещё никто не мыл.",
+            "en": "Oh… nobody's ever washed me there."
+          },
+          {
+            "ru": "Ну ты и дотошный… продолжай.",
+            "en": "Aren't you thorough… keep going."
+          }
+        ]
+      }
+    }
+  ],
+  "wishes": {
+    "text": {
+      "ru": "Фары — на полную мощность! А бёдра нежненько — я боюсь щекотки.",
+      "en": "Headlights — full blast! Thighs gently — I'm ticklish."
+    },
+    "soft": [
+      {
+        "ru": "Это что, лейка? Сильнее давай!",
+        "en": "What is this, a watering can? Harder!"
+      },
+      {
+        "ru": "Слабо… я же сказала — на полную!",
+        "en": "Weak… I said full blast!"
+      }
+    ],
+    "hard": [
+      {
+        "ru": "Ай! Я же просила нежнее!",
+        "en": "Ow! I asked you to be gentle!"
+      },
+      {
+        "ru": "Полегче, это не фары!",
+        "en": "Easy, those aren't my headlights!"
+      }
+    ]
+  },
+  "tooMuch": [
+    {
+      "ru": "Эй, не наглей! Я ещё не решила, нравишься ли ты мне.",
+      "en": "Hey, slow down! I haven't decided if I like you yet."
+    },
+    {
+      "ru": "Хватит тереть одно место — у меня ещё целый кузов!",
+      "en": "Stop rubbing one spot — I've got a whole body here!"
+    },
+    {
+      "ru": "Ну всё, нахал, остынь.",
+      "en": "That's it, cheeky, cool off."
+    }
+  ]
+}

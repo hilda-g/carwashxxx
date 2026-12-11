@@ -397,6 +397,29 @@ export class WashGame implements PointerClaim {
   }
 
   /** Cheat: finish the current step at once (triple-click on the step header). */
+  /** the zone editor's handle (dev only): what it needs to see and change her character live */
+  editorHooks() {
+    const r = this.robot && this.active === 'robot' ? this.robot : null;
+    return {
+      def: this.def,
+      robot: r ? { mesh: r.model.mesh, height: r.model.height, head: r.head ?? null } : null,
+      scene: this.stage.scene,
+      camera: this.stage.camera,
+      canvas: this.canvas,
+      reapply: () => {
+        const d = this.def, rb = this.robot;
+        if (!d || !rb) return;
+        this.reactions.setup(d.zones, rb.model.height, new THREE.Vector3(0, 0, 0), rb.head ?? null, d.tooMuch, d.wishes, d.slap);
+        this.updateWishUI();
+      },
+      toRobot: () => {
+        let n = 0;
+        const go = () => { if (this.active === 'robot' || n++ > 12) return; this.skipStep(); setTimeout(go, 400); };
+        go();
+      },
+    };
+  }
+
   skipStep() {
     if (!this.model) return;
     this.auto = null;
@@ -534,7 +557,7 @@ export class WashGame implements PointerClaim {
       row.className = 'q' + (q.done ? ' done' : '') + (q.secret ? ' secret' : '');
       const icon = document.createElement('i');
       const name = document.createElement('span');
-      name.textContent = q.secret ? tx(q.done ? 'quest.secretFound' : 'quest.secret') : tx(('zone.' + q.id) as Key);
+      name.textContent = q.secret ? tx(q.done ? 'quest.secretFound' : 'quest.secret') : q.name ? tr(q.name) : tx(('zone.' + q.id) as Key);
       if (!q.secret) { const m = document.createElement('em'); m.textContent = ' · ' + tx(pw[q.want]); name.appendChild(m); }
       const r = document.createElement('b'); r.textContent = '+2 ♥';
       row.append(icon, name, r);
@@ -832,7 +855,7 @@ export class WashGame implements PointerClaim {
       audio.slap();
       this.life?.rev(0.45);
       this.orbit.shake(0.004);
-      const out = this.active === 'robot' ? this.reactions.slap(p, this.time) : null;
+      const out = this.active === 'robot' ? this.reactions.slap(p, this.time, this.ignitedAt > 0) : null;
       if (out) this.showReaction(out, this.time);
     });
   }

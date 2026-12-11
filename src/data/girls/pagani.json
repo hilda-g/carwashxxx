@@ -1,0 +1,174 @@
+{
+  "lines": {
+    "start": {
+      "ru": "Осторожнее с моим карбоном, ragazzo… хотя нет — трогай смелее.",
+      "en": "Careful with my carbon, ragazzo… actually, no — touch me bolder."
+    },
+    "ignite": {
+      "ru": "Двенадцать цилиндров — и все для тебя, тесоро.",
+      "en": "Twelve cylinders — all for you, tesoro."
+    },
+    "rinse": {
+      "ru": "Mamma mia, какой ты маленький! Ну же, облей меня с головы до шин.",
+      "en": "Mamma mia, you're tiny! Come on, soak me from head to tyres."
+    },
+    "polish": {
+      "ru": "Полируй, пока не засияю, как на подиуме в Милане… и не спеши, amore.",
+      "en": "Polish until I shine like a Milan runway… and don't rush, amore."
+    }
+  },
+  "zones": [
+    {
+      "id": "face",
+      "at": "head",
+      "r": 0.09,
+      "rude": [
+        "hose"
+      ],
+      "lines": {
+        "hose": [
+          {
+            "ru": "Ma che fai?! Мой макияж!",
+            "en": "Ma che fai?! My makeup!"
+          }
+        ],
+        "cloth": [
+          {
+            "ru": "Delicato… вот так, bello.",
+            "en": "Delicato… like that, bello."
+          },
+          {
+            "ru": "Ещё немного — и я тебя поцелую. Не шучу.",
+            "en": "A little more and I'll kiss you. Not kidding."
+          }
+        ]
+      }
+    },
+    {
+      "id": "spoiler",
+      "want": 3,
+      "at": [
+        -0.3,
+        0.4,
+        0.03
+      ],
+      "r": 0.14,
+      "lines": {
+        "any": [
+          {
+            "ru": "Мой знаменитый спойлер. Можешь любоваться… и трогать.",
+            "en": "My famous spoiler. You may admire it… and touch."
+          },
+          {
+            "ru": "Bravo… ты знаешь, что делаешь.",
+            "en": "Bravo… you know what you're doing."
+          },
+          {
+            "ru": "Basta! А то мотор перегреется.",
+            "en": "Basta! Or my engine will overheat."
+          }
+        ]
+      }
+    },
+    {
+      "id": "thighs",
+      "want": 1,
+      "at": [
+        0.08,
+        0.32,
+        0.13
+      ],
+      "r": 0.13,
+      "lines": {
+        "sponge": [
+          {
+            "ru": "Ах! Щекотно, cretino… ещё!",
+            "en": "Ah! That tickles, cretino… more!"
+          },
+          {
+            "ru": "Ладно-ладно… чуть выше.",
+            "en": "Fine, fine… a little higher."
+          }
+        ],
+        "hose": [
+          {
+            "ru": "Холодно! Согрей меня взглядом.",
+            "en": "Cold! Warm me up with your eyes."
+          }
+        ],
+        "cloth": [
+          {
+            "ru": "Ммм… molto bene.",
+            "en": "Mmm… molto bene."
+          },
+          {
+            "ru": "Нарочно так медленно? Perfetto.",
+            "en": "Slow on purpose? Perfetto."
+          }
+        ]
+      }
+    },
+    {
+      "id": "soles",
+      "at": [
+        -0.1,
+        0.08,
+        -0.12
+      ],
+      "r": 0.13,
+      "secret": true,
+      "lines": {
+        "any": [
+          {
+            "ru": "Мои ступни?.. Ох, это так интимно…",
+            "en": "My soles?.. Oh, that's so intimate…"
+          },
+          {
+            "ru": "Никому не рассказывай, amore.",
+            "en": "Don't tell anyone, amore."
+          }
+        ]
+      }
+    }
+  ],
+  "wishes": {
+    "text": {
+      "ru": "Спойлер — forte, forte! А бёдра — delicato, piano piano.",
+      "en": "Spoiler — forte, forte! Thighs — delicato, piano piano."
+    },
+    "soft": [
+      {
+        "ru": "Piano?! Нет-нет, тут нужно forte!",
+        "en": "Piano?! No, no, this needs forte!"
+      },
+      {
+        "ru": "Mamma mia, это дождик, а не мойка!",
+        "en": "Mamma mia, that's drizzle, not a wash!"
+      }
+    ],
+    "hard": [
+      {
+        "ru": "Delicato, ragazzo! Я не трактор!",
+        "en": "Delicato, ragazzo! I'm not a tractor!"
+      },
+      {
+        "ru": "Basta! Нежнее, я же произведение искусства.",
+        "en": "Basta! Gentler, I'm a work of art."
+      }
+    ]
+  },
+  "tooMuch": [
+    {
+      "ru": "Basta! Сначала цветы, потом всё остальное.",
+      "en": "Basta! Flowers first, then everything else."
+    },
+    {
+      "ru": "Ma dai! Ты слишком увлёкся, ragazzo.",
+      "en": "Ma dai! You're getting carried away, ragazzo."
+    },
+    {
+      "ru": "Ещё раз — и я позвоню своему адвокату в Модену.",
+      "en": "Once more and I'm calling my lawyer in Modena."
+    }
+  ]
+}

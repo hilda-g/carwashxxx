@@ -1,0 +1,162 @@
+{
+  "lines": {
+    "start": {
+      "ru": "Рядовой! Машина в грязи — позор батальона. Приступить к помывке!",
+      "en": "Private! A dirty vehicle shames the battalion. Commence washing!"
+    },
+    "ignite": {
+      "ru": "Двигатель запущен! Рядовой, ты заслужил благодарность.",
+      "en": "Engine started! Private, you've earned a commendation."
+    },
+    "rinse": {
+      "ru": "Шланг к бою! Напор полный! Не стесняйся, солдат.",
+      "en": "Hose at the ready! Full pressure! Don't be shy, soldier."
+    },
+    "polish": {
+      "ru": "Полировать до уставного блеска. И нежно — это приказ.",
+      "en": "Polish to regulation shine. And gently — that's an order."
+    },
+    "finish": {
+      "ru": "Отлично, рядовой. Объявляю благодарность… лично. Вечером.",
+      "en": "Excellent, private. You'll get my thanks… personally. Tonight."
+    }
+  },
+  "zones": [
+    {
+      "id": "face",
+      "at": "head",
+      "r": 0.08,
+      "rude": [
+        "hose"
+      ],
+      "lines": {
+        "hose": [
+          {
+            "ru": "Отставить! Кто учил целиться в лицо командиру?!",
+            "en": "As you were! Who taught you to aim at your commander's face?!"
+          }
+        ],
+        "cloth": [
+          {
+            "ru": "Мм… вольно.",
+            "en": "Mm… at ease."
+          },
+          {
+            "ru": "Продолжать, рядовой. Не останавливаться.",
+            "en": "Carry on, private. Don't stop."
+          }
+        ]
+      }
+    },
+    {
+      "id": "pauldrons",
+      "want": 3,
+      "at": [
+        -0.165,
+        0.626,
+        -0.126
+      ],
+      "r": 0.13,
+      "lines": {
+        "any": [
+          {
+            "ru": "Мои шины-погоны? Трогай с уважением.",
+            "en": "My tyre pauldrons? Touch with respect."
+          },
+          {
+            "ru": "Хм… а ты крепкий парень.",
+            "en": "Hm… you're a sturdy lad."
+          },
+          {
+            "ru": "Всё, рядовой, свободен!",
+            "en": "That's all, private, dismissed!"
+          }
+        ]
+      }
+    },
+    {
+      "id": "thighs",
+      "want": 2,
+      "at": [
+        0.225,
+        0.425,
+        0
+      ],
+      "r": 0.14,
+      "lines": {
+        "any": [
+          {
+            "ru": "Эй, это не по уставу… но продолжай.",
+            "en": "Hey, that's against regulations… but carry on."
+          },
+          {
+            "ru": "Рядовой, ты покраснел. Приказ — не краснеть.",
+            "en": "Private, you're blushing. That's an order — stop."
+          }
+        ]
+      }
+    },
+    {
+      "id": "boots",
+      "at": [
+        0.306,
+        0.07,
+        0.251
+      ],
+      "r": 0.1,
+      "secret": true,
+      "lines": {
+        "any": [
+          {
+            "ru": "Мои ботинки?.. Солдат, ты меня удивил.",
+            "en": "My boots?.. Soldier, you surprised me."
+          },
+          {
+            "ru": "Сапоги блестят — и я тоже.",
+            "en": "Boots shining — and so am I."
+          }
+        ]
+      }
+    }
+  ],
+  "wishes": {
+    "text": {
+      "ru": "Наплечники — полный напор! Бёдра — средний, без самодеятельности.",
+      "en": "Pauldrons — full pressure! Thighs — medium, no improvising."
+    },
+    "soft": [
+      {
+        "ru": "Это что за брызгалка, рядовой?! Полный напор!",
+        "en": "What is this squirt gun, private?! Full pressure!"
+      },
+      {
+        "ru": "Отставить нежности! Сильнее!",
+        "en": "Cut the tenderness! Harder!"
+      }
+    ],
+    "hard": [
+      {
+        "ru": "Отставить! Я сказала — средний.",
+        "en": "As you were! I said medium."
+      },
+      {
+        "ru": "Рядовой, приказ был другой!",
+        "en": "Private, those weren't your orders!"
+      }
+    ]
+  },
+  "tooMuch": [
+    {
+      "ru": "Отставить! Наряд вне очереди!",
+      "en": "As you were! Extra duty!"
+    },
+    {
+      "ru": "Рядовой, вы превышаете полномочия!",
+      "en": "Private, you're exceeding your authority!"
+    },
+    {
+      "ru": "Смирно! Руки по швам!",
+      "en": "Attention! Hands at your sides!"
+    }
+  ]
+}

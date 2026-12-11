@@ -201,3 +201,17 @@ const startId = location.search.includes('dev') ? new URLSearchParams(location.s
 const startIndex = Math.max(0, playable.findIndex((c) => c.id === startId));
 showCar(startIndex).catch((e) => { msg.textContent = t('load.fail'); console.error(e); });
 if (import.meta.env.DEV || new URLSearchParams(location.search).has('dev')) Object.assign(window, { game, orbit, stage, __half: THREE.DataUtils.fromHalfFloat });
+// dev: the character editor (zones, lines, wishes, slaps) — ✎ in the header; loaded only on demand
+if (import.meta.env.DEV || new URLSearchParams(location.search).has('dev')) {
+  const b = document.createElement('button');
+  b.className = 'hbtn'; b.textContent = '✎'; b.title = 'Редактор характера (зоны, фразы, шлепки)';
+  document.querySelector('header')?.insertBefore(b, document.getElementById('garageBtn'));
+  let open: { close(): void } | null = null;
+  b.addEventListener('click', async () => {
+    if (open) { open.close(); return; }
+    const { ZoneEditor } = await import('./dev/ZoneEditor');
+    const ed = new ZoneEditor(() => game.editorHooks());
+    ed.onClose = () => { open = null; };
+    open = ed;
+  });
+}

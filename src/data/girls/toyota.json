@@ -1,0 +1,162 @@
+{
+  "lines": {
+    "start": {
+      "ru": "Привет! Я после тренировки — вся пыльная. Поможешь?",
+      "en": "Hi! Just came from training — I'm all dusty. Will you help?"
+    },
+    "ignite": {
+      "ru": "Кья! Мотор на полную — я готова к бою!",
+      "en": "Kyaa! Engine at full — I'm ready to fight!"
+    },
+    "rinse": {
+      "ru": "Ух, ты такой маленький! Не бойся, я тебя не пну. Наверное.",
+      "en": "Wow, you're tiny! Don't worry, I won't kick you. Probably."
+    },
+    "polish": {
+      "ru": "Растяжка у меня отличная — дотянешься везде, обещаю.",
+      "en": "My flexibility is great — you'll reach everywhere, promise."
+    },
+    "finish": {
+      "ru": "Спасибо! Ты лучше любого массажиста.",
+      "en": "Thank you! You're better than any masseur."
+    }
+  },
+  "zones": [
+    {
+      "id": "face",
+      "at": "head",
+      "r": 0.08,
+      "rude": [
+        "hose"
+      ],
+      "lines": {
+        "hose": [
+          {
+            "ru": "Ай! Не в лицо, это нечестный приём!",
+            "en": "Ow! Not the face, that's a cheap shot!"
+          }
+        ],
+        "cloth": [
+          {
+            "ru": "Хи-хи, щекотно!",
+            "en": "Hee-hee, that tickles!"
+          },
+          {
+            "ru": "Так приятно после тренировки…",
+            "en": "Feels so good after training…"
+          }
+        ]
+      }
+    },
+    {
+      "id": "thighs",
+      "want": 2,
+      "at": [
+        -0.12,
+        0.38,
+        0.03
+      ],
+      "r": 0.13,
+      "lines": {
+        "any": [
+          {
+            "ru": "Мои бёдра — мой главный аргумент в бою.",
+            "en": "My thighs are my best argument in a fight."
+          },
+          {
+            "ru": "Ммм… разминка удалась.",
+            "en": "Mmm… what a warm-up."
+          },
+          {
+            "ru": "Осторожно, рефлексы сработают!",
+            "en": "Careful, my reflexes will kick in!"
+          }
+        ]
+      }
+    },
+    {
+      "id": "chest",
+      "want": 1,
+      "at": [
+        0.1,
+        0.62,
+        -0.06
+      ],
+      "r": 0.1,
+      "lines": {
+        "any": [
+          {
+            "ru": "Эй! Это моя броня… ну ладно, протри.",
+            "en": "Hey! That's my armour… oh fine, wipe it."
+          },
+          {
+            "ru": "Ты краснеешь сильнее меня.",
+            "en": "You're blushing harder than me."
+          }
+        ]
+      }
+    },
+    {
+      "id": "buns",
+      "at": [
+        -0.08,
+        0.9,
+        -0.24
+      ],
+      "r": 0.06,
+      "secret": true,
+      "lines": {
+        "any": [
+          {
+            "ru": "Мои пучки?! Их никто не трогает… кроме тебя.",
+            "en": "My buns?! Nobody touches them… except you."
+          },
+          {
+            "ru": "Ладно, тебе можно.",
+            "en": "Fine, you're allowed."
+          }
+        ]
+      }
+    }
+  ],
+  "wishes": {
+    "text": {
+      "ru": "Грудь — помягче, пожалуйста, хи-хи! А бёдра — средним, я после тренировки.",
+      "en": "Chest — softer, please, hee-hee! Thighs — medium, I just worked out."
+    },
+    "soft": [
+      {
+        "ru": "Можно чуточку сильнее? Я не сахарная!",
+        "en": "Can you go a teeny bit harder? I'm not made of sugar!"
+      },
+      {
+        "ru": "Хи-хи, щекотно! Добавь напора.",
+        "en": "Hee-hee, that tickles! More pressure."
+      }
+    ],
+    "hard": [
+      {
+        "ru": "Ой-ой! Помягче, пожалуйста!",
+        "en": "Oh-oh! Softer, please!"
+      },
+      {
+        "ru": "Ай! Это было слишком!",
+        "en": "Ow! That was too much!"
+      }
+    ]
+  },
+  "tooMuch": [
+    {
+      "ru": "Эй! Ещё раз — и получишь подсечку.",
+      "en": "Hey! Once more and you get a sweep."
+    },
+    {
+      "ru": "Нарушение! Жёлтая карточка.",
+      "en": "Foul! Yellow card."
+    },
+    {
+      "ru": "Стоп-стоп, у меня чёрный пояс!",
+      "en": "Stop, stop, I'm a black belt!"
+    }
+  ]
+}

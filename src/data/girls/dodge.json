@@ -1,0 +1,162 @@
+{
+  "lines": {
+    "start": {
+      "ru": "Шевелись, механик! Каждая секунда на мойке — секунда, которую я не гоняю.",
+      "en": "Move it, mechanic! Every second here is a second I'm not racing."
+    },
+    "ignite": {
+      "ru": "Слышишь этот рык? Теперь я опасна, красавчик.",
+      "en": "Hear that growl? Now I'm dangerous, handsome."
+    },
+    "rinse": {
+      "ru": "Давай напор на максимум! Я люблю, когда быстро и жёстко.",
+      "en": "Pressure to max! I like it fast and hard."
+    },
+    "polish": {
+      "ru": "Финишная прямая, детка. Полируй так, будто от этого зависит гонка.",
+      "en": "Final stretch, baby. Polish like the race depends on it."
+    },
+    "finish": {
+      "ru": "Чистый круг! Ты заслужил место в моём гараже.",
+      "en": "A clean lap! You've earned a spot in my garage."
+    }
+  },
+  "zones": [
+    {
+      "id": "face",
+      "at": "head",
+      "r": 0.09,
+      "rude": [
+        "hose"
+      ],
+      "lines": {
+        "hose": [
+          {
+            "ru": "Эй! Мне ещё визор надевать!",
+            "en": "Hey! I still have to wear a visor!"
+          }
+        ],
+        "cloth": [
+          {
+            "ru": "Мм, аэродинамично.",
+            "en": "Mm, aerodynamic."
+          },
+          {
+            "ru": "Ты меня разгоняешь…",
+            "en": "You're revving me up…"
+          }
+        ]
+      }
+    },
+    {
+      "id": "stripes",
+      "want": 3,
+      "at": [
+        0,
+        0.62,
+        0.12
+      ],
+      "r": 0.12,
+      "lines": {
+        "any": [
+          {
+            "ru": "Мои гоночные полосы? Они ведут куда надо.",
+            "en": "My racing stripes? They lead the right way."
+          },
+          {
+            "ru": "Быстрее… нет, медленнее. Вот так.",
+            "en": "Faster… no, slower. Like that."
+          },
+          {
+            "ru": "Всё, у меня перегрев!",
+            "en": "That's it, I'm overheating!"
+          }
+        ]
+      }
+    },
+    {
+      "id": "knees",
+      "want": 2,
+      "at": [
+        0,
+        0.12,
+        0.2
+      ],
+      "r": 0.13,
+      "lines": {
+        "any": [
+          {
+            "ru": "Я стою на коленях только на пит-стопе… и сейчас.",
+            "en": "I only kneel at a pit stop… and now."
+          },
+          {
+            "ru": "Ну что, механик, нравится?",
+            "en": "Well, mechanic, like what you see?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "neck",
+      "at": [
+        0,
+        0.8,
+        -0.08
+      ],
+      "r": 0.08,
+      "secret": true,
+      "lines": {
+        "any": [
+          {
+            "ru": "Ммм… затылок. Откуда ты знал?",
+            "en": "Mmm… the back of my head. How did you know?"
+          },
+          {
+            "ru": "Мурашки по всему корпусу…",
+            "en": "Shivers all over my chassis…"
+          }
+        ]
+      }
+    }
+  ],
+  "wishes": {
+    "text": {
+      "ru": "Полосы — на максимум! Колени — средне, они у меня рабочие.",
+      "en": "Stripes — max! Knees — medium, they're my working parts."
+    },
+    "soft": [
+      {
+        "ru": "Это что, прогревочный круг? Газу!",
+        "en": "What is this, a warm-up lap? Floor it!"
+      },
+      {
+        "ru": "Медленно! Я засыпаю на старте.",
+        "en": "Slow! I'm falling asleep on the grid."
+      }
+    ],
+    "hard": [
+      {
+        "ru": "Эй, тормози! Колени мне ещё нужны.",
+        "en": "Hey, brake! I still need my knees."
+      },
+      {
+        "ru": "Не гони так — здесь средне.",
+        "en": "Don't push it — medium here."
+      }
+    ]
+  },
+  "tooMuch": [
+    {
+      "ru": "Жёлтый флаг, гонщик! Притормози.",
+      "en": "Yellow flag, racer! Slow down."
+    },
+    {
+      "ru": "Ещё круг — и я дисквалифицирую тебя.",
+      "en": "One more lap and you're disqualified."
+    },
+    {
+      "ru": "Пит-стоп окончен, руки прочь!",
+      "en": "Pit stop's over, hands off!"
+    }
+  ]
+}
