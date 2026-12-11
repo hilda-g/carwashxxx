@@ -1,25 +1,24 @@
 {
-  "about": "Ванда — фургон Вандура: простая, надёжная, деревенская. Тёплая, шумная, без городских церемоний; говорит по-простому: «милок», «касатик», «ой, мамочки», «вот это по-нашему», шутки про сено, трактор и ярмарку. Любит, когда крепко моют корму и хлопают по ней — это для неё похвала, как лошадке. Тайное желание — массаж ног (до них редко добираются; секретная зона, мягко). Не переносит: мямлей и робкий напор там, где надо со всей силы; шлепки по груди (она не из таких — злится); воду в лицо. Заведённая — басит мотором, хохочет и флиртует в открытую.",
   "lines": {
     "start": {
-      "ru": "Ой, наконец-то! Вся в пыли с дороги, милок. Отмой меня по-людски.",
-      "en": "Oh, finally! I'm all road dust, honey. Wash me proper."
-    },
-    "rinse": {
-      "ru": "Эй, касатик! Бери шланг покрепче — и не жалей напора.",
-      "en": "Hey, sweetie! Grab that hose good and tight — and don't spare the pressure."
-    },
-    "polish": {
-      "ru": "А теперь тряпочкой, с душой. Как бабушкин самовар.",
-      "en": "Now the cloth, with love. Like grandma's samovar."
+      "ru": "Наконец-то. Я вся пыльная и очень соскучилась по крепким рукам.",
+      "en": "Finally. I'm all dusty and I've missed strong hands."
     },
     "ignite": {
-      "ru": "Ох, мамочки… Слышишь, как я загудела? Это всё ты, родной.",
-      "en": "Oh my… hear me rumble? That's all you, darling."
+      "ru": "О да, детка… Слышишь, как я рычу? Это всё ты.",
+      "en": "Oh yeah, baby… hear me growl? That's all you."
+    },
+    "rinse": {
+      "ru": "Эй, красавчик! Бери свой длинный шланг — и не жалей напора.",
+      "en": "Hey, handsome! Grab that long hose of yours — and don't spare the pressure."
+    },
+    "polish": {
+      "ru": "Отполируй мою корму хорошенько. Я люблю, когда стараются.",
+      "en": "Polish my rear nice and good. I like it when someone tries hard."
     },
     "finish": {
-      "ru": "Вот это по-нашему! Сияю, как на ярмарке. Заезжай ещё, милок.",
-      "en": "Now that's how it's done! Shining like at the county fair. Come back, honey."
+      "ru": "Вот это сервис… Я снова сияю, а ты весь мокрый. Мило.",
+      "en": "Now that's service… I'm shining again and you're soaking wet. Cute."
     }
   },
   "zones": [
@@ -33,30 +32,25 @@
       "lines": {
         "hose": [
           {
-            "ru": "Ай! Душ для лица я не заказывала, милок!",
-            "en": "Ow! I didn't order a face shower, honey!"
+            "ru": "Душ для лица я не заказывала!",
+            "en": "I didn't order a face shower!"
           }
         ],
         "cloth": [
           {
-            "ru": "Ммм, приятно. Аккуратненько.",
-            "en": "Mmm, nice. Nice and careful."
+            "ru": "Ммм, приятно.",
+            "en": "Mmm, nice."
           },
           {
             "ru": "Смотри мне в глаза, когда трёшь.",
             "en": "Look me in the eye while you rub."
           },
           {
-            "ru": "Хватит, а то ещё зарумянюсь.",
-            "en": "That's enough, or I'll start blushing."
+            "ru": "Всё, хватит, красавчик. Я и так хороша.",
+            "en": "That's enough, handsome. I look good already."
           }
         ]
-      },
-      "name": {
-        "ru": "Лицо",
-        "en": "Face"
-      },
-      "slap": {}
+      }
     },
     {
       "id": "rear",
@@ -70,25 +64,25 @@
       "lines": {
         "hose": [
           {
-            "ru": "Да-да, вот здесь! Со всей силы, не жалей!",
-            "en": "Yes, yes, right there! Full force, don't hold back!"
+            "ru": "Да-да, вот здесь! Не жалей напора.",
+            "en": "Yes, yes, right there! Don't spare the pressure."
           },
           {
-            "ru": "Ух! Вот это напор — как из пожарной бочки!",
-            "en": "Whoa! Now that's pressure — like a fire barrel!"
+            "ru": "Ух, вот это я понимаю — по-взрослому.",
+            "en": "Whoa, now that's grown-up pressure."
           },
           {
-            "ru": "Ох, хорошо… всю дорожную грязь смыл, родной.",
-            "en": "Oh, that's good… washed off all the road muck, darling."
+            "ru": "Ох… вся дорожная грязь — долой. Ты молодец.",
+            "en": "Oh… all the road grime, gone. Good job."
           }
         ],
         "cloth": [
           {
-            "ru": "Мм, хороший мальчик… покрепче.",
+            "ru": "Мм, хороший мальчик… сильнее.",
             "en": "Mm, good boy… harder."
           },
           {
-            "ru": "Три, три, не стесняйся — корма у меня крепкая.",
+            "ru": "Три, не стесняйся — корма у меня крепкая.",
             "en": "Rub away, don't be shy — I've got a sturdy rear."
           },
           {
@@ -97,21 +91,17 @@
           }
         ]
       },
-      "name": {
-        "ru": "Корма",
-        "en": "Rear"
-      },
       "slap": {
         "off": [
           {
-            "ru": "Ух! Вот это по-нашему! Ещё разок, милок!",
-            "en": "Whoo! That's the way! Once more, honey!"
+            "ru": "Ух! Вот это я понимаю. Ещё разок.",
+            "en": "Whoo! That's what I like. Once more."
           }
         ],
         "on": [
           {
-            "ru": "Ох, мамочки… ещё! Я аж мотором загудела.",
-            "en": "Oh my… again! You've got my engine humming."
+            "ru": "Ммм… ещё! Слышишь, как я рычу?",
+            "en": "Mmm… again! Hear me growl?"
           }
         ]
       }
@@ -128,8 +118,8 @@
       "lines": {
         "hose": [
           {
-            "ru": "Ровненько, средненько — не на пожаре.",
-            "en": "Nice and even, medium — this isn't a fire."
+            "ru": "Средненько, детка. Не на пожаре.",
+            "en": "Medium, baby. This isn't a fire."
           },
           {
             "ru": "Вот, умеешь же по-хорошему.",
@@ -150,34 +140,29 @@
             "en": "Don't let those hands wander up… yet."
           },
           {
-            "ru": "Всё, милок. Глазки — на шланг.",
-            "en": "That's it, honey. Eyes on the hose."
+            "ru": "Всё, красавчик. Глазки — на шланг.",
+            "en": "That's it, handsome. Eyes on the hose."
           }
         ]
-      },
-      "name": {
-        "ru": "Грудь",
-        "en": "Chest"
       },
       "slap": {
         "off": [
           {
-            "ru": "А ну руки! Я тебе не городская какая-то!",
-            "en": "Hands off! I'm not one of those city girls!"
+            "ru": "Эй! Руки. Я тебе не из таких.",
+            "en": "Hey! Hands. I'm not that kind of girl."
           },
           {
-            "ru": "Ещё раз — и получишь коромыслом.",
-            "en": "Do it again and you'll get the yoke."
+            "ru": "Ещё раз — и поедешь домой пешком.",
+            "en": "Do that again and you're walking home."
           }
         ],
         "on": [
           {
-            "ru": "Хоть и завёл меня — а по груди не смей!",
-            "en": "You might've revved me up — but not the chest!"
+            "ru": "Завёл меня — молодец. А по груди всё равно не смей.",
+            "en": "You revved me up — nice. Still, hands off the chest."
           }
         ]
-      },
-      "slapHate": true
+      }
     },
     {
       "id": "feet",
@@ -191,12 +176,12 @@
       "lines": {
         "hose": [
           {
-            "ru": "Ой… до ножек-то никто не добирается.",
-            "en": "Oh… nobody ever gets down to my feet."
+            "ru": "Ой… до ножек обычно никто не добирается.",
+            "en": "Oh… nobody usually gets down to my feet."
           },
           {
-            "ru": "Тёплой водичкой… ох, как в бане.",
-            "en": "Warm water… oh, like a sauna."
+            "ru": "Тёплой водичкой… ох, как хорошо.",
+            "en": "Warm water… oh, that's good."
           },
           {
             "ru": "Ах… хватит, а то влюблюсь.",
@@ -205,29 +190,25 @@
         ],
         "cloth": [
           {
-            "ru": "О, нашёл моё местечко… массаж, да?",
-            "en": "Oh, you found my spot… a massage, yes?"
+            "ru": "О, нашёл моё местечко…",
+            "en": "Oh, you found my spot…"
           },
           {
-            "ru": "Ммм… вот тут, где пальчики… ох.",
-            "en": "Mmm… right there, by the toes… oh."
+            "ru": "Ммм… массаж. Вот тут, да.",
+            "en": "Mmm… a massage. Right there, yes."
           },
           {
-            "ru": "Всё, милок, ты моё тайное желание исполнил. Никому ни слова.",
-            "en": "That's it, honey, you granted my secret wish. Not a word to anyone."
+            "ru": "Всё, ты исполнил моё тайное желание. Никому ни слова.",
+            "en": "That's it, you granted my secret wish. Not a word to anyone."
           }
         ]
       },
       "want": 1,
-      "name": {
-        "ru": "Ножки",
-        "en": "Feet"
-      },
       "slap": {
         "off": [
           {
-            "ru": "Ой! Ножки-то за что?.. А ну, погладь лучше.",
-            "en": "Oh! What did my feet do?.. Rub them instead."
+            "ru": "Ой! Ножки-то за что? Погладь лучше.",
+            "en": "Oh! What did my feet do? Rub them instead."
           }
         ],
         "on": [
@@ -254,12 +235,12 @@
             "en": "Don't press so hard, it's tender here."
           },
           {
-            "ru": "Средненько — во, правильно.",
+            "ru": "Средненько — вот, правильно.",
             "en": "Medium — there, that's right."
           },
           {
-            "ru": "Всё, блестит как самовар.",
-            "en": "There, shiny as a samovar."
+            "ru": "Всё, блестит.",
+            "en": "There, it shines."
           }
         ],
         "cloth": [
@@ -268,66 +249,61 @@
             "en": "Oh… that tickles."
           },
           {
-            "ru": "Ты аккуратный, это хорошо.",
-            "en": "You're careful, that's good."
+            "ru": "Аккуратный ты. Это я ценю.",
+            "en": "You're careful. I appreciate that."
           },
           {
-            "ru": "Хватит, а то соседи увидят.",
-            "en": "Enough, the neighbours will see."
+            "ru": "Хватит, а то я решу, что ты не за мойкой пришёл.",
+            "en": "Enough, or I'll think you didn't come for the wash."
           }
         ]
-      },
-      "name": {
-        "ru": "Грудь",
-        "en": "Chest"
       },
       "slap": {
         "off": [
           {
-            "ru": "А ну руки! Я тебе не городская какая-то!",
-            "en": "Hands off! I'm not one of those city girls!"
+            "ru": "Эй! Руки. Я тебе не из таких.",
+            "en": "Hey! Hands. I'm not that kind of girl."
           }
         ],
         "on": [
           {
-            "ru": "Хоть и завёл меня — а по груди не смей!",
-            "en": "You might've revved me up — but not the chest!"
+            "ru": "Завёл меня — молодец. А по груди всё равно не смей.",
+            "en": "You revved me up — nice. Still, hands off the chest."
           }
         ]
-      },
-      "slapHate": true
+      }
     }
   ],
   "wishes": {
     "text": {
-      "ru": "Корму — со всей дури, я не хрустальная! А грудь — средненько, не увлекайся.",
-      "en": "My rear — full blast, I'm not made of glass! And my chest — medium, don't get carried away."
+      "ru": "Корму — со всей дури. Грудь — средненько, не увлекайся.",
+      "en": "My rear — full blast. My chest — medium, don't get carried away."
     },
     "soft": [
       {
-        "ru": "Это что, роса? Сильнее давай, мямля!",
-        "en": "What is this, morning dew? Harder, softie!"
+        "ru": "Это что, роса? Сильнее, не мямли!",
+        "en": "What is this, dew? Harder, don't be timid!"
       },
       {
-        "ru": "Ну что ты гладишь, как котёнка? Со всей силы!",
-        "en": "Why are you petting me like a kitten? Full force!"
+        "ru": "Гладишь, как котёнка. Давай по-взрослому.",
+        "en": "You're petting me like a kitten. Let's go grown-up."
       }
     ],
     "hard": [
       {
-        "ru": "Ой! Полегче, тут тебе не корма!",
-        "en": "Ow! Easy, this isn't my rear!"
+        "ru": "Ай! Полегче, тут тебе не корма.",
+        "en": "Ow! Easy, this isn't my rear."
       },
       {
-        "ru": "Ты чего, как трактором? Помягче.",
-        "en": "What are you, a tractor? Gentler."
+        "ru": "Эй, не как трактором. Помягче.",
+        "en": "Hey, not like a tractor. Gentler."
       }
     ]
   },
   "tooMuch": [
     {
       "ru": "Полегче, жеребец. Я не железная… хотя да, железная.",
-      "en": "Easy, stallion. I'm not made of iron… well, actually I am."
+      "en": "Easy, stallion. I'm not made of steel… oh wait, I am."
     },
     {
       "ru": "Эй, ты меня так до дыр протрёшь.",
@@ -338,60 +314,61 @@
       "en": "Don't push it — I'm not a free car wash."
     }
   ],
+  "about": "Ванда — фургон Вандура: простая, надёжная, без церемоний — рабочая лошадка с большим сердцем. Прямая, уверенная, с хрипотцой и смешком; флиртует открыто и по-свойски: «красавчик», «детка», «жеребец». Без пафоса и без деревенского фольклора — просто говорит, что думает. Любит, когда крепко моют корму и хлопают по ней. Тайное желание — массаж ног (до них редко добираются; секрет, мягко). Не переносит мямлей и робкий напор, шлепки по груди (злится) и воду в лицо. Заведённая — рычит мотором и флиртует в открытую.",
   "slap": {
     "face": [
       {
-        "ru": "Эй! По лицу — это не по-нашему. Ещё раз — пожалеешь.",
-        "en": "Hey! The face isn't how we do it. Again and you'll regret it."
+        "ru": "Эй! По лицу — нельзя. Ещё раз — пожалеешь.",
+        "en": "Hey! Not the face. Again and you'll regret it."
       }
     ],
     "knock": [
       {
-        "ru": "БАМ! Отлетел, как с сеновала!",
-        "en": "BAM! Off you go, like off a haystack!"
+        "ru": "БАМ! Я предупреждала, красавчик.",
+        "en": "BAM! I warned you, handsome."
       },
       {
-        "ru": "Я ж говорила — не по лицу, бестолочь!",
-        "en": "I told you — not the face, numbskull!"
+        "ru": "Остынь там, жеребец.",
+        "en": "Cool off over there, stallion."
       }
     ],
     "like": [
       {
-        "ru": "Ух! Звонко, по-деревенски. Мне нравится.",
-        "en": "Whoo! Loud and countrylike. I like it."
+        "ru": "Ух! Звонко. Мне нравится.",
+        "en": "Whoo! Loud. I like it."
       }
     ],
     "again": [
       {
-        "ru": "Ну всё, всё, похлопал — и хватит.",
-        "en": "Alright, alright, you've patted me — that's enough."
+        "ru": "Ну всё, похлопал — и хватит.",
+        "en": "Alright, you've patted me — that's enough."
       },
       {
-        "ru": "Ты меня как лошадку, ей-богу.",
-        "en": "You're patting me like a pony, honestly."
+        "ru": "Ты меня как лошадку, честное слово.",
+        "en": "You're patting me like a horse, honestly."
       }
     ],
     "miss": [
       {
-        "ru": "Мимо, милок. Глаза-то разуй.",
-        "en": "Missed, honey. Open your eyes."
+        "ru": "Мимо, детка.",
+        "en": "Missed, baby."
       }
     ],
     "ignited": {
       "like": [
         {
-          "ru": "Ох-хо! Ещё! Я аж загудела вся.",
-          "en": "Oh-ho! More! I'm humming all over."
+          "ru": "О да… ещё! Слышишь мотор?",
+          "en": "Oh yes… more! Hear the engine?"
         },
         {
-          "ru": "Вот это я понимаю — с огоньком!",
-          "en": "Now that's what I call spirit!"
+          "ru": "Вот это с огоньком, красавчик.",
+          "en": "Now that's got some fire, handsome."
         }
       ],
       "again": [
         {
-          "ru": "Давай-давай, не останавливайся, родной!",
-          "en": "Come on, come on, don't stop, darling!"
+          "ru": "Давай-давай, не останавливайся.",
+          "en": "Come on, come on, don't stop."
         }
       ],
       "miss": [
@@ -402,7 +379,7 @@
       ],
       "knock": [
         {
-          "ru": "Хоть и завела ты меня — а по лицу не дам!",
+          "ru": "Завела ты меня или нет — по лицу не дам!",
           "en": "Revved or not — not the face!"
         }
       ]
