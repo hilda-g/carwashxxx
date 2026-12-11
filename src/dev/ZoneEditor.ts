@@ -90,9 +90,9 @@ export class ZoneEditor {
   private loop = () => {
     this.raf = requestAnimationFrame(this.loop);
     const h = this.hooks(), d = h.def;
-    // she appeared (or the car changed): redraw the panel for her
+    // she appeared (or the car changed): read her file from disk (never edit a stale copy), redraw the panel
     const key = (d?.id ?? '') + (h.robot ? ':robot' : '');
-    if (key !== this.seen) { this.seen = key; this.sel = null; this.render(); }
+    if (key !== this.seen) { this.seen = key; this.sel = null; this.render(); if (d && d.id !== this.loaded) void this.load(d); }
     if (!h.robot || !d) { this.group.visible = false; this.labels.innerHTML = ''; return; }
     this.group.visible = true;
     const zones = d.zones ?? [];
@@ -177,7 +177,24 @@ export class ZoneEditor {
   private onUp = (e: PointerEvent) => { if (this.drag) { this.drag = null; this.stop(e); this.changed(); } };
   private stop(e: Event) { e.stopImmediatePropagation(); e.preventDefault(); }
 
-  // ---------------------------------------------------------------- saving
+  // ---------------------------------------------------------------- loading and saving
+
+  private loaded = '';
+  /** take her character from the file on disk, so the editor always starts from what is saved */
+  private async load(d: CarDef) {
+    this.loaded = d.id;
+    try {
+      const r = await fetch(`/__girls/${d.id}`, { cache: 'no-store' });
+      if (!r.ok) throw new Error(String(r.status));
+      const g = (await r.json()) as Girl;
+      d.lines = g.lines ?? {}; d.zones = g.zones; d.wishes = g.wishes; d.tooMuch = g.tooMuch; d.slap = g.slap;
+      this.dirty = false; this.status = `Загружено из src/data/girls/${d.id}.json`;
+      this.hooks().reapply(); this.render();
+    } catch {
+      this.status = 'Не удалось прочитать файл с диска — закрой окно игры и открой ярлык заново (нужен свежий сервер)';
+      this.renderHeader();
+    }
+  }
 
   private girl(): Girl {
     const d = this.def!;
