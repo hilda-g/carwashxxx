@@ -91,8 +91,8 @@
             "en": "Mmm… goosebumps from the future."
           },
           {
-            "ru": "Ты вскрыл меня, как дверь Делореана.",
-            "en": "You opened me up like a DeLorean door."
+            "ru": "Ты распахнул меня, как дверь машины времени… ммм.",
+            "en": "You opened me up like a time machine door… mmm."
           }
         ]
       },
@@ -263,8 +263,8 @@
             "en": "Oh… quietly here."
           },
           {
-            "ru": "Как медленный танец на выпускном 1955-го.",
-            "en": "Like a slow dance at the 1955 prom."
+            "ru": "Как медленный танец на выпускном… полвека назад.",
+            "en": "Like a slow dance at a prom… half a century ago."
           },
           {
             "ru": "Ммм… ты умеешь быть нежным.",
@@ -340,8 +340,8 @@
       "slap": {
         "off": [
           {
-            "ru": "Ох! Хлопок — как удар молнии по часовой башне.",
-            "en": "Oh! A slap like lightning hitting the clock tower."
+            "ru": "Ох! Хлопок — как удар молнии. Я вся зарядилась.",
+            "en": "Oh! A slap like a lightning strike. I'm fully charged."
           }
         ],
         "on": [
@@ -382,8 +382,8 @@
             "en": "More… slowly."
           },
           {
-            "ru": "Ты калибруешь меня точнее любого Дока.",
-            "en": "You calibrate me better than any Doc."
+            "ru": "Ты калибруешь меня точнее любого изобретателя.",
+            "en": "You calibrate me better than any inventor."
           },
           {
             "ru": "Готово. Я сияю как 1,21 гигаватта.",
@@ -398,8 +398,8 @@
       "slap": {
         "off": [
           {
-            "ru": "Ох! Хлопок — как удар молнии по часовой башне.",
-            "en": "Oh! A slap like lightning hitting the clock tower."
+            "ru": "Ох! Хлопок — как удар молнии. Я вся зарядилась.",
+            "en": "Oh! A slap like a lightning strike. I'm fully charged."
           }
         ],
         "on": [
@@ -577,8 +577,8 @@
     ],
     "knock": [
       {
-        "ru": "Разряд! Лети назад в 1955-й!",
-        "en": "Zap! Back to 1955 with you!"
+        "ru": "Разряд! Лети назад в прошлое!",
+        "en": "Zap! Back to the past with you!"
       },
       {
         "ru": "Гигаватт в ответ, милый.",
