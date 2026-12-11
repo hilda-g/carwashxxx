@@ -1,4 +1,5 @@
 {
+  "about": "Хэмми — строгая сержантша, которую надо покорить. Командует: «рядовой», «отставить», «смирно», «наряд вне очереди», устав, приказ. Сначала холодная и суровая, но под массажем постепенно оттаивает и сама сбивается с командного тона. Наплечники и бёдра — массаж ей нравится. Грудь — нравится, нежно. Ботинки — до уставного блеска, мощно. Попа и тайное место бесят (−♥): «не по уставу». Пирсинг — её тайная слабость: шлепки по нему неистово её заводят, командир теряет контроль.",
   "lines": {
     "start": {
       "ru": "Рядовой! Машина в грязи — позор батальона. Приступить к помывке!",
@@ -44,13 +45,21 @@
           {
             "ru": "Продолжать, рядовой. Не останавливаться.",
             "en": "Carry on, private. Don't stop."
+          },
+          {
+            "ru": "Лицо к смотру готово. Неплохо, солдат.",
+            "en": "Face ready for inspection. Not bad, soldier."
           }
         ]
-      }
+      },
+      "name": {
+        "ru": "Лицо",
+        "en": "Face"
+      },
+      "slap": {}
     },
     {
       "id": "pauldrons",
-      "want": 3,
       "at": [
         -0.165,
         0.626,
@@ -58,43 +67,112 @@
       ],
       "r": 0.13,
       "lines": {
-        "any": [
+        "hose": [
           {
-            "ru": "Мои шины-погоны? Трогай с уважением.",
-            "en": "My tyre pauldrons? Touch with respect."
+            "ru": "Полный напор! Плечи после марш-броска гудят.",
+            "en": "Full pressure! My shoulders are buzzing after the march."
           },
           {
             "ru": "Хм… а ты крепкий парень.",
-            "en": "Hm… you're a sturdy lad."
+            "en": "Hm… you're a strong one."
           },
           {
-            "ru": "Всё, рядовой, свободен!",
-            "en": "That's all, private, dismissed!"
+            "ru": "Ох… вот здесь. Так держать, рядовой.",
+            "en": "Oh… right there. Keep it up, private."
+          }
+        ],
+        "cloth": [
+          {
+            "ru": "Мои погоны? Трогай с уважением… ммм.",
+            "en": "My shoulder straps? Touch them with respect… mmm."
+          },
+          {
+            "ru": "Отставить разговоры… просто продолжай.",
+            "en": "Cut the chatter… just keep going."
+          },
+          {
+            "ru": "Ах… кажется, я забыла, какой сегодня приказ.",
+            "en": "Ah… I think I forgot today's orders."
           }
         ]
-      }
+      },
+      "name": {
+        "ru": "Наплечники",
+        "en": "Pauldrons"
+      },
+      "slap": {
+        "off": [
+          {
+            "ru": "Рядовой! Это что, похлопывание по плечу? …Принято.",
+            "en": "Private! Is that a pat on the shoulder? …Accepted."
+          }
+        ],
+        "on": [
+          {
+            "ru": "Ммм… ещё одно поощрение — и я дам тебе отпуск.",
+            "en": "Mmm… one more commendation and I'll grant you leave."
+          }
+        ]
+      },
+      "want": 3
     },
     {
       "id": "thighs",
-      "want": 2,
       "at": [
-        0.225,
-        0.425,
-        0
+        0.243,
+        0.204,
+        0.064
       ],
-      "r": 0.14,
+      "r": 0.105,
       "lines": {
-        "any": [
+        "hose": [
+          {
+            "ru": "Средний напор, рядовой. Без самодеятельности.",
+            "en": "Medium pressure, private. No improvising."
+          },
           {
             "ru": "Эй, это не по уставу… но продолжай.",
             "en": "Hey, that's against regulations… but carry on."
           },
           {
+            "ru": "Ох… после полосы препятствий это то, что нужно.",
+            "en": "Oh… after the obstacle course, that's exactly what I need."
+          }
+        ],
+        "cloth": [
+          {
+            "ru": "Массаж бёдер… разрешаю.",
+            "en": "A thigh massage… permitted."
+          },
+          {
             "ru": "Рядовой, ты покраснел. Приказ — не краснеть.",
-            "en": "Private, you're blushing. That's an order — stop."
+            "en": "Private, you're blushing. Order — stop blushing."
+          },
+          {
+            "ru": "Ммм… вольно. Совсем вольно.",
+            "en": "Mmm… at ease. Completely at ease."
           }
         ]
-      }
+      },
+      "name": {
+        "ru": "Бёдра",
+        "en": "Thighs"
+      },
+      "slap": {
+        "off": [
+          {
+            "ru": "Эй! Это не по уставу.",
+            "en": "Hey! That's against regulations."
+          }
+        ],
+        "on": [
+          {
+            "ru": "Хм… устав подождёт.",
+            "en": "Hm… regulations can wait."
+          }
+        ]
+      },
+      "want": 2
     },
     {
       "id": "boots",
@@ -103,26 +181,360 @@
         0.07,
         0.251
       ],
-      "r": 0.1,
-      "secret": true,
+      "r": 0.12,
       "lines": {
-        "any": [
+        "hose": [
+          {
+            "ru": "Мощнее! До уставного блеска!",
+            "en": "Harder! To regulation shine!"
+          },
           {
             "ru": "Мои ботинки?.. Солдат, ты меня удивил.",
             "en": "My boots?.. Soldier, you surprised me."
           },
           {
+            "ru": "Вот это напор! Хвалю.",
+            "en": "Now that's pressure! Well done."
+          }
+        ],
+        "cloth": [
+          {
             "ru": "Сапоги блестят — и я тоже.",
-            "en": "Boots shining — and so am I."
+            "en": "Boots are shining — and so am I."
+          },
+          {
+            "ru": "Чтобы в них отражалось небо, рядовой.",
+            "en": "I want to see the sky in them, private."
+          },
+          {
+            "ru": "Отлично. Можно на парад.",
+            "en": "Excellent. Ready for the parade."
+          }
+        ]
+      },
+      "name": {
+        "ru": "Ботинки",
+        "en": "Boots"
+      },
+      "slap": {
+        "off": [
+          {
+            "ru": "По ботинкам? Ты бы ещё честь им отдал.",
+            "en": "The boots? Might as well salute them."
+          }
+        ],
+        "on": [
+          {
+            "ru": "Ха… даже это мне сейчас нравится.",
+            "en": "Ha… even that feels good right now."
+          }
+        ]
+      },
+      "want": 3
+    },
+    {
+      "id": "pierece",
+      "at": [
+        0.043,
+        0.354,
+        -0.045
+      ],
+      "r": 0.08,
+      "secret": true,
+      "lines": {
+        "hose": [
+          {
+            "ru": "Э-эй… откуда ты знаешь про него?..",
+            "en": "H-hey… how do you know about that?.."
+          },
+          {
+            "ru": "Ммм… это… засекречено, рядовой.",
+            "en": "Mmm… that's… classified, private."
+          },
+          {
+            "ru": "Ах… я теряю командный голос…",
+            "en": "Ah… I'm losing my command voice…"
+          }
+        ],
+        "cloth": [
+          {
+            "ru": "Медленно… о-ох… это не по уставу… продолжай.",
+            "en": "Slowly… o-oh… that's against regulations… carry on."
+          },
+          {
+            "ru": "Рядовой… я сдаюсь… только никому.",
+            "en": "Private… I surrender… just tell no one."
+          },
+          {
+            "ru": "Ещё… это приказ… умоляю.",
+            "en": "More… that's an order… please."
+          }
+        ]
+      },
+      "name": {
+        "ru": "Пирсинг",
+        "en": "Piercing"
+      },
+      "slap": {
+        "off": [
+          {
+            "ru": "А-АХ! Это… это… ещё! Немедленно!",
+            "en": "A-AH! That… that… again! Immediately!"
+          }
+        ],
+        "on": [
+          {
+            "ru": "А-а-ах! Всё, командир сдалась! Ещё, ещё, солдат!",
+            "en": "A-a-ah! That's it, your commander surrenders! Again, again, soldier!"
           }
         ]
       }
+    },
+    {
+      "id": "thighs2",
+      "at": [
+        -0.147,
+        0.133,
+        0.115
+      ],
+      "r": 0.1,
+      "lines": {
+        "hose": [
+          {
+            "ru": "И вторую, солдат. Ровно, средне.",
+            "en": "The other one, soldier. Steady, medium."
+          },
+          {
+            "ru": "Хм… у тебя твёрдая рука.",
+            "en": "Hm… you have a firm hand."
+          },
+          {
+            "ru": "Так держать… ох.",
+            "en": "Keep it up… oh."
+          }
+        ],
+        "cloth": [
+          {
+            "ru": "Медленнее… это приказ. Наверное.",
+            "en": "Slower… that's an order. I think."
+          },
+          {
+            "ru": "Если доложишь кому-нибудь — разжалую.",
+            "en": "Tell anyone about this and you're demoted."
+          },
+          {
+            "ru": "Ах… я, кажется, сдаю позиции.",
+            "en": "Ah… I think I'm losing ground."
+          }
+        ]
+      },
+      "name": {
+        "ru": "Бёдра",
+        "en": "Thighs"
+      },
+      "slap": {
+        "off": [
+          {
+            "ru": "Эй! Это не по уставу.",
+            "en": "Hey! That's against regulations."
+          }
+        ],
+        "on": [
+          {
+            "ru": "Хм… устав подождёт.",
+            "en": "Hm… regulations can wait."
+          }
+        ]
+      },
+      "want": 2
+    },
+    {
+      "id": "rear",
+      "at": [
+        0.077,
+        0.139,
+        0.011
+      ],
+      "r": 0.055,
+      "rude": [
+        "hose",
+        "cloth"
+      ],
+      "lines": {
+        "hose": [
+          {
+            "ru": "Это запретная зона! Стой, стрелять буду!",
+            "en": "That's a restricted area! Halt or I'll shoot!"
+          },
+          {
+            "ru": "Рядовой, вы превышаете полномочия!",
+            "en": "Private, you're exceeding your authority!"
+          },
+          {
+            "ru": "Отставить, пока я добрая!",
+            "en": "As you were, while I'm still nice!"
+          }
+        ],
+        "cloth": [
+          {
+            "ru": "Тряпку прочь! Это приказ!",
+            "en": "Cloth away! That's an order!"
+          },
+          {
+            "ru": "Нарушение периметра! Трибунал!",
+            "en": "Perimeter breach! Court-martial!"
+          },
+          {
+            "ru": "Последнее предупреждение, солдат.",
+            "en": "Final warning, soldier."
+          }
+        ]
+      },
+      "name": {
+        "ru": "Тайное место",
+        "en": "Secret spot"
+      },
+      "slap": {
+        "off": [
+          {
+            "ru": "Отставить!! Наряд вне очереди!",
+            "en": "As you were!! Extra duty!"
+          }
+        ],
+        "on": [
+          {
+            "ru": "Даже сейчас — нет! Руки по швам!",
+            "en": "Even now — no! Hands at your sides!"
+          }
+        ]
+      },
+      "slapHate": true
+    },
+    {
+      "id": "butt",
+      "at": [
+        0.04,
+        0.163,
+        -0.2
+      ],
+      "r": 0.08,
+      "rude": [
+        "hose",
+        "cloth"
+      ],
+      "lines": {
+        "hose": [
+          {
+            "ru": "Отставить! Это не по уставу!",
+            "en": "As you were! That's against regulations!"
+          },
+          {
+            "ru": "Рядовой, кругом марш — от моей кормы!",
+            "en": "Private, about face — away from my rear!"
+          },
+          {
+            "ru": "Ещё раз — и сто отжиманий.",
+            "en": "Once more and it's a hundred push-ups."
+          }
+        ],
+        "cloth": [
+          {
+            "ru": "Убрать тряпку! Немедленно!",
+            "en": "Drop that cloth! Now!"
+          },
+          {
+            "ru": "Ты на гауптвахту захотел?",
+            "en": "Want to end up in the brig?"
+          },
+          {
+            "ru": "Смирно! Руки по швам!",
+            "en": "Attention! Hands at your sides!"
+          }
+        ]
+      },
+      "name": {
+        "ru": "Попа",
+        "en": "Rear"
+      },
+      "slap": {
+        "off": [
+          {
+            "ru": "Отставить!! Наряд вне очереди!",
+            "en": "As you were!! Extra duty!"
+          }
+        ],
+        "on": [
+          {
+            "ru": "Даже сейчас — нет! Руки по швам!",
+            "en": "Even now — no! Hands at your sides!"
+          }
+        ]
+      },
+      "slapHate": true
+    },
+    {
+      "id": "bust",
+      "at": [
+        0.019,
+        0.498,
+        -0.012
+      ],
+      "r": 0.1,
+      "lines": {
+        "hose": [
+          {
+            "ru": "Нежнее, рядовой. Это бронежилет, а не мишень.",
+            "en": "Gentler, private. That's body armour, not a target."
+          },
+          {
+            "ru": "Ммм… так. Вот так можно.",
+            "en": "Mmm… there. Like that is fine."
+          },
+          {
+            "ru": "Хм… сердце бьётся не по уставу.",
+            "en": "Hm… my heart's beating off regulation."
+          }
+        ],
+        "cloth": [
+          {
+            "ru": "Осторожно… да, вот так.",
+            "en": "Carefully… yes, like that."
+          },
+          {
+            "ru": "Ты знаешь, как обращаться с командиром.",
+            "en": "You know how to handle your commander."
+          },
+          {
+            "ru": "Ох… отставить… нет, не отставить.",
+            "en": "Oh… as you were… no, carry on."
+          }
+        ]
+      },
+      "name": {
+        "ru": "Грудь",
+        "en": "Chest"
+      },
+      "slap": {
+        "off": [
+          {
+            "ru": "Рядовой! Смелый ход… засчитан.",
+            "en": "Private! Bold move… noted."
+          }
+        ],
+        "on": [
+          {
+            "ru": "Ммм… ещё, солдат. Это приказ.",
+            "en": "Mmm… again, soldier. That's an order."
+          }
+        ]
+      },
+      "want": 1
     }
   ],
   "wishes": {
     "text": {
-      "ru": "Наплечники — полный напор! Бёдра — средний, без самодеятельности.",
-      "en": "Pauldrons — full pressure! Thighs — medium, no improvising."
+      "ru": "Наплечники — полный напор! Бёдра — средний массаж. Грудь — нежно. А ботинки — до уставного блеска.",
+      "en": "Pauldrons — full pressure! Thighs — a medium massage. Chest — gently. And boots — to regulation shine."
     },
     "soft": [
       {
@@ -158,5 +570,75 @@
       "ru": "Смирно! Руки по швам!",
       "en": "Attention! Hands at your sides!"
     }
-  ]
+  ],
+  "slap": {
+    "face": [
+      {
+        "ru": "По лицу командира?! Трибунал!",
+        "en": "Your commander's face?! Court-martial!"
+      }
+    ],
+    "knock": [
+      {
+        "ru": "Рядовой — в нокаут! Встать!",
+        "en": "Private — knocked out! On your feet!"
+      },
+      {
+        "ru": "Ответный огонь!",
+        "en": "Returning fire!"
+      }
+    ],
+    "like": [
+      {
+        "ru": "Хм. Дерзко, солдат.",
+        "en": "Hm. Bold, soldier."
+      }
+    ],
+    "again": [
+      {
+        "ru": "Повторить? …Разрешаю.",
+        "en": "Repeat? …Permission granted."
+      },
+      {
+        "ru": "Рядовой, вы нарываетесь на наряд… или на награду.",
+        "en": "Private, you're asking for extra duty… or a medal."
+      }
+    ],
+    "miss": [
+      {
+        "ru": "Промах! Стрельбы провалены.",
+        "en": "Missed! Shooting drill failed."
+      }
+    ],
+    "ignited": {
+      "like": [
+        {
+          "ru": "Ммм… так точно…",
+          "en": "Mmm… yes, sir…"
+        },
+        {
+          "ru": "Ах… сержант не железная.",
+          "en": "Ah… your sergeant's not made of steel."
+        }
+      ],
+      "again": [
+        {
+          "ru": "Ещё! Это приказ!",
+          "en": "Again! That's an order!"
+        }
+      ],
+      "miss": [
+        {
+          "ru": "Промах… а я уже сдалась.",
+          "en": "Missed… and I'd already surrendered."
+        }
+      ],
+      "knock": [
+        {
+          "ru": "Я заведена, но лицо — под охраной!",
+          "en": "I'm fired up, but the face is under guard!"
+        }
+      ]
+    }
+  }
 }
