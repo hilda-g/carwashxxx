@@ -319,7 +319,18 @@ export class ZoneEditor {
   private wishesTab(body: HTMLElement, d: CarDef) {
     if (!d.wishes) d.wishes = { text: { ru: '', en: '' }, soft: [], hard: [] };
     const w = d.wishes;
-    body.append(el('p', 'zed-hint', 'Задание на шланг: зонам ставится «Хочет напор» во вкладке «Зоны». Правильный напор = +♥ и ещё +♥ за выполненное пожелание.'));
+    body.append(el('p', 'zed-hint', 'Задание на шланг: какой напор она хочет в какой зоне. Правильный напор = +♥ и ещё +♥ за выполненное пожелание.'));
+    body.append(el('h4', '', 'Какой напор где'));
+    const zones = (d.zones ?? []).filter((z) => this.kindOf(z) !== 'face');
+    if (!zones.length) body.append(el('p', 'zed-hint', 'Сначала добавь зоны во вкладке «Зоны».'));
+    for (const z of zones) {
+      const row = el('div', 'zed-row');
+      const name = btn(z.id, () => { this.sel = z; this.tab = 'zones'; this.render(); }, z === this.sel ? 'on' : '');
+      name.style.minWidth = '120px';
+      row.append(name, select(PRESS, z.want ?? 0, (i) => { z.want = (i || undefined) as Pressure | undefined; this.sel = z; this.changed(true); }));
+      body.append(row);
+    }
+    body.append(el('h4', '', 'Фразы'));
     body.append(field('Текст пожелания (карточка и её фраза)', lpair(w.text, (v) => { w.text = v ?? { ru: '', en: '' }; this.changed(); })));
     body.append(field('Слишком слабо (без ♥)', list(w.soft, (v) => { w.soft = v ?? []; this.changed(); })));
     body.append(field('Слишком сильно (−♥ первый раз)', list(w.hard, (v) => { w.hard = v ?? []; this.changed(); })));
@@ -371,7 +382,7 @@ export class ZoneEditor {
 .zed h4{margin:8px 0 0;font:600 13px Rubik,sans-serif;color:#fff}
 .zed-hint,.zed-note{margin:0;color:#9a9aa2;font-size:12px;line-height:1.4}.zed-note{padding:12px}
 .zed-list{display:flex;flex-direction:column;gap:4px}
-.zed-line{display:grid;grid-template-columns:1fr 1fr auto;gap:4px}
+.zed-line{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:4px}.zed-line input{min-width:0}
 .zed ol{margin:0;padding-left:18px;line-height:1.5;color:#c9c9cf}.zed code{color:#ffd24a}
 .zed-labels{position:fixed;inset:0;pointer-events:none;z-index:40}
 .zed-labels span{position:absolute;transform:translate(-50%,-50%);padding:2px 7px;border-radius:9px;background:#000b;color:#fff;font:11px Rubik,sans-serif;white-space:nowrap}
