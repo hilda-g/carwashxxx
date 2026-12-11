@@ -35,6 +35,8 @@ export class ZoneEditor {
   private sel: Zone | null = null;
   private tab: Tab = 'zones';
   private adding = false;
+  /** the next click on her body moves the selected zone there */
+  private placing = false;
   private drag: Zone | null = null;
   private dirty = false;
   private raf = 0;
@@ -142,6 +144,11 @@ export class ZoneEditor {
       zones.push(z); this.sel = z; this.adding = false; this.tab = 'zones';
       this.stop(e); this.changed(true); return;
     }
+    if (this.placing && body && this.sel && this.sel.at !== 'head') {
+      const H = h.robot.height;
+      this.sel.at = [r3(body.x / H), r3(body.y / H), r3(body.z / H)];
+      this.placing = false; this.stop(e); this.changed(true); return;
+    }
     if (best) {
       this.sel = best; this.tab = 'zones';
       if (best.at !== 'head') this.drag = best;
@@ -150,7 +157,17 @@ export class ZoneEditor {
     if (body) { this.stop(e); return; } // clicks on her never wash while the editor is open
   };
   private onMove = (e: PointerEvent) => {
-    if (!this.drag) return;
+    if (!this.drag) {
+      // a hand over a sphere you can grab
+      const h = this.hooks();
+      if (e.target === h.canvas && h.robot) {
+        this.rayAt(e);
+        const over = [...this.spheres].some(([z, m]) => z.at !== 'head' && this.ray.ray.intersectsSphere(new THREE.Sphere(m.position, m.scale.x)));
+        h.canvas.style.cursor = this.adding || this.placing ? 'crosshair' : over ? 'grab' : '';
+      }
+      return;
+    }
+    this.hooks().canvas.style.cursor = 'grabbing';
     const h = this.rayAt(e), p = this.bodyHit(h);
     if (!p || !h.robot) return;
     const H = h.robot.height;
@@ -236,6 +253,22 @@ export class ZoneEditor {
     if (!z) { body.append(el('p', 'zed-note', 'Выбери зону (клик по шару на ней или по кнопке выше) или добавь новую.')); return; }
 
     body.append(field('id (для голоса и файлов)', input(z.id, (v) => { z.id = v.trim() || z.id; this.changed(); })));
+    if (z.at !== 'head') {
+      // moving: drag the sphere over her, or "Переставить" and click her, or nudge / type the numbers
+      const at = z.at;
+      body.append(el('p', 'zed-hint', 'Двигать: перетащи шар мышкой по телу, или «Переставить» и клик по ней, или стрелками ниже (шаг 1% роста).'));
+      const mv = el('div', 'zed-row');
+      mv.append(btn(this.placing ? 'Кликни по ней…' : 'Переставить', () => { this.placing = !this.placing; this.adding = false; this.render(); }, this.placing ? 'on' : ''));
+      const nudge = (i: 0 | 1 | 2, d: number) => () => { at[i] = r3(at[i] + d); this.changed(true); };
+      for (const [i, lo, hi, name] of [[0, '←', '→', 'X'], [1, '↓', '↑', 'Y'], [2, 'назад', 'вперёд', 'Z']] as const) {
+        const g = el('span', 'zed-row');
+        const num = input(String(at[i]), (v) => { const n = Number(v); if (Number.isFinite(n)) { at[i] = r3(n); this.changed(); } });
+        num.style.width = '64px';
+        g.append(el('small', '', name), btn(lo, nudge(i, -0.01)), num, btn(hi, nudge(i, 0.01)));
+        mv.append(g);
+      }
+      body.append(mv);
+    }
     body.append(field('Название в заданиях', lpair(z.name, (v) => { z.name = v; this.changed(); })));
     const kind = select(['обычная', 'секрет', 'лицо (позиция — по глазам)'], ['normal', 'secret', 'face'].indexOf(this.kindOf(z)), (i) => {
       const k = (['normal', 'secret', 'face'] as Kind[])[i];
