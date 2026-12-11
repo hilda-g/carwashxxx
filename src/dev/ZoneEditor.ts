@@ -339,7 +339,7 @@ export class ZoneEditor {
   private slapsTab(body: HTMLElement, d: CarDef) {
     body.append(el('p', 'zed-hint', 'Пусто = общие фразы игры. После того как она завелась, берутся фразы из колонки «Завелась» (если пусто — из «Не завелась»).'));
     const s = (d.slap ??= {});
-    const groups: [keyof SlapSet, string][] = [['face', 'По лицу (−♥ первый раз)'], ['like', 'Первый шлепок по зоне (+♥)'], ['again', 'Повторный по той же зоне'], ['miss', 'Мимо зон']];
+    const groups: [keyof SlapSet, string][] = [['face', 'По лицу, первый раз (−♥)'], ['knock', 'По лицу снова — БАМ, отбрасывает (−♥)'], ['like', 'Первый шлепок по зоне (+♥)'], ['again', 'Повторный по той же зоне'], ['miss', 'Мимо зон']];
     for (const [k, name] of groups) {
       body.append(el('h4', '', name));
       body.append(field('Не завелась', list(s[k], (v) => { s[k] = v; this.changed(); })));

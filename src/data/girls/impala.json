@@ -33,79 +33,110 @@
         "hose": [
           {
             "ru": "Ай! Не в лицо, нахал! Целься ниже.",
-            "en": "Ow! Not in the face, cheeky! Aim lower."
+            "en": "Ow! Not the face, you brute! Aim lower."
           }
         ],
         "cloth": [
           {
             "ru": "Ммм… нежнее, сладкий.",
-            "en": "Mmm… gentler, sweetie."
+            "en": "Mmm… gentler, sugar."
           },
           {
             "ru": "Вот так… не останавливайся.",
-            "en": "Like that… don't stop."
+            "en": "Just like that… don't stop."
           },
           {
             "ru": "Хватит, а то растаю прямо тут.",
-            "en": "Stop, or I'll melt right here."
+            "en": "Enough, or I'll melt right here."
           }
         ]
-      }
+      },
+      "name": {
+        "ru": "Лицо",
+        "en": "Face"
+      },
+      "slap": {}
     },
     {
       "id": "lights",
       "want": 3,
       "at": [
-        0.07,
-        0.5,
-        0.26
+        0.034,
+        0.559,
+        0.267
       ],
       "r": 0.12,
       "lines": {
-        "any": [
+        "hose": [
+          {
+            "ru": "Да! Вот так — на полную!",
+            "en": "Yes! Like that — full blast!"
+          },
+          {
+            "ru": "Ммм, они аж засияли… ещё!",
+            "en": "Mmm, look at them shine… more!"
+          },
+          {
+            "ru": "Всё, ослепительно. Ты меня балуешь.",
+            "en": "There — dazzling. You spoil me."
+          }
+        ],
+        "cloth": [
           {
             "ru": "Нравятся мои фары, да?",
             "en": "Like my headlights, huh?"
           },
           {
             "ru": "Раз уж положил на них руку — протри как следует.",
-            "en": "Since you've got your hand on them — polish them properly."
+            "en": "Since your hand's already there — polish them properly."
           },
           {
             "ru": "Всё, сияют… а ты покраснел.",
-            "en": "There, they're shining… and you're blushing."
+            "en": "There, they're gleaming… and you're blushing."
+          }
+        ]
+      },
+      "name": {
+        "ru": "Фары",
+        "en": "Headlights"
+      },
+      "slap": {
+        "off": [
+          {
+            "ru": "Ох! За фары — по рукам… шучу. Почти.",
+            "en": "Oh! Hands off the headlights… kidding. Almost."
+          }
+        ],
+        "on": [
+          {
+            "ru": "Ммм… ещё раз так — и я включу дальний свет.",
+            "en": "Mmm… do that again and I'll switch to high beams."
           }
         ]
       }
     },
     {
-      "id": "thighs",
+      "id": "thighs2",
       "want": 1,
       "at": [
-        -0.12,
-        0.33,
-        0.2
+        -0.037,
+        0.353,
+        -0.349
       ],
       "r": 0.13,
       "lines": {
-        "sponge": [
-          {
-            "ru": "Хи-хи! Щекотно… ещё!",
-            "en": "Hee-hee! That tickles… more!"
-          },
-          {
-            "ru": "Ладно… ещё чуть-чуть выше.",
-            "en": "Okay… a little higher."
-          }
-        ],
         "hose": [
           {
             "ru": "Ах! Холодная!.. А теперь горячо.",
-            "en": "Ah! Cold!.. and now it's hot."
+            "en": "Ah! Cold!.. And now it's hot."
           },
           {
             "ru": "Мурашки по всему кузову…",
             "en": "Goosebumps all over my body…"
+          },
+          {
+            "ru": "Нежнее… я же щекотки боюсь. Хи-хи.",
+            "en": "Gentler… I'm ticklish, remember. Hee-hee."
           }
         ],
         "cloth": [
@@ -116,6 +147,28 @@
           {
             "ru": "Ты специально так медленно? Мне нравится.",
             "en": "Going slow on purpose? I like it."
+          },
+          {
+            "ru": "Ладно… ещё чуть-чуть выше. Шучу!",
+            "en": "Fine… a little higher. Kidding!"
+          }
+        ]
+      },
+      "name": {
+        "ru": "Бёдра",
+        "en": "Thighs"
+      },
+      "slap": {
+        "off": [
+          {
+            "ru": "Ах ты наглец!.. Ещё.",
+            "en": "Why, you cheeky thing!.. Again."
+          }
+        ],
+        "on": [
+          {
+            "ru": "Ммм-ах… вот это я понимаю — обслуживание.",
+            "en": "Mmm-ah… now that's what I call service."
           }
         ]
       }
@@ -123,21 +176,157 @@
     {
       "id": "rear",
       "at": [
-        -0.1,
-        0.39,
-        -0.3
+        -0.209,
+        0.228,
+        -0.156
       ],
-      "r": 0.11,
+      "r": 0.09,
       "secret": true,
       "lines": {
-        "any": [
+        "hose": [
           {
             "ru": "Ой… туда меня ещё никто не мыл.",
-            "en": "Oh… nobody's ever washed me there."
+            "en": "Oh… no one's ever washed me there."
           },
           {
             "ru": "Ну ты и дотошный… продолжай.",
             "en": "Aren't you thorough… keep going."
+          },
+          {
+            "ru": "Ах… всё, всё, я вся горю.",
+            "en": "Ah… alright, alright, I'm on fire."
+          }
+        ],
+        "cloth": [
+          {
+            "ru": "Ммм… туда — только нежно.",
+            "en": "Mmm… there — only gently."
+          },
+          {
+            "ru": "Ты знаешь, где у девочки секреты…",
+            "en": "You know where a girl keeps her secrets…"
+          },
+          {
+            "ru": "Хватит, иначе я за себя не ручаюсь.",
+            "en": "Stop, or I won't answer for myself."
+          }
+        ]
+      },
+      "name": {
+        "ru": "Секрет",
+        "en": "Secret"
+      },
+      "slap": {
+        "off": [
+          {
+            "ru": "АХ!.. Ты… ты что себе позволяешь?.. Мне понравилось.",
+            "en": "AH!.. How… how dare you?.. I liked it."
+          }
+        ],
+        "on": [
+          {
+            "ru": "А-АХ!.. Ещё раз — и я не заглохну до утра.",
+            "en": "A-AH!.. Do that again and I won't stall till morning."
+          }
+        ]
+      }
+    },
+    {
+      "id": "lights2",
+      "at": [
+        0.247,
+        0.568,
+        0.21
+      ],
+      "r": 0.1,
+      "lines": {
+        "hose": [
+          {
+            "ru": "И эти тоже! Мощнее, не жалей.",
+            "en": "These too! Harder, don't hold back."
+          },
+          {
+            "ru": "Ах… все четыре горят. Из-за тебя.",
+            "en": "Ah… all four are burning. Because of you."
+          },
+          {
+            "ru": "Хватит, а то я тебя ослеплю.",
+            "en": "Enough, or I'll blind you."
+          }
+        ],
+        "cloth": [
+          {
+            "ru": "Ммм, вторая пара тоже ждёт внимания.",
+            "en": "Mmm, the second pair wants attention too."
+          },
+          {
+            "ru": "Медленно… по кругу… да.",
+            "en": "Slowly… in circles… yes."
+          },
+          {
+            "ru": "Всё-всё, сияют. Довольна.",
+            "en": "Alright, alright, they shine. I'm pleased."
+          }
+        ]
+      },
+      "name": {
+        "ru": "Фары",
+        "en": "Headlights"
+      },
+      "slap": {
+        "off": [
+          {
+            "ru": "Эй! Это мои лучшие фары, между прочим.",
+            "en": "Hey! Those are my best lights, you know."
+          }
+        ],
+        "on": [
+          {
+            "ru": "Ах… от тебя у меня все фары моргают.",
+            "en": "Ah… you make all my lights flicker."
+          }
+        ]
+      }
+    },
+    {
+      "id": "zone6",
+      "at": [
+        -0.449,
+        0.377,
+        -0.086
+      ],
+      "r": 0.1,
+      "lines": {
+        "any": [
+          {
+            "ru": "Бочок тоже хочет ласки.",
+            "en": "My side wants some love too."
+          },
+          {
+            "ru": "Ммм, вдоль хрома… да.",
+            "en": "Mmm, along the chrome… yes."
+          },
+          {
+            "ru": "Всё, блестит. Двигайся дальше, красавчик.",
+            "en": "There, it shines. Move along, handsome."
+          }
+        ]
+      },
+      "name": {
+        "ru": "Бок",
+        "en": "Side"
+      },
+      "slap": {
+        "off": [
+          {
+            "ru": "Эй! Аккуратнее с хромом.",
+            "en": "Hey! Careful with the chrome."
+          }
+        ],
+        "on": [
+          {
+            "ru": "Ммм… а ты знаешь, как меня завести снова.",
+            "en": "Mmm… you know how to rev me up again."
           }
         ]
       }
@@ -182,5 +371,94 @@
       "ru": "Ну всё, нахал, остынь.",
       "en": "That's it, cheeky, cool off."
     }
-  ]
+  ],
+  "about": "Импи — Импала 60-х: длинная, лакированная, хром и четыре фары на «груди». Кокетка старой школы, пин-ап, знает, что хороша, и любит, когда на неё смотрят. Сначала делает вид, что спешит и что ей всё равно, по ходу мойки тает. Флиртует первой: «красавчик», «сладкий», «нахал»; дразнит и командует игриво, многоточия и «ммм», намёки без пошлости. Гордится фарами (любит мощный напор), боится щекотки на бёдрах (любит нежно). Шлепки: по фарам и бёдрам — горячий флирт, по попке — самое горячее «ах»; по лицу — нельзя: первый раз предупреждает, второй — отшвыривает. Заведённая (10 ♥) — мурлычет, реагирует откровеннее и жарче.",
+  "slap": {
+    "face": [
+      {
+        "ru": "Эй! По лицу — нельзя. Ещё раз — пожалеешь.",
+        "en": "Hey! Not the face. Do it again and you'll regret it."
+      }
+    ],
+    "knock": [
+      {
+        "ru": "БАМ! Я же предупреждала, нахал!",
+        "en": "BAM! I warned you, you brute!"
+      },
+      {
+        "ru": "Отлетел? Вот и остынь там.",
+        "en": "Flying, are we? Cool off over there."
+      }
+    ],
+    "like": [
+      {
+        "ru": "Ох! Смелый какой…",
+        "en": "Oh! Aren't you bold…"
+      },
+      {
+        "ru": "Ммм, звонко. Мне нравится.",
+        "en": "Mmm, what a smack. I like it."
+      }
+    ],
+    "again": [
+      {
+        "ru": "Опять? Ты во вкус вошёл.",
+        "en": "Again? You've got a taste for it."
+      },
+      {
+        "ru": "Ну-ну, не увлекайся, сладкий.",
+        "en": "Easy now, don't get carried away, sugar."
+      }
+    ],
+    "miss": [
+      {
+        "ru": "Мимо, красавчик. Целься лучше.",
+        "en": "Missed, handsome. Aim better."
+      },
+      {
+        "ru": "Это что, массаж?",
+        "en": "Was that meant to be a massage?"
+      }
+    ],
+    "ignited": {
+      "face": [
+        {
+          "ru": "Даже заведённая — по лицу не дам!",
+          "en": "Revved up or not — not the face!"
+        }
+      ],
+      "knock": [
+        {
+          "ru": "БАМ! Мотор мотором, а лицо — святое.",
+          "en": "BAM! Engine's hot, but the face is sacred."
+        }
+      ],
+      "like": [
+        {
+          "ru": "Ммм-ах… ещё, я вся урчу.",
+          "en": "Mmm-ah… more, I'm purring all over."
+        },
+        {
+          "ru": "Ах! Вот так… прямо в самое сердце мотора.",
+          "en": "Ah! Like that… right into the heart of my engine."
+        }
+      ],
+      "again": [
+        {
+          "ru": "Ещё… и ещё… не останавливайся.",
+          "en": "More… and more… don't stop."
+        },
+        {
+          "ru": "Ты меня с ума сведёшь, нахал.",
+          "en": "You'll drive me wild, you brute."
+        }
+      ],
+      "miss": [
+        {
+          "ru": "Мимо… а я уже вся в ожидании.",
+          "en": "Missed… and I was all a-quiver."
+        }
+      ]
+    }
+  }
 }

@@ -857,7 +857,20 @@ export class WashGame implements PointerClaim {
       this.orbit.shake(0.004);
       const out = this.active === 'robot' ? this.reactions.slap(p, this.time, this.ignitedAt > 0) : null;
       if (out) this.showReaction(out, this.time);
+      if (out?.knock) this.knockBack();
     });
+  }
+
+  /** BAM: she shoves the player away — a hard shake, a red flash, the camera thrown back, the glove dropped */
+  private knockBack() {
+    audio.land();
+    this.orbit.shake(0.08);
+    this.orbit.radius = Math.min(8, this.orbit.radius + 2.2);
+    const f = this.ui.flash;
+    f.style.background = '#ff1f2f'; f.style.opacity = '0.45';
+    setTimeout(() => { f.style.opacity = '0'; setTimeout(() => { f.style.background = ''; }, 400); }, 140);
+    this.life?.reactTo(false, this.time);
+    this.slapMode = false; this.updateTools();
   }
 
   private updateTools() {

@@ -28,7 +28,8 @@ export interface Zone {
 }
 
 /** slap lines: the face, a spot's first slap, the same spot again, no spot at all */
-export interface SlapSet { face?: L[]; like?: L[]; again?: L[]; miss?: L[] }
+/** knock: the face slapped again — she throws the player back (BAM) */
+export interface SlapSet { face?: L[]; knock?: L[]; like?: L[]; again?: L[]; miss?: L[] }
 /** her slap lines; `ignited` takes over once ten hearts have started her up (missing ones fall back) */
 export interface SlapLines extends SlapSet { ignited?: SlapSet }
 
@@ -111,7 +112,10 @@ export interface CarDef {
  * Her character (lines, touch zones, wishes, slaps) lives in src/data/girls/<id>.json, written by the zone
  * editor (?dev, the ✎ button); this file keeps the technical side of each car.
  */
-export type Girl = Pick<CarDef, 'lines' | 'zones' | 'wishes' | 'tooMuch' | 'slap'>;
+export type Girl = Pick<CarDef, 'lines' | 'zones' | 'wishes' | 'tooMuch' | 'slap'> & {
+  /** her character in a few lines (who she is, how she talks, what she likes): the brief the lines are written from */
+  about?: string;
+};
 const GIRLS = import.meta.glob<Girl>('./girls/*.json', { eager: true, import: 'default' });
 export const girlOf = (id: string): Girl => GIRLS[`./girls/${id}.json`] ?? { lines: {} };
 

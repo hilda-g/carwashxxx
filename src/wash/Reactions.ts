@@ -19,6 +19,8 @@ export interface ReactionOut {
   /** her hose wish for this spot met for the first time */
   wish: boolean;
   tool: Tool | 'hand';
+  /** she throws the player back (the face slapped again) */
+  knock?: boolean;
 }
 
 const DWELL = 0.6;      // seconds of contact before she reacts
@@ -30,11 +32,15 @@ const WISH_CD = 3.5;
 const SLAP_CD = 4;      // seconds between two slap lines that cost or give nothing
 
 /** what she says to a slap (generic; a car can bring her own with `slap` in cars.ts) */
-const SLAP: { face: L[]; like: L[]; again: L[]; miss: L[] } = {
+const SLAP: { face: L[]; knock: L[]; like: L[]; again: L[]; miss: L[] } = {
   face: [
     { ru: 'Ай! По лицу — нельзя!', en: 'Ow! Not the face!' },
     { ru: 'Ты с ума сошёл?! Ещё раз — и перееду.', en: "Are you mad?! Once more and I'll run you over." },
     { ru: 'Это было грубо. Очень грубо.', en: 'That was rude. Very rude.' },
+  ],
+  knock: [
+    { ru: 'Я же сказала — НЕ по лицу!', en: 'I said NOT the face!' },
+    { ru: 'Пошёл вон!', en: 'Back off!' },
   ],
   like: [
     { ru: 'Ох! Какой смелый…', en: 'Oh! Aren\'t you bold…' },
@@ -85,6 +91,7 @@ export class Reactions {
   private slapFace = false;
   private slapN = 0;
   private lastSlap = -99;
+  private lastKnock = -99;
   private slapLines: SlapLines = SLAP;
 
   /** zones in world space for a robot standing at her rest pose */
@@ -143,14 +150,21 @@ export class Reactions {
     // her own lines for this state (started up or not), then her general ones, then the generic ones
     const own = this.slapLines, on = ignited ? own.ignited ?? {} : {};
     const set = (k: keyof typeof SLAP) => (on[k]?.length ? on[k]! : own[k]?.length ? own[k]! : SLAP[k]);
-    const L = { face: set('face'), like: set('like'), again: set('again'), miss: set('miss') };
+    const L = { face: set('face'), knock: set('knock'), like: set('like'), again: set('again'), miss: set('miss') };
     const pick = (list: L[]) => list[this.slapN++ % list.length];
     const face = !!inside && (inside.z.id === 'face' || inside.z.at === 'head');
-    let line: L, hearts = 0, voice: string;
+    let line: L, hearts = 0, voice: string, knock = false;
     if (face) {
-      hearts = this.slapFace ? 0 : -1;
+      if (!this.slapFace) {
+        // the first time: a warning that costs a heart
+        hearts = -1; line = pick(L.face); voice = 'react_slap_face';
+      } else {
+        // again: BAM, she throws you back (a heart each time, at most every few seconds)
+        hearts = time - this.lastKnock > 3 ? -1 : 0;
+        this.lastKnock = time; knock = true;
+        line = pick(L.knock); voice = 'react_slap_knock';
+      }
       this.slapFace = true;
-      line = pick(L.face); voice = 'react_slap_face';
     } else if (inside && !this.slapped.has(inside.z.id)) {
       this.slapped.add(inside.z.id);
       hearts = 1;
@@ -162,7 +176,7 @@ export class Reactions {
     }
     this.lastSlap = this.lastAny = time;
     this.hearts = Math.max(0, this.hearts + hearts);
-    return { line: tr(line), voice, at: hit.clone(), hearts, secret: false, wish: false, tool: 'hand' };
+    return { line: tr(line), voice, at: hit.clone(), hearts, secret: false, wish: false, tool: 'hand', knock };
   }
 
   /** call every frame; `hit` = where the working tool touches her, or null; `pressure` = hose setting */
