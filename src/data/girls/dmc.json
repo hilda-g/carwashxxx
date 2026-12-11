@@ -1,4 +1,5 @@
 {
+  "about": "Делла — гостья из будущего: элегантная ретрофутуристка из 80-х и 2085-го одновременно. Иронично-чувственная, говорит про временные парадоксы, 88 миль в час, 1,21 гигаватта, поток времени, контуры и схемы. Крылья-двери — мощно. Попа: одна сторона мощно, другая мягко. Бёдра и грудь — средне. Временной контур (timecore) — секрет, заводит её невероятно. Заведённая — по ней бегут разряды тока: искры, «я под напряжением», «ты меня бьёшь током». Чувственная, но с юмором.",
   "lines": {
     "start": {
       "ru": "Я прилетела из будущего. Там мойки хуже. Покажи, на что способно прошлое.",
@@ -42,15 +43,23 @@
             "en": "Mmm… warm twentieth-century hands."
           },
           {
-            "ru": "Это нежнее, чем в будущем.",
-            "en": "That's gentler than in the future."
+            "ru": "В будущем так нежно не умеют.",
+            "en": "They can't do it this gently in the future."
+          },
+          {
+            "ru": "Готово. Лицо — хоть на обложку 1985-го.",
+            "en": "Done. My face is fit for a 1985 cover."
           }
         ]
-      }
+      },
+      "name": {
+        "ru": "Лицо",
+        "en": "Face"
+      },
+      "slap": {}
     },
     {
       "id": "wings",
-      "want": 3,
       "at": [
         -0.155,
         0.685,
@@ -58,71 +67,471 @@
       ],
       "r": 0.15,
       "lines": {
-        "any": [
+        "hose": [
           {
-            "ru": "Мои крылья-двери… осторожно, они чувствительные.",
-            "en": "My gullwing doors… careful, they're sensitive."
+            "ru": "Мощнее! Мои крылья любят напор на 88 милях.",
+            "en": "Harder! My wings love pressure at 88 miles."
           },
           {
             "ru": "Ах… они сами раскрываются.",
-            "en": "Ah… they open by themselves."
+            "en": "Ah… they open on their own."
           },
           {
-            "ru": "Хватит, а то я взлечу!",
-            "en": "Stop, or I'll take off!"
+            "ru": "Да-а… ещё пара гигаватт — и я взлечу.",
+            "en": "Yesss… a couple more gigawatts and I'll take off."
+          }
+        ],
+        "cloth": [
+          {
+            "ru": "Мои крылья-двери… осторожно, они чувствительные.",
+            "en": "My gull-wing doors… careful, they're sensitive."
+          },
+          {
+            "ru": "Ммм… по ним бегут мурашки из будущего.",
+            "en": "Mmm… goosebumps from the future."
+          },
+          {
+            "ru": "Ты вскрыл меня, как дверь Делореана.",
+            "en": "You opened me up like a DeLorean door."
           }
         ]
-      }
+      },
+      "name": {
+        "ru": "Крылья",
+        "en": "Wings"
+      },
+      "slap": {
+        "off": [
+          {
+            "ru": "Ох! Мои крылья дрогнули. Ещё раз — и я распахнусь.",
+            "en": "Oh! My wings trembled. Again and I'll spread them wide."
+          }
+        ],
+        "on": [
+          {
+            "ru": "Ах! Искры по крыльям… я под напряжением, милый.",
+            "en": "Ah! Sparks on my wings… I'm live, darling."
+          }
+        ]
+      },
+      "want": 3
     },
     {
       "id": "rear",
-      "want": 1,
       "at": [
-        0.085,
-        0.34,
-        0.165
+        0.064,
+        0.212,
+        0.007
       ],
-      "r": 0.12,
+      "r": 0.05,
       "lines": {
-        "any": [
+        "hose": [
           {
-            "ru": "Мои стоп-сигналы загорелись. Догадайся почему.",
-            "en": "My brake lights are on. Guess why."
+            "ru": "Сильнее! Мои стоп-сигналы загорелись.",
+            "en": "Harder! My brake lights just came on."
           },
           {
+            "ru": "Ах… разгоняешь меня до 88.",
+            "en": "Ah… you're taking me up to 88."
+          },
+          {
+            "ru": "Ох… ещё — и я исчезну в огненном следе.",
+            "en": "Oh… more and I'll vanish in a trail of fire."
+          }
+        ],
+        "cloth": [
+          {
             "ru": "Продолжай… в будущем это запрещено.",
-            "en": "Go on… this is forbidden in the future."
+            "en": "Keep going… this is illegal in the future."
+          },
+          {
+            "ru": "Ммм… жёстко и точно, как ракетный ускоритель.",
+            "en": "Mmm… hard and precise, like a rocket booster."
+          },
+          {
+            "ru": "Мои фонари горят. Догадайся почему.",
+            "en": "My lights are on. Guess why."
           }
         ]
-      }
+      },
+      "secret": true,
+      "name": {
+        "ru": "Попа",
+        "en": "Rear"
+      },
+      "slap": {
+        "off": [
+          {
+            "ru": "Ах! Стоп-сигналы мигнули. Это «ещё».",
+            "en": "Ah! My brake lights blinked. That means \"more\"."
+          }
+        ],
+        "on": [
+          {
+            "ru": "А-ах! Разряд прямо до контура… ещё!",
+            "en": "A-ah! A jolt right to my core… again!"
+          }
+        ]
+      },
+      "want": 3
     },
     {
       "id": "timecore",
       "at": [
-        0.02,
-        0.5,
-        -0.15
+        -0.032,
+        0.658,
+        -0.011
       ],
       "r": 0.07,
       "secret": true,
       "lines": {
-        "any": [
+        "hose": [
           {
-            "ru": "Ты нашёл мой временной контур… теперь у меня скачет время.",
-            "en": "You found my time circuit… now my time is skipping."
+            "ru": "Ты нашёл мой временной контур… А-ах!",
+            "en": "You found my time circuit… A-ah!"
           },
           {
             "ru": "Ещё секунда — и я в другом веке.",
             "en": "One more second and I'm in another century."
+          },
+          {
+            "ru": "Да-а… все мои 1,21 гигаватта — твои!",
+            "en": "Yesss… all my 1.21 gigawatts are yours!"
+          }
+        ],
+        "cloth": [
+          {
+            "ru": "Ох… никто не касался его со времён создания.",
+            "en": "Oh… nobody's touched it since I was built."
+          },
+          {
+            "ru": "Медленно… у меня скачет время… ммм.",
+            "en": "Slowly… my time is skipping… mmm."
+          },
+          {
+            "ru": "Стоп… или я взорвусь вспышкой прямо здесь.",
+            "en": "Stop… or I'll burst into a flash right here."
+          }
+        ]
+      },
+      "name": {
+        "ru": "Временной контур",
+        "en": "Time core"
+      },
+      "slap": {
+        "off": [
+          {
+            "ru": "А-ах! Ты ударил прямо в поток…",
+            "en": "A-ah! You hit right in the flux…"
+          }
+        ],
+        "on": [
+          {
+            "ru": "А-а-ах! Молния по всему корпусу! Ещё!",
+            "en": "A-a-ah! Lightning through my whole body! Again!"
           }
         ]
       }
+    },
+    {
+      "id": "rear2",
+      "at": [
+        -0.086,
+        0.248,
+        -0.008
+      ],
+      "r": 0.07,
+      "secret": true,
+      "lines": {
+        "hose": [
+          {
+            "ru": "Нежнее… эта сторона из восьмидесятых.",
+            "en": "Gentler… this side is from the eighties."
+          },
+          {
+            "ru": "Ммм… мягко, как винил.",
+            "en": "Mmm… soft as vinyl."
+          },
+          {
+            "ru": "Медленно… я хочу запомнить этот момент во всех временах.",
+            "en": "Slowly… I want to remember this moment in every timeline."
+          }
+        ],
+        "cloth": [
+          {
+            "ru": "Ох… тут тихонько.",
+            "en": "Oh… quietly here."
+          },
+          {
+            "ru": "Как медленный танец на выпускном 1955-го.",
+            "en": "Like a slow dance at the 1955 prom."
+          },
+          {
+            "ru": "Ммм… ты умеешь быть нежным.",
+            "en": "Mmm… you know how to be gentle."
+          }
+        ]
+      },
+      "name": {
+        "ru": "Попа",
+        "en": "Rear"
+      },
+      "slap": {
+        "off": [
+          {
+            "ru": "Ой! Тут нежнее… но я не против.",
+            "en": "Oh! Gentler here… but I don't mind."
+          }
+        ],
+        "on": [
+          {
+            "ru": "Ммм… тёплая искра. Мне нравится.",
+            "en": "Mmm… a warm spark. I like it."
+          }
+        ]
+      },
+      "want": 1
+    },
+    {
+      "id": "thights",
+      "at": [
+        -0.149,
+        0.271,
+        0.212
+      ],
+      "r": 0.105,
+      "rude": [
+        "hose"
+      ],
+      "lines": {
+        "hose": [
+          {
+            "ru": "Эй! Тише, это не плазменная струя!",
+            "en": "Hey! Easy, it's not a plasma jet!"
+          },
+          {
+            "ru": "Средне… вот, идеально.",
+            "en": "Medium… there, perfect."
+          },
+          {
+            "ru": "Ммм… как будто время замедлилось.",
+            "en": "Mmm… like time slowed down."
+          }
+        ],
+        "cloth": [
+          {
+            "ru": "Плавно… да, вот так.",
+            "en": "Smoothly… yes, like that."
+          },
+          {
+            "ru": "Мои бёдра собраны по чертежам 2085 года. Нравятся?",
+            "en": "My thighs were built to 2085 blueprints. Like them?"
+          },
+          {
+            "ru": "Ох… у меня скачет время.",
+            "en": "Oh… my time is skipping."
+          }
+        ]
+      },
+      "name": {
+        "ru": "Бёдра",
+        "en": "Thighs"
+      },
+      "slap": {
+        "off": [
+          {
+            "ru": "Ох! Хлопок — как удар молнии по часовой башне.",
+            "en": "Oh! A slap like lightning hitting the clock tower."
+          }
+        ],
+        "on": [
+          {
+            "ru": "Ах… ток бежит по бёдрам. Ещё.",
+            "en": "Ah… current running down my thighs. Again."
+          }
+        ]
+      },
+      "want": 2
+    },
+    {
+      "id": "thights2",
+      "at": [
+        -0.045,
+        0.287,
+        -0.224
+      ],
+      "r": 0.12,
+      "lines": {
+        "hose": [
+          {
+            "ru": "И тут средне… ммм.",
+            "en": "Medium here too… mmm."
+          },
+          {
+            "ru": "Чувствуешь, как гудит поток?",
+            "en": "Feel the flux humming?"
+          },
+          {
+            "ru": "Так приятно, что хочется остаться в этом году.",
+            "en": "So nice I want to stay in this year."
+          }
+        ],
+        "cloth": [
+          {
+            "ru": "Ещё… медленно.",
+            "en": "More… slowly."
+          },
+          {
+            "ru": "Ты калибруешь меня точнее любого Дока.",
+            "en": "You calibrate me better than any Doc."
+          },
+          {
+            "ru": "Готово. Я сияю как 1,21 гигаватта.",
+            "en": "Done. I'm shining like 1.21 gigawatts."
+          }
+        ]
+      },
+      "name": {
+        "ru": "Бёдра",
+        "en": "Thighs"
+      },
+      "slap": {
+        "off": [
+          {
+            "ru": "Ох! Хлопок — как удар молнии по часовой башне.",
+            "en": "Oh! A slap like lightning hitting the clock tower."
+          }
+        ],
+        "on": [
+          {
+            "ru": "Ах… ток бежит по бёдрам. Ещё.",
+            "en": "Ah… current running down my thighs. Again."
+          }
+        ]
+      },
+      "want": 2
+    },
+    {
+      "id": "bust1",
+      "at": [
+        -0.276,
+        0.573,
+        -0.09
+      ],
+      "r": 0.07,
+      "lines": {
+        "hose": [
+          {
+            "ru": "Средне… о да.",
+            "en": "Medium… oh yes."
+          },
+          {
+            "ru": "Ммм… моё сердце бьётся на 88 ударах в минуту.",
+            "en": "Mmm… my heart's beating at 88 per minute."
+          },
+          {
+            "ru": "Ах… в будущем такого не делают.",
+            "en": "Ah… they don't do this in the future."
+          }
+        ],
+        "cloth": [
+          {
+            "ru": "Нежно, но уверенно…",
+            "en": "Gentle, but sure…"
+          },
+          {
+            "ru": "Ты разгоняешь мой реактор.",
+            "en": "You're revving up my reactor."
+          },
+          {
+            "ru": "Ох… я чувствую тебя во всех временах.",
+            "en": "Oh… I feel you in every timeline."
+          }
+        ]
+      },
+      "name": {
+        "ru": "Грудь",
+        "en": "Chest"
+      },
+      "slap": {
+        "off": [
+          {
+            "ru": "Ах! Смелый ты для прошлого века.",
+            "en": "Ah! Bold for last century."
+          }
+        ],
+        "on": [
+          {
+            "ru": "Ммм… искры прямо по груди. Не останавливайся.",
+            "en": "Mmm… sparks right across my chest. Don't stop."
+          }
+        ]
+      },
+      "want": 2
+    },
+    {
+      "id": "bust2",
+      "at": [
+        -0.279,
+        0.579,
+        0.029
+      ],
+      "r": 0.065,
+      "lines": {
+        "hose": [
+          {
+            "ru": "И здесь… ммм, ровно так.",
+            "en": "Here too… mmm, just like that."
+          },
+          {
+            "ru": "Ох… гигаватты прибывают.",
+            "en": "Oh… the gigawatts are rising."
+          },
+          {
+            "ru": "Ты знаешь, куда направить поток.",
+            "en": "You know where to aim the flow."
+          }
+        ],
+        "cloth": [
+          {
+            "ru": "Медленнее… да.",
+            "en": "Slower… yes."
+          },
+          {
+            "ru": "Мой хронометр сбился. Из-за тебя.",
+            "en": "My chronometer's off. Because of you."
+          },
+          {
+            "ru": "Ах… это парадокс: мне слишком хорошо.",
+            "en": "Ah… it's a paradox: I feel too good."
+          }
+        ]
+      },
+      "name": {
+        "ru": "Грудь",
+        "en": "Chest"
+      },
+      "slap": {
+        "off": [
+          {
+            "ru": "Ах! Смелый ты для прошлого века.",
+            "en": "Ah! Bold for last century."
+          }
+        ],
+        "on": [
+          {
+            "ru": "Ммм… искры прямо по груди. Не останавливайся.",
+            "en": "Mmm… sparks right across my chest. Don't stop."
+          }
+        ]
+      },
+      "want": 2
     }
   ],
   "wishes": {
     "text": {
-      "ru": "Крылья — мощно, как на 88 милях в час. А корму — нежно, она у меня из восьмидесятых.",
-      "en": "Wings — powerful, like at 88 miles per hour. The rear — gently, it's from the eighties."
+      "ru": "Крылья — мощно, как на 88 милях в час. Попу — с одной стороны мощно, с другой нежно. Бёдра и грудь — средне.",
+      "en": "Wings — hard, like at 88 miles per hour. My rear — hard on one side, gentle on the other. Thighs and chest — medium."
     },
     "soft": [
       {
@@ -158,5 +567,75 @@
       "ru": "Притормози, а то откатимся в каменный век.",
       "en": "Slow down or we'll roll back to the Stone Age."
     }
-  ]
+  ],
+  "slap": {
+    "face": [
+      {
+        "ru": "По лицу? Это временное преступление.",
+        "en": "The face? That's a time crime."
+      }
+    ],
+    "knock": [
+      {
+        "ru": "Разряд! Лети назад в 1955-й!",
+        "en": "Zap! Back to 1955 with you!"
+      },
+      {
+        "ru": "Гигаватт в ответ, милый.",
+        "en": "A gigawatt right back, darling."
+      }
+    ],
+    "like": [
+      {
+        "ru": "Ох… смело для твоего века.",
+        "en": "Oh… bold for your century."
+      }
+    ],
+    "again": [
+      {
+        "ru": "Ещё раз — и мы откроем новый таймлайн.",
+        "en": "Once more and we'll open a new timeline."
+      },
+      {
+        "ru": "Ммм, в будущем это вошло бы в историю.",
+        "en": "Mmm, in the future this would make history."
+      }
+    ],
+    "miss": [
+      {
+        "ru": "Мимо! Ты отстал лет на тридцать.",
+        "en": "Missed! You're thirty years behind."
+      }
+    ],
+    "ignited": {
+      "like": [
+        {
+          "ru": "Ах… искры по коже… ещё!",
+          "en": "Ah… sparks across my skin… again!"
+        },
+        {
+          "ru": "Ммм… я вся под током.",
+          "en": "Mmm… I'm all electric."
+        }
+      ],
+      "again": [
+        {
+          "ru": "Да! Ещё разряд!",
+          "en": "Yes! Another jolt!"
+        }
+      ],
+      "miss": [
+        {
+          "ru": "Мимо… а я так искрю для тебя.",
+          "en": "Missed… and I'm sparking for you."
+        }
+      ],
+      "knock": [
+        {
+          "ru": "Я под напряжением — не лезь к лицу!",
+          "en": "I'm live — keep away from my face!"
+        }
+      ]
+    }
+  }
 }
