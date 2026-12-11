@@ -180,6 +180,8 @@ export class ZoneEditor {
   // ---------------------------------------------------------------- loading and saving
 
   private loaded = '';
+  /** the girl whose file was read from disk; saving anyone else is refused (it would write a stale copy) */
+  private fresh = '';
   /** the file as loaded: fields the editor doesn't show are written back unchanged */
   private extra: Record<string, unknown> = {};
   /** take her character from the file on disk, so the editor always starts from what is saved */
@@ -191,7 +193,7 @@ export class ZoneEditor {
       const g = (await r.json()) as Girl;
       this.extra = { ...g }; // keeps what the editor doesn't edit (her `about` brief) for the next save
       d.lines = g.lines ?? {}; d.zones = g.zones; d.wishes = g.wishes; d.tooMuch = g.tooMuch; d.slap = g.slap;
-      this.dirty = false; this.status = `Загружено из src/data/girls/${d.id}.json`;
+      this.dirty = false; this.fresh = d.id; this.status = `Загружено из src/data/girls/${d.id}.json`;
       this.hooks().reapply(); this.render();
     } catch {
       this.status = 'Не удалось прочитать файл с диска — закрой окно игры и открой ярлык заново (нужен свежий сервер)';
@@ -211,6 +213,10 @@ export class ZoneEditor {
   }
   private async save() {
     const d = this.def; if (!d) return;
+    if (this.fresh !== d.id) {
+      this.status = 'Не сохраняю: файл не прочитан с диска, могу затереть свежие фразы. Закрой окно игры и открой ярлык заново.';
+      this.renderHeader(); return;
+    }
     this.status = 'Сохраняю…'; this.renderHeader();
     try {
       const r = await fetch(`/__girls/${d.id}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(this.girl(), null, 2) });
