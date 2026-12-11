@@ -1,4 +1,5 @@
 {
+  "about": "Паола — Пагани, очень страстная итальянка: карбон, подиум Милана, двенадцать цилиндров. Пылкая, театральная, вставляет итальянские словечки (amore, tesoro, ragazzo, bello, mamma mia, basta, perfetto). Влюбчивая и любвеобильная — отвечает на ласку жарко и сразу. Спойлер — её экстаз: мощный напор, а шлепки и полировка доводят до восторга. Грудь — средний напор, очень любвеобильна. Бёдра — мягкий массаж. Ноги не любит: трогать их и шлёпать — раздражает (−♥). Заведённая — горит, поёт мотором и признаётся в любви.",
   "lines": {
     "start": {
       "ru": "Осторожнее с моим карбоном, ragazzo… хотя нет — трогай смелее.",
@@ -15,6 +16,10 @@
     "polish": {
       "ru": "Полируй, пока не засияю, как на подиуме в Милане… и не спеши, amore.",
       "en": "Polish until I shine like a Milan runway… and don't rush, amore."
+    },
+    "finish": {
+      "ru": "Perfetto! Я сияю, как на подиуме. Ti amo, ragazzo… ну, почти.",
+      "en": "Perfetto! I shine like on the runway. Ti amo, ragazzo… well, almost."
     }
   },
   "zones": [
@@ -29,7 +34,7 @@
         "hose": [
           {
             "ru": "Ma che fai?! Мой макияж!",
-            "en": "Ma che fai?! My makeup!"
+            "en": "Ma che fai?! My make-up!"
           }
         ],
         "cloth": [
@@ -39,33 +44,74 @@
           },
           {
             "ru": "Ещё немного — и я тебя поцелую. Не шучу.",
-            "en": "A little more and I'll kiss you. Not kidding."
+            "en": "A little more and I'll kiss you. I'm not joking."
+          },
+          {
+            "ru": "Basta, amore, а то я растаю раньше финиша.",
+            "en": "Basta, amore, or I'll melt before the finish line."
           }
         ]
-      }
+      },
+      "name": {
+        "ru": "Лицо",
+        "en": "Face"
+      },
+      "slap": {}
     },
     {
       "id": "spoiler",
       "want": 3,
       "at": [
-        -0.3,
-        0.4,
-        0.03
+        -0.233,
+        0.389,
+        0.054
       ],
-      "r": 0.14,
+      "r": 0.055,
       "lines": {
-        "any": [
+        "hose": [
           {
-            "ru": "Мой знаменитый спойлер. Можешь любоваться… и трогать.",
-            "en": "My famous spoiler. You may admire it… and touch."
+            "ru": "Forte! Forte! Да, вот так!",
+            "en": "Forte! Forte! Yes, like that!"
           },
           {
-            "ru": "Bravo… ты знаешь, что делаешь.",
-            "en": "Bravo… you know what you're doing."
+            "ru": "Mamma mia… ещё сильнее, tesoro!",
+            "en": "Mamma mia… harder, tesoro!"
           },
           {
-            "ru": "Basta! А то мотор перегреется.",
-            "en": "Basta! Or my engine will overheat."
+            "ru": "Ах!.. Спойлер поднимается сам… это ты виноват!",
+            "en": "Ah!.. My spoiler is rising by itself… your fault!"
+          }
+        ],
+        "cloth": [
+          {
+            "ru": "Мой знаменитый спойлер. Трогай… смелее.",
+            "en": "My famous spoiler. Touch it… bolder."
+          },
+          {
+            "ru": "Sì… sì… не останавливайся, amore!",
+            "en": "Sì… sì… don't stop, amore!"
+          },
+          {
+            "ru": "А-ах! Perfetto! Я… я сейчас взлечу!",
+            "en": "A-ah! Perfetto! I… I'm about to take off!"
+          }
+        ]
+      },
+      "name": {
+        "ru": "Спойлер",
+        "en": "Spoiler"
+      },
+      "slap": {
+        "off": [
+          {
+            "ru": "Ах! Sì! Ещё, ещё, ragazzo!",
+            "en": "Ah! Sì! More, more, ragazzo!"
+          }
+        ],
+        "on": [
+          {
+            "ru": "А-а-ах! Mamma mia… двенадцать цилиндров поют твоё имя!",
+            "en": "A-a-ah! Mamma mia… twelve cylinders are singing your name!"
           }
         ]
       }
@@ -74,67 +120,365 @@
       "id": "thighs",
       "want": 1,
       "at": [
-        0.08,
+        -0.086,
         0.32,
-        0.13
+        0.184
       ],
       "r": 0.13,
       "lines": {
-        "sponge": [
-          {
-            "ru": "Ах! Щекотно, cretino… ещё!",
-            "en": "Ah! That tickles, cretino… more!"
-          },
-          {
-            "ru": "Ладно-ладно… чуть выше.",
-            "en": "Fine, fine… a little higher."
-          }
-        ],
         "hose": [
           {
+            "ru": "Piano, piano… тёплой водичкой.",
+            "en": "Piano, piano… warm water."
+          },
+          {
             "ru": "Холодно! Согрей меня взглядом.",
-            "en": "Cold! Warm me up with your eyes."
+            "en": "Cold! Warm me with your eyes."
+          },
+          {
+            "ru": "Basta… а то мурашки по всему карбону.",
+            "en": "Basta… goosebumps all over my carbon."
           }
         ],
         "cloth": [
           {
-            "ru": "Ммм… molto bene.",
-            "en": "Mmm… molto bene."
+            "ru": "Ммм… molto bene. Массаж — моя слабость.",
+            "en": "Mmm… molto bene. Massage is my weakness."
           },
           {
             "ru": "Нарочно так медленно? Perfetto.",
-            "en": "Slow on purpose? Perfetto."
+            "en": "So slow on purpose? Perfetto."
+          },
+          {
+            "ru": "Ах… ещё минута — и я твоя навсегда.",
+            "en": "Ah… one more minute and I'm yours forever."
+          }
+        ]
+      },
+      "name": {
+        "ru": "Бёдра",
+        "en": "Thighs"
+      },
+      "slap": {
+        "off": [
+          {
+            "ru": "Ай! Cretino… ну ладно, ещё разок.",
+            "en": "Ow! Cretino… oh fine, once more."
+          }
+        ],
+        "on": [
+          {
+            "ru": "Ммм… ещё, и я спою тебе арию.",
+            "en": "Mmm… again, and I'll sing you an aria."
           }
         ]
       }
     },
     {
-      "id": "soles",
+      "id": "leg2",
       "at": [
-        -0.1,
-        0.08,
-        -0.12
+        -0.379,
+        0.092,
+        0.056
       ],
-      "r": 0.13,
-      "secret": true,
+      "r": 0.1,
       "lines": {
-        "any": [
+        "hose": [
           {
-            "ru": "Мои ступни?.. Ох, это так интимно…",
-            "en": "My soles?.. Oh, that's so intimate…"
+            "ru": "Мои ступни?.. Нет-нет, это слишком.",
+            "en": "My feet?.. No, no, that's too much."
           },
           {
-            "ru": "Никому не рассказывай, amore.",
-            "en": "Don't tell anyone, amore."
+            "ru": "Не задерживайся тут, amore.",
+            "en": "Don't linger here, amore."
+          },
+          {
+            "ru": "Basta. Ноги чистые.",
+            "en": "Basta. My legs are clean."
+          }
+        ],
+        "cloth": [
+          {
+            "ru": "Тряпкой по ногам?! Ma dai!",
+            "en": "A cloth on my legs?! Ma dai!"
+          },
+          {
+            "ru": "Нет. Ни за что.",
+            "en": "No. Never."
+          },
+          {
+            "ru": "Всё, я обиделась. На минуту.",
+            "en": "That's it, I'm offended. For a minute."
+          }
+        ]
+      },
+      "name": {
+        "ru": "Ноги",
+        "en": "Legs"
+      },
+      "slap": {
+        "off": [
+          {
+            "ru": "Ноги?! Ma sei pazzo? Не трогай!",
+            "en": "My legs?! Ma sei pazzo? Hands off!"
+          }
+        ],
+        "on": [
+          {
+            "ru": "Даже заведённая — ноги не трогать!",
+            "en": "Revved up or not — don't touch my legs!"
+          }
+        ]
+      },
+      "slapHate": true,
+      "rude": [
+        "cloth"
+      ]
+    },
+    {
+      "id": "bust1",
+      "at": [
+        0.395,
+        0.533,
+        -0.168
+      ],
+      "r": 0.07,
+      "want": 2,
+      "lines": {
+        "hose": [
+          {
+            "ru": "Средне, tesoro… вот так, тепло.",
+            "en": "Medium, tesoro… like that, warm."
+          },
+          {
+            "ru": "Ах… ты обращаешься со мной как с произведением искусства.",
+            "en": "Ah… you treat me like a work of art."
+          },
+          {
+            "ru": "Basta… сердце бьётся, как мотор на шести тысячах.",
+            "en": "Basta… my heart's racing like an engine at six thousand."
+          }
+        ],
+        "cloth": [
+          {
+            "ru": "Ммм, amore… обними меня тряпочкой.",
+            "en": "Mmm, amore… hug me with that cloth."
+          },
+          {
+            "ru": "Ещё… я так люблю, когда меня любят.",
+            "en": "More… I so love being loved."
+          },
+          {
+            "ru": "Ti voglio bene… ой, это я вслух?",
+            "en": "Ti voglio bene… oh, did I say that out loud?"
+          }
+        ]
+      },
+      "name": {
+        "ru": "Грудь",
+        "en": "Chest"
+      },
+      "slap": {
+        "off": [
+          {
+            "ru": "Ох, bello… дерзко! Мне нравится.",
+            "en": "Oh, bello… cheeky! I like it."
+          }
+        ],
+        "on": [
+          {
+            "ru": "Ммм… ещё, amore, я вся горю.",
+            "en": "Mmm… again, amore, I'm on fire."
           }
         ]
       }
+    },
+    {
+      "id": "bust2",
+      "at": [
+        0.354,
+        0.519,
+        -0.302
+      ],
+      "r": 0.075,
+      "want": 2,
+      "lines": {
+        "hose": [
+          {
+            "ru": "И здесь, bello… не забывай.",
+            "en": "Here too, bello… don't forget."
+          },
+          {
+            "ru": "Sì… средне, нежно. Perfetto.",
+            "en": "Sì… medium, gentle. Perfetto."
+          },
+          {
+            "ru": "Ах… хватит, я влюбляюсь.",
+            "en": "Ah… stop, I'm falling in love."
+          }
+        ],
+        "cloth": [
+          {
+            "ru": "Ммм… ты такой внимательный.",
+            "en": "Mmm… you're so attentive."
+          },
+          {
+            "ru": "Поцелуй за каждую ламель… шучу. Или нет.",
+            "en": "A kiss for every slat… joking. Or not."
+          },
+          {
+            "ru": "Basta, amore, мы ещё не женаты.",
+            "en": "Basta, amore, we're not married yet."
+          }
+        ]
+      },
+      "name": {
+        "ru": "Грудь",
+        "en": "Chest"
+      },
+      "slap": {
+        "off": [
+          {
+            "ru": "Ох, bello… дерзко! Мне нравится.",
+            "en": "Oh, bello… cheeky! I like it."
+          }
+        ],
+        "on": [
+          {
+            "ru": "Ммм… ещё, amore, я вся горю.",
+            "en": "Mmm… again, amore, I'm on fire."
+          }
+        ]
+      }
+    },
+    {
+      "id": "leg1",
+      "at": [
+        -0.145,
+        0.106,
+        0.365
+      ],
+      "r": 0.1,
+      "lines": {
+        "hose": [
+          {
+            "ru": "Ноги? Быстро и мимо, ragazzo.",
+            "en": "My legs? Quickly and move on, ragazzo."
+          },
+          {
+            "ru": "Ну всё, хватит, не люблю.",
+            "en": "That's it, enough, I don't like it."
+          },
+          {
+            "ru": "Basta! Иди к спойлеру.",
+            "en": "Basta! Go back to the spoiler."
+          }
+        ],
+        "cloth": [
+          {
+            "ru": "Ma no! Ноги не трогать тряпкой!",
+            "en": "Ma no! No cloth on my legs!"
+          },
+          {
+            "ru": "Я сказала — нет. Fine.",
+            "en": "I said no. Fine."
+          },
+          {
+            "ru": "Ещё раз — и я уеду без оплаты.",
+            "en": "Once more and I'm driving off without paying."
+          }
+        ]
+      },
+      "name": {
+        "ru": "Ноги",
+        "en": "Legs"
+      },
+      "slap": {
+        "off": [
+          {
+            "ru": "Ноги?! Ma sei pazzo? Не трогай!",
+            "en": "My legs?! Ma sei pazzo? Hands off!"
+          },
+          {
+            "ru": "Basta! Ноги — это не для тебя.",
+            "en": "Basta! My legs are not for you."
+          }
+        ],
+        "on": [
+          {
+            "ru": "Даже заведённая — ноги не трогать!",
+            "en": "Revved up or not — don't touch my legs!"
+          }
+        ]
+      },
+      "slapHate": true,
+      "rude": [
+        "cloth"
+      ]
+    },
+    {
+      "id": "thigths2",
+      "at": [
+        -0.22,
+        0.355,
+        -0.29
+      ],
+      "r": 0.1,
+      "lines": {
+        "hose": [
+          {
+            "ru": "Delicato… да, вот так.",
+            "en": "Delicato… yes, like that."
+          },
+          {
+            "ru": "Ммм, как тёплый дождь в Тоскане.",
+            "en": "Mmm, like warm rain in Tuscany."
+          },
+          {
+            "ru": "Basta, bello, я вся дрожу.",
+            "en": "Basta, bello, I'm trembling."
+          }
+        ],
+        "cloth": [
+          {
+            "ru": "Ах, массаж… ты читаешь мои мысли.",
+            "en": "Ah, a massage… you read my mind."
+          },
+          {
+            "ru": "Медленно… piano… perfetto.",
+            "en": "Slowly… piano… perfetto."
+          },
+          {
+            "ru": "Всё-всё, amore, иначе я не уеду отсюда.",
+            "en": "Alright, amore, or I'll never leave this place."
+          }
+        ]
+      },
+      "name": {
+        "ru": "Бёдра",
+        "en": "Thighs"
+      },
+      "slap": {
+        "off": [
+          {
+            "ru": "Ай! Cretino… ну ладно, ещё разок.",
+            "en": "Ow! Cretino… oh fine, once more."
+          }
+        ],
+        "on": [
+          {
+            "ru": "Ммм… ещё, и я спою тебе арию.",
+            "en": "Mmm… again, and I'll sing you an aria."
+          }
+        ]
+      },
+      "want": 1
     }
   ],
   "wishes": {
     "text": {
-      "ru": "Спойлер — forte, forte! А бёдра — delicato, piano piano.",
-      "en": "Spoiler — forte, forte! Thighs — delicato, piano piano."
+      "ru": "Спойлер — forte, forte! Грудь — средне, с любовью. А бёдра — delicato, piano piano.",
+      "en": "My spoiler — forte, forte! My chest — medium, with love. And my thighs — delicato, piano piano."
     },
     "soft": [
       {
@@ -143,7 +487,7 @@
       },
       {
         "ru": "Mamma mia, это дождик, а не мойка!",
-        "en": "Mamma mia, that's drizzle, not a wash!"
+        "en": "Mamma mia, that's a drizzle, not a wash!"
       }
     ],
     "hard": [
@@ -170,5 +514,75 @@
       "ru": "Ещё раз — и я позвоню своему адвокату в Модену.",
       "en": "Once more and I'm calling my lawyer in Modena."
     }
-  ]
+  ],
+  "slap": {
+    "face": [
+      {
+        "ru": "Ma che fai?! По лицу?! Ещё раз — и пожалеешь.",
+        "en": "What on earth… the face?! Once more and you'll regret it."
+      }
+    ],
+    "knock": [
+      {
+        "ru": "БАМ! Via! Лети отсюда, ragazzo!",
+        "en": "BAM! Off you fly, ragazzo!"
+      },
+      {
+        "ru": "Я итальянка. Я предупреждала.",
+        "en": "I'm Italian. I warned you."
+      }
+    ],
+    "like": [
+      {
+        "ru": "Ах! Bravo! Ещё!",
+        "en": "Ah! Bravo! More!"
+      }
+    ],
+    "again": [
+      {
+        "ru": "Ммм… ты меня балуешь, amore.",
+        "en": "Mmm… you spoil me, amore."
+      },
+      {
+        "ru": "Ещё раз — и я тебя расцелую.",
+        "en": "Once more and I'll smother you in kisses."
+      }
+    ],
+    "miss": [
+      {
+        "ru": "Мимо, bello! Целься в спойлер.",
+        "en": "Missed, bello! Aim for the spoiler."
+      }
+    ],
+    "ignited": {
+      "like": [
+        {
+          "ru": "А-ах! Mamma mia… ещё, ещё!",
+          "en": "A-ah! Mamma mia… more, more!"
+        },
+        {
+          "ru": "Ti amo! Ой… это мотор говорит.",
+          "en": "Ti amo! Oh… that's the engine talking."
+        }
+      ],
+      "again": [
+        {
+          "ru": "Sì, sì, sì! Не останавливайся!",
+          "en": "Sì, sì, sì! Don't stop!"
+        }
+      ],
+      "miss": [
+        {
+          "ru": "Мимо… а я так ждала, tesoro.",
+          "en": "Missed… and I was waiting so, tesoro."
+        }
+      ],
+      "knock": [
+        {
+          "ru": "Люблю тебя — но по лицу не смей!",
+          "en": "I love you — but never the face!"
+        }
+      ]
+    }
+  }
 }
